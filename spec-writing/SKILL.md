@@ -197,12 +197,12 @@ Tell the user, briefly:
 
 ## Gotchas from earlier products
 
-- **Building blocks do less than their names suggest.** On 2026-11-12:
-  - storage-plugin's objects belonged to one user and were deleted with that user;
-  - billing-plugin had no entitlement check, by design;
-  - vault-plugin held credentials, not encrypted records.
-  
-  Verify; don't assume.
+- **Each building block has a deliberate scope; check it before relying on it.** On 2026-11-12:
+  - storage-plugin's objects each belong to a user and are deleted with that user; files the app owns belong to an account the app keeps for itself and writes with that account's access key;
+  - billing-plugin has no entitlement check, by design;
+  - vault-plugin holds credentials, not encrypted records.
+
+  A spec that needs more, such as feature gating or encrypted records, designs that part itself.
 - **The first draft places composite operations inside low modules.** Most tangles found in audits were reads or writes that span modules. Check each operation against the module layers before the audit does.
 - **Every rewrite can introduce a new contradiction.** After a big change, search the spec for the removed concept's old names before calling it done.
 - **A requirement that depends on a record's state is two operations.** "update (draft) or approve (final)" can't be one policy.
