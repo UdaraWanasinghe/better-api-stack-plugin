@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "better-api-skills",
+  "description": "Skills for the better-api stack.",
+  "owner": {
+    "name": "Udara Wanasinghe"
+  },
+  "plugins": [
+    {
+      "name": "betterapi",
+      "description": "Skills for building products on the better-api stack.",
+      "source": "./"
+    }
+  ]
+}
