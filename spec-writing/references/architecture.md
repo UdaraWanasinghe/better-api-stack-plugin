@@ -137,7 +137,7 @@ Write these once, in §5.0. The modules then rely on them.
   - Customer responses and types are projected from it.
   - A record reaches the customer when its type shows by default, or when it was shared. Sharing is a `share-<type>` and `unshare-<type>` pair per shareable type, all behind one implementation.
 - **The server returns codes and numbers; the UI words them.**
-- **Plans are allowances**, resolved by the kernel from billing's catalog (billing-plugin has no entitlement check):
+- **Plans are allowances**, resolved by the kernel from the grants billing-plugin answers for a customer (`list-customer-features`, unmerged; billing decides no access and combines no limits):
   - a feature a plan lacks is an allowance of 0;
   - a **floor** (one staff seat, plus any capability seat) keeps a tenant's creator, with no branching on subscription state;
   - the trial is billing's own price trial;

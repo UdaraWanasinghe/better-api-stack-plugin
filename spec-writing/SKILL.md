@@ -199,10 +199,10 @@ Tell the user, briefly:
 
 - **Each building block has a deliberate scope; check it before relying on it.** On 2026-11-12:
   - storage-plugin's objects each belong to a user and are deleted with that user; files the app owns belong to an account the app keeps for itself and writes with that account's access key;
-  - billing-plugin has no entitlement check, by design;
+  - billing-plugin lists the features a customer holds (`list-customer-features` for a buyer, `list-project-customer-features` for a seller), every grant of what its live subscriptions and paid purchases sell, unmerged; it doesn't decide access or combine limits;
   - vault-plugin holds credentials, not encrypted records.
 
-  A spec that needs more, such as feature gating or encrypted records, designs that part itself.
+  A spec that needs more, such as combining grants into limits or encrypted records, designs that part itself.
 - **The first draft places composite operations inside low modules.** Most tangles found in audits were reads or writes that span modules. Check each operation against the module layers before the audit does.
 - **Every rewrite can introduce a new contradiction.** After a big change, search the spec for the removed concept's old names before calling it done.
 - **A requirement that depends on a record's state is two operations.** "update (draft) or approve (final)" can't be one policy.
