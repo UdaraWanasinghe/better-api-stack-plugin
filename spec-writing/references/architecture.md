@@ -158,14 +158,14 @@ export const api = betterAPI({
   appName: "<App>",
   database: createDatabase(),           // transactions on: <app> writes are fail-closed
   plugins: [
-    authPlugin({ emailAndPassword: { enabled: true }, emailVerification: { sendVerificationEmail } }),
-    adminPlugin({ adminUserIds, impersonationSessionDuration: 60 * 60 }),
-    organizationPlugin({ dynamicAccessControl: { enabled: true }, sendInvitationEmail }),
-    vaultPlugin(),                      // billing keeps provider keys here
-    storagePlugin({ driver }),          // if the product stores files
+    auth({ emailAndPassword: { enabled: true }, emailVerification: { sendVerificationEmail } }),
+    admin({ adminUserIds, impersonationSessionDuration: 60 * 60 }),
+    organization({ dynamicAccessControl: { enabled: true }, sendInvitationEmail }),
+    vault(),                            // billing keeps provider keys here
+    storage({ driver }),                // if the product stores files
     billing({ providers: [provider], organizationRoles: false }),
     <app>({ billing: { projectId }, notify, /* vendor callbacks */ }),
-    activityPlugin({ failClosed: <APP>_FAIL_CLOSED }),   // ["<app>:*"]
+    activity({ failClosed: <APP>_FAIL_CLOSED }),   // ["<app>:*"]
   ],
 });
 ```
