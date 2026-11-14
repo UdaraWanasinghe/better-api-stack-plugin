@@ -96,8 +96,7 @@ Mark it not applicable otherwise.
 - the activity declaration;
 - UI architecture;
 - the host app;
-- the example app;
-- the docs site.
+- the example app and the docs site, each only if the user chose it. Otherwise mark it not applicable, with the reason.
 
 **10. Non-functional requirements**
 - Security, privacy, safety (if the domain has any), performance (a table of targets), scalability, retention and deletion, availability and recovery, devices, accessibility and internationalization, auditability, quality and testing, observability (metrics, logs, alerts, debugging).

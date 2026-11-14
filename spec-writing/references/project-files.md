@@ -117,8 +117,9 @@ Conventions for every phase, from `CLAUDE.md`:
 - **The folder tree**, laid out as in SPEC §<9.2>:
   - `apps/<app>-app`;
   - `packages/<app>-plugin`, `packages/<app>-ui`;
-  - `examples/<app>-ui-example`;
-  - `docs`, `docs-examples`, `landing`, `e2e`, `scripts`.
+  - `e2e`, `scripts`;
+  - `examples/<app>-ui-example`, if the spec has the example app;
+  - `docs`, `docs-examples`, `landing`, if it has the docs site.
 - **The workspace:** the root `package.json` (workspaces, catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts copied from a sibling repository (`local-registry.ts`, `refresh-local-deps.ts`, `release.ts`, `test-preload.ts`).
 - **`deps:check`:** the dependency-graph check over SPEC §<9.3>'s arrows and module layers.
 - **The plugin shell:**
@@ -139,7 +140,7 @@ Conventions for every phase, from `CLAUDE.md`:
 
 **Done when:** <a checkable condition>.
 
-<…one phase per group of modules, then the UI, docs and examples, e2e, and the acceptance walkthrough against SPEC §<14>…>
+<…one phase per group of modules, then the UI, the docs site and the example app (whichever the spec has), e2e, and the acceptance walkthrough against SPEC §<14>…>
 
 ## Decisions to make
 

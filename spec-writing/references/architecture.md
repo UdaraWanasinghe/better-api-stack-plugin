@@ -1,6 +1,6 @@
 # The generic architecture
 
-This is the structure a better-api product converges on once its design is untangled, written with `<app>` placeholders. Use it as the default for §5.0 and §9 of the spec. Every element is there to prevent a specific tangle; [untangle-rules.md](untangle-rules.md) says which. Drop an element only when its tangle can't occur in this product, and record that in the spec's Decisions table. Adapt the names to the domain: `domain/` can take the domain's own name, for example.
+This is the structure a better-api product converges on once its design is untangled, written with `<app>` placeholders. Use it as the default for §5.0 and §9 of the spec. Every element is there to prevent a specific tangle; [untangle-rules.md](untangle-rules.md) says which. Drop an element only when its tangle can't occur in this product, or, for the docs site and the example app, when the user left it out in the interview. Record each drop in the spec's Decisions table. Adapt the names to the domain: `domain/` can take the domain's own name, for example.
 
 ## Contents
 1. [Principles](#1-principles)
@@ -23,7 +23,7 @@ State these in §9.1, adapted. One test covers them all: **pieces that change to
   - Each module owns its routes, tables, queries and commands.
   - A module reads only the queries of modules in **lower** layers.
   - **Aggregates** compose reads across modules. **Workflows** compose writes across modules.
-- **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()`, the activity actions and the docs reference all read it.
+- **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()`, the activity actions and the docs site's reference, if there is one, all read it.
 - **A4. Fixed values live in `./constants`, pure domain logic in `./domain`.** Both are import-free and shared by browser and server, so the two can't drift.
 - **A5. Separate surfaces.** Staff, end-customer (portal), platform and server operations each have their own policies. Customer responses are projected from each field's declared audience.
 - **A6. A building block is reached only where a rule about it lives.** A table lists, per building block, every folder that touches it.
@@ -48,15 +48,16 @@ State these in §9.1, adapted. One test covers them all: **pieces that change to
 ├── packages/
 │   ├── <app>-plugin/                   @<scope>/<app>-plugin: every rule, model, operation, error code
 │   └── <app>-ui/                       @<scope>/<app>-ui: every screen and component of the product
-├── examples/
+├── examples/                           example app only
 │   └── <app>-ui-example/               standalone app installing both packages from the registry
-├── docs/                               the docs site's MDX for both packages, written to DOCS.md
-├── docs-examples/                      every sample and preview the docs include, compiled and tested
-├── landing/                            the docs site (Fumadocs on TanStack Start + Vite, as the other kits')
-├── e2e/                                Playwright tests of <app>-ui on the example
+├── docs/                               docs site only: the MDX for both packages, written to DOCS.md
+├── docs-examples/                      docs site only: every sample and preview the docs include, compiled and tested
+├── landing/                            docs site only: Fumadocs on TanStack Start + Vite, as the other kits'
+├── e2e/                                Playwright tests of <app>-ui on the example app, or on the host app without one
 └── scripts/                            publish to the local registry, refresh deps, release, test preload
 ```
 
+- The docs site and the example app are in the tree only if the user chose them in the interview. The Decisions table names whichever was left out.
 - Versions live in the root `catalog`, referenced as `catalog:`.
 - The plugin follows better-api's own `zod` (3), `better-call` and `@better-fetch/fetch` versions. The UI takes zod 4 from a named `ui` catalog.
 - Every package exports a `dev-source` condition, so tests run from source.
@@ -273,5 +274,6 @@ Everything else is a constant or a tenant setting.
   - `scheduled`: the sweeps;
   - `seed`: a demo tenant with an account per role;
   - `bootstrap <email>`: the first platform admin, the operator organization, the billing project.
-- **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false`, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
-- **`landing/` and `docs/`:** pages grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. A coverage test fails on any undocumented export.
+- **`examples/<app>-ui-example`** (example app only): a standalone app installing the published packages, with a memory adapter and `billing: false`, a route per page, and a gallery of each component's `*.cases.tsx` states.
+- **`e2e/`:** Playwright, including keyboard and 320 px checks. It drives the example app, or, without one, the host app on the seed's demo tenant.
+- **`landing/` and `docs/`** (docs site only): pages grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. A coverage test fails on any undocumented export.

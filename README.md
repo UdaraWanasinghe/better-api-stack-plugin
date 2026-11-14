@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md` and `COMPONENTS.md` for a new monorepo (`apps/<app>-app`, `packages/<app>-plugin`, `packages/<app>-ui`, `examples`, `docs`, `landing`, `e2e`, `scripts`), commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, whether you want a docs site and an example app, and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md` and `COMPONENTS.md` for a new monorepo (`apps/<app>-app`, `packages/<app>-plugin`, `packages/<app>-ui`, `e2e`, `scripts`, and `docs`, `docs-examples`, `landing` and `examples` if you want them), commits it and, if asked, pushes it. |
 | `/betterapi:untangle-codebase` | Refactors an existing codebase in one pass so pieces that change together live together. It lists every hidden link, needless link, surplus piece and special case, redesigns from first principles, fixes everything, and repeats with subagents until nothing worth fixing is left. Optionally removes comments that only restate the code and tests that wouldn't catch a real bug. You invoke it yourself; the model doesn't start it on its own. |
 
 ## Install

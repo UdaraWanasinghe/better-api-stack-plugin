@@ -1,6 +1,6 @@
 ---
 name: spec-writing
-description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready, untangled SPEC.md together with TODO.md, BACKLOG.md, CLAUDE.md, DOCS.md and COMPONENTS.md for a new monorepo (apps/<app>-app, packages/<app>-plugin, packages/<app>-ui, examples, docs, landing, e2e, scripts), commits it, and pushes it if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
+description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready, untangled SPEC.md together with TODO.md, BACKLOG.md, CLAUDE.md, DOCS.md and COMPONENTS.md for a new monorepo (apps/<app>-app, packages/<app>-plugin, packages/<app>-ui, e2e, scripts, plus a docs site and an example app if the user wants them), commits it, and pushes it if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
 argument-hint: "[product brief or requirements]"
 ---
 
@@ -22,8 +22,8 @@ The new repository holds these files:
 `SPEC.md` describes the folder tree:
 - `apps/<app>-app`
 - `packages/<app>-plugin`, `packages/<app>-ui`
-- `examples/<app>-ui-example`
-- `docs`, `docs-examples`, `landing`, `e2e`, `scripts`
+- `e2e`, `scripts`
+- `docs`, `docs-examples`, `landing` for the docs site, and `examples/<app>-ui-example` for the example app, each only if the user wants it ([step 1](#1-interview))
 
 Creating that tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
@@ -85,6 +85,18 @@ You need:
   
   The other frameworks are reachable through "Other". If the user picks one, read [references/frameworks.md](references/frameworks.md), then ask how to handle the UI kits, using the three options it lists.
 - **Building blocks in scope.** Which of billing (subscriptions), an end-user portal, file storage, platform admin and audit the product needs. Infer from the brief, and confirm.
+- **Docs and example apps.** Whether the repository gets:
+  - a **docs site**: `docs/`, `docs-examples/` and `landing/`, with a coverage test on every export;
+  - an **example app**: `examples/<app>-ui-example`, a standalone app installing both packages from the registry, with a gallery of every component's states.
+
+  Ask it as one question with four options, so "neither" is a single click: "Docs site and example app", "Docs site only", "Example app only", "Neither". Both earn their upkeep when other developers install `<app>-plugin` and `<app>-ui`, as they do the other kits. When the packages serve only this product's app, nobody reads them. So recommend both when the brief says the packages are for other developers, and "Neither" otherwise.
+
+  Either way:
+  - the host app keeps its operating docs in `apps/<app>-app/docs/`;
+  - `DOCS.md` still governs TSDoc;
+  - without the example app, `e2e/` drives the host app.
+
+  Whatever the user leaves out goes into the spec's Decisions table with the reason, so a later agent doesn't add it back.
 - **Git.** Options:
   - "Commit locally only";
   - "Push to <the remote you found>" when an existing checkout or the brief names one.
