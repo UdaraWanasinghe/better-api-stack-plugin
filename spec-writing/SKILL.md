@@ -25,7 +25,7 @@ The new repository holds these files:
 - `examples/<app>-ui-example`, which `e2e` drives
 - `e2e`, `scripts`
 
-The docs site (`docs`, `docs-examples`, `landing`) is off by default. Don't ask about it. The tree gets it only when the user asks for it, in the brief or later. Otherwise the spec's Decisions table says it's off, so an agent building from `DOCS.md` doesn't add it back.
+The docs site (`docs`, `docs-examples`, `landing`) is off by default. Don't ask about it. The tree gets it only when the user asks for it, in the brief or later. Otherwise the spec's Decisions table says it's off, so an agent building from `DOCS.md` doesn't add it back. Without it, `DOCS.md` still governs TSDoc and the host app's own docs in `apps/<app>-app/docs/`.
 
 Creating that tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
