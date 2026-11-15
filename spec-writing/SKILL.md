@@ -16,8 +16,8 @@ The new repository holds these files:
 | `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
 | `CLAUDE.md` | The rules agents follow while building: where each change goes, special cases as design signals, comments, tests |
-| `DOCS.md` | better-api's documentation rules, copied from it |
-| `COMPONENTS.md` | ui-kit's component rules, copied from it |
+| `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
+| `COMPONENTS.md` | The component rules for `<app>-ui`, copied from this skill's [references/COMPONENTS.md](references/COMPONENTS.md) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
 

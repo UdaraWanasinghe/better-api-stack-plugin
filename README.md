@@ -34,7 +34,7 @@ better-api-skills/
 ├── spec-writing/
 │   ├── SKILL.md            the workflow, step by step
 │   ├── references/         spec template, architecture, untangling rules, audit prompts, building blocks,
-│   │                       frameworks, project-file templates
+│   │                       frameworks, project-file templates, the project's DOCS.md and COMPONENTS.md
 │   └── scripts/check_anchors.py   checks a Markdown file's in-page links
 └── untangle-codebase/
     ├── SKILL.md            the refactor: list problems → redesign → fix → check until clean

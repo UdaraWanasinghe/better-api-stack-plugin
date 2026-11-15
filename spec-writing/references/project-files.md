@@ -147,12 +147,16 @@ Add the items [audit-prompts.md](audit-prompts.md) sends here, each under its se
 
 ## DOCS.md and COMPONENTS.md
 
-They're shared conventions, owned by their repositories, and every library in the better-api stack keeps an identical copy, so never write your own version. Copy them byte for byte from the checkouts found in SKILL.md's research step, and check them:
+Both are kept in this skill and copied byte for byte, never written by hand:
+- `DOCS.md`, kept as [DOCS.md](DOCS.md), is the documentation rules: better-api's and ui-kit's rules turned toward a product. TSDoc, the host app's docs and the writing rules always apply. The docs site's sections apply only when the spec has one.
+- `COMPONENTS.md`, kept as [COMPONENTS.md](COMPONENTS.md), is the component rules for `<app>-ui`: ui-kit's rules turned toward a product, with the kits reused, a folder per component group and per page, lists on `QueryPaginator`, sheets for create and update, and dialogs only to confirm.
+
+Copy them, and check them:
 
 ```bash
-cp <checkouts>/better-api/DOCS.md <project>/DOCS.md
-cp <checkouts>/ui-kit/COMPONENTS.md <project>/COMPONENTS.md
-cmp <checkouts>/better-api/DOCS.md <project>/DOCS.md && cmp <checkouts>/ui-kit/COMPONENTS.md <project>/COMPONENTS.md
+cp <this skill's directory>/references/DOCS.md <project>/DOCS.md
+cp <this skill's directory>/references/COMPONENTS.md <project>/COMPONENTS.md
+cmp <this skill's directory>/references/DOCS.md <project>/DOCS.md && cmp <this skill's directory>/references/COMPONENTS.md <project>/COMPONENTS.md
 ```
 
-A change to either file is made in its source repository and copied out, never edited here.
+A change to either is made in this skill's copy, never in the project.

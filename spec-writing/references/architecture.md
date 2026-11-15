@@ -243,18 +243,20 @@ Everything else is a constant or a tenant setting.
 
 ## 9. UI architecture (spec §9)
 
-- **The kit rules.** `<app>-ui` follows `COMPONENTS.md`:
-  - it composes ui-kit's core;
-  - components are compound parts with a default assembly, and a part that does the work stands alone;
-  - pages wrap core `PageLayout`;
+- **The component rules.** `<app>-ui` follows `COMPONENTS.md`, which the spec cites rather than restates:
+  - a screen a kit already ships (auth-ui, admin-ui, organization-ui, vault-ui, billing-ui) is reused from it, never rebuilt, and what it can't do is an upstream dependency;
+  - everything else composes ui-kit's primitives;
   - WCAG 2.2 AA;
   - a `<app>` translation namespace.
-- **Group components by module, mirroring the plugin.** Show the nested composition of the two or three most important screens in the spec, as JSX with comments.
-- **The inventory:** molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), organisms, and pages.
-- **Data** goes through the typed client only. Prefetchable query keys come from hooks.
+- **A folder per component group and per page, mirroring the plugin's modules.** A component group is a root and its nested parts, which share data through the root's context and are all exported. A page lives apart from the group it shows, and its content part is that group.
+- **Lists** read from a list endpoint are groups on ui-kit's `QueryPaginator`, in its list layout. The spec names a table layout only where the product needs one.
+- **Create and update** are panels on ui-kit's `AdaptivePanel` that open as sheets from the side. Dialogs only confirm: a delete, or anything else that can't be undone.
+- **Pages** wrap core `PageLayout`. Show the nested composition of the two or three most important screens in the spec, as JSX with comments.
+- **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on.
+- **Data** goes through the typed client only, through a hook per endpoint family. Query keys come from one function per endpoint, exported so an app can prefetch.
 - **What a member may do** comes from `useAccess()`, which reads `get-<app>-access`. Hide what can't be used, and explain used-up allowances. The server still refuses on its own.
 - **Words.** The server returns codes and numbers; the UI words them from translations, saying what to do, so the server never owns wording or locale.
-- **No router import.** Links come from the host as props.
+- **Links.** A page takes getters for the app's pages its records link to, and links through ui-kit's `PageLink` and `useOpenPage()`, which hand the URL to the host's `NavigationProvider`. `<app>-ui` imports no router.
 - **Labels for organization-ui's `PermissionsSelector`** go through its public API, never by writing its translation keys.
 - **Mobile and print** requirements are stated per screen.
 

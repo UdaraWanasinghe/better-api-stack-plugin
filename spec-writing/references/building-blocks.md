@@ -39,9 +39,9 @@ All are React 19, built on ui-kit's core, with compound components, WCAG 2.2 AA 
 
 | Kit | Screens |
 | --- | --- |
-| **ui-kit** | Core components (shadcn on Base UI), and inputs shadcn lacks: `number-input`, `object-select`, `file-picker`, `image-cropper`, `date-time-picker`, `money-input`, `chart`, `page-layout`, `scoped-panel`, the data table and list. `COMPONENTS.md` holds the rules every library follows. |
+| **ui-kit** | Core components (shadcn on Base UI), and inputs shadcn lacks: `number-input`, `object-select`, `file-picker`, `image-cropper`, `date-time-picker`, `money-input`, `chart`, `page-layout`, `page-link`, `adaptive-panel`, `scoped-panel`, `query-paginator`, the data table and list. Its own `COMPONENTS.md` holds the rules every library follows. The product's `<app>-ui` follows this skill's [COMPONENTS.md](COMPONENTS.md) instead. |
 | **auth-ui** | Sign in and up, password reset, change email and password, delete account, linked accounts, profile, sessions, `UserAccountPage`. |
-| **admin-ui** | `UsersPage`, `UserPage`, create and update user, roles selector, user sessions, impersonation |
+| **admin-ui** | `AdminUsersPage`, `AdminUserPage`, create and update user, roles selector, user sessions, impersonation |
 | **organization-ui** | `CreateOrganization`, `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `AcceptInvitationPage`, `OrganizationRolesPage` (with `PermissionsSelector`), teams pages, organization switcher |
 | **vault-ui** | `SecretsPage`, `SecretPage`, create and update secret, secret select |
 | **billing-ui** | Buyer: `PricingTable`, `CheckoutButton`, `CheckoutStatus`, `CurrentPlan`, `ChangePlan`, `ManageBillingButton`, `UserInvoices`, `CancelSubscriptionDialog`, `ResumeSubscriptionButton`, `RequestRefundDialog`. Seller: `SalesOverviewPage`, `ProjectSubscriptionsPage`, `CustomersPage`, `ProjectInvoicesPage`, `ProjectRefundRequestsPage`, `ProductsPage`, `FeaturesPage`, `PricingTablePage` |
