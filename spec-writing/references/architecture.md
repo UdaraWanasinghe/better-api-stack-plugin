@@ -23,7 +23,7 @@ State these in §9.1, adapted. One test covers them all: **pieces that change to
   - Each module owns its routes, tables, queries and commands.
   - A module reads only the queries of modules in **lower** layers.
   - **Aggregates** compose reads across modules. **Workflows** compose writes across modules.
-- **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()`, the activity actions and the docs reference all read it.
+- **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()` and the activity actions all read it, and so does the docs site's reference if there is one.
 - **A4. Fixed values live in `./constants`, pure domain logic in `./domain`.** Both are import-free and shared by browser and server, so the two can't drift.
 - **A5. Separate surfaces.** Staff, end-customer (portal), platform and server operations each have their own policies. Customer responses are projected from each field's declared audience.
 - **A6. A building block is reached only where a rule about it lives.** A table lists, per building block, every folder that touches it.
@@ -50,13 +50,11 @@ State these in §9.1, adapted. One test covers them all: **pieces that change to
 │   └── <app>-ui/                       @<scope>/<app>-ui: every screen and component of the product
 ├── examples/
 │   └── <app>-ui-example/               standalone app installing both packages from the registry
-├── docs/                               the docs site's MDX for both packages, written to DOCS.md
-├── docs-examples/                      every sample and preview the docs include, compiled and tested
-├── landing/                            the docs site (Fumadocs on TanStack Start + Vite, as the other kits')
 ├── e2e/                                Playwright tests of <app>-ui on the example
 └── scripts/                            publish to the local registry, refresh deps, release, test preload
 ```
 
+- The docs site (`docs/`, `docs-examples/`, `landing/`) is off by default. Add it only if the user asks ([§10](#10-host-app-example-docs-e2e)). Otherwise the spec's Decisions table says it's off.
 - Versions live in the root `catalog`, referenced as `catalog:`.
 - The plugin follows better-api's own `zod` (3), `better-call` and `@better-fetch/fetch` versions. The UI takes zod 4 from a named `ui` catalog.
 - Every package exports a `dev-source` condition, so tests run from source.
@@ -274,4 +272,4 @@ Everything else is a constant or a tenant setting.
   - `seed`: a demo tenant with an account per role;
   - `bootstrap <email>`: the first platform admin, the operator organization, the billing project.
 - **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false`, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
-- **`landing/` and `docs/`:** pages grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. A coverage test fails on any undocumented export.
+- **The docs site, only if the user asks for it:** `landing/` (Fumadocs on TanStack Start and Vite, as the other kits') renders `docs/`, the MDX for both packages, written to `DOCS.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

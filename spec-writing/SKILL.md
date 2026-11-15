@@ -1,6 +1,6 @@
 ---
 name: spec-writing
-description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready, untangled SPEC.md together with TODO.md, BACKLOG.md, CLAUDE.md, DOCS.md and COMPONENTS.md for a new monorepo (apps/<app>-app, packages/<app>-plugin, packages/<app>-ui, examples, docs, landing, e2e, scripts), commits it, and pushes it if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
+description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready, untangled SPEC.md together with TODO.md, BACKLOG.md, CLAUDE.md, DOCS.md and COMPONENTS.md for a new monorepo (apps/<app>-app, packages/<app>-plugin, packages/<app>-ui, examples, e2e, scripts, plus a docs site only if the user asks for one), commits it, and pushes it if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
 argument-hint: "[product brief or requirements]"
 ---
 
@@ -22,8 +22,10 @@ The new repository holds these files:
 `SPEC.md` describes the folder tree:
 - `apps/<app>-app`
 - `packages/<app>-plugin`, `packages/<app>-ui`
-- `examples/<app>-ui-example`
-- `docs`, `docs-examples`, `landing`, `e2e`, `scripts`
+- `examples/<app>-ui-example`, which `e2e` drives
+- `e2e`, `scripts`
+
+The docs site (`docs`, `docs-examples`, `landing`) is off by default. Don't ask about it. The tree gets it only when the user asks for it, in the brief or later. Otherwise the spec's Decisions table says it's off, so an agent building from `DOCS.md` doesn't add it back.
 
 Creating that tree is Phase 0 of `TODO.md`, done when building starts, not now.
 

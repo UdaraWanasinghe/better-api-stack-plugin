@@ -97,7 +97,7 @@ Mark it not applicable otherwise.
 - UI architecture;
 - the host app;
 - the example app;
-- the docs site.
+- the docs site, only if the user asked for it. Otherwise mark it not applicable.
 
 **10. Non-functional requirements**
 - Security, privacy, safety (if the domain has any), performance (a table of targets), scalability, retention and deletion, availability and recovery, devices, accessibility and internationalization, auditability, quality and testing, observability (metrics, logs, alerts, debugging).

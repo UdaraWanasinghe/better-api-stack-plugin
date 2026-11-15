@@ -27,7 +27,7 @@ Record the choice and its reason in the spec's Decisions table.
 
 ## What changes in the spec with the framework
 
-Only the host app and the examples change. The plugin, the UI package, the docs site and the rules don't. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
+Only the host app and the examples change. The plugin, the UI package, the docs site (if there is one) and the rules don't. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
 - the host app's composition file, and where the API handler mounts;
 - the route table, page guards, and how server rendering reads data in-process;
 - the example app;
