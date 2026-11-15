@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md` and `COMPONENTS.md` for a new monorepo (`apps/<app>-app`, `packages/<app>-plugin`, `packages/<app>-ui`, `examples`, `e2e`, `scripts`, plus a docs site if you ask for one), commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md` and `COMPONENTS.md` for a new better-api monorepo, commits it and, if asked, pushes it. |
 | `/betterapi:untangle-codebase` | Refactors an existing codebase in one pass so pieces that change together live together. It lists every hidden link, needless link, surplus piece and special case, redesigns from first principles, fixes everything, and repeats with subagents until nothing worth fixing is left. Optionally removes comments that only restate the code and tests that wouldn't catch a real bug. You invoke it yourself; the model doesn't start it on its own. |
 
 ## Install
@@ -32,7 +32,7 @@ better-api-skills/
 │   ├── plugin.json         the betterapi plugin; lists its skills
 │   └── marketplace.json    a local marketplace offering it
 ├── spec-writing/
-│   ├── SKILL.md            the workflow: interview → research → principles → spec → untangle → files → git
+│   ├── SKILL.md            the workflow, step by step
 │   ├── references/         spec template, architecture, untangling rules, audit prompts, building blocks,
 │   │                       frameworks, project-file templates
 │   └── scripts/check_anchors.py   checks a Markdown file's in-page links
@@ -47,4 +47,4 @@ better-api-skills/
 
 spec-writing combines a general feature-spec workflow with the untangle-codebase method, applied to a design before any code exists, and with the patterns that untangling earlier better-api designs produced. `references/untangle-rules.md` is an adapted copy of that method, so a change to `untangle-codebase` isn't picked up there on its own. Port it by hand when it matters.
 
-`references/building-blocks.md` records the libraries as they were on 2026-11-12. The skill tells the agent to verify every capability against the code, so the file guides research rather than replacing it. Refresh it when a library changes a lot.
+`references/building-blocks.md` is a dated map of the libraries, where research starts. Refresh it when a library changes a lot.

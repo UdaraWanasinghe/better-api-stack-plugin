@@ -1,6 +1,6 @@
 # SPEC.md template
 
-The usual feature-spec outline (Summary, Problem, Goals and Non-goals, Technical Specification, Architecture, Configuration, Observability, Acceptance Criteria, Documentation, Open Questions, Success Metrics, References), extended for a whole product on better-api. Keep the section order. A section that doesn't apply stays, with one line saying why. Number the sections so they can be cited (§5.0, §9.3) and give every decision, question and principle an id (P1, D1, Q1).
+The outline of a whole product on better-api. Keep the section order. A section that doesn't apply stays, with one line saying why.
 
 ## Contents
 - [Header](#header)
@@ -15,7 +15,7 @@ The usual feature-spec outline (Summary, Problem, Goals and Non-goals, Technical
 **Status:** Draft
 **Author:** <user's name>
 **Created:** <YYYY-MM-DD>
-**Checked against:** the building blocks and versions verified in step 3, with the date
+**Checked against:** the building blocks and versions verified in SKILL.md's research step, with the date
 **Target:** <launch or milestone, or "set once Q<n> is decided">
 
 ## Contents
@@ -37,7 +37,7 @@ The usual feature-spec outline (Summary, Problem, Goals and Non-goals, Technical
 - **Goals:** three to five specific, measurable outcomes. "Improve performance" isn't one.
 - **Non-goals (v1):** what v1 deliberately leaves out, each with its reason: too complex for v1, low demand, waiting for validation. Without them, everything ends up in scope.
 - **The value per stakeholder,** as a table.
-- **The product principles from step 4,** each with its reason. They come before any feature, because every feature follows from them.
+- **The product principles** (SKILL.md's principles step), each with its reason. They come before any feature, because every feature follows from them.
 
 **3. Users and market**
 - Segments, with how well v1 fits each.
@@ -51,15 +51,15 @@ The usual feature-spec outline (Summary, Problem, Goals and Non-goals, Technical
 - **Permissions:** resource → actions.
 - **Default grants:** a matrix that includes the other plugins' permissions.
 - **Special capabilities,** such as signing or approving, each as one rule.
-- **What end customers see:** the audience of each field.
+- *(if portal)* **What end customers see:** the sharing rule. Each field's audience is a column of its module's field table (§5).
 - **Platform roles.**
 - **How isolation is enforced.**
 
 **5. Feature specifications**
-- **5.0 Shared record rules,** written first: record kinds and their lifecycle, the parent table, derived values, fixed values, what isn't a record. See [architecture.md](architecture.md).
+- **5.0 Shared record rules,** written first: what [architecture.md's section for §5.0](architecture.md#4-shared-record-rules-spec-50) holds.
 - **Then one subsection per module.** Each gives:
   - its purpose, in one sentence;
-  - the fields it records (table: field, type, required, notes);
+  - the fields it records (table: field, type, required, audience *(if portal)*, notes);
   - its rules;
   - its screens, saying what the user notices first, with the primary, secondary and tertiary actions.
 
@@ -83,50 +83,43 @@ The usual feature-spec outline (Summary, Problem, Goals and Non-goals, Technical
 - Plan changes.
 - Billing screens and permissions.
 
-Mark it not applicable otherwise.
+**9. Technical architecture.** Follow [architecture.md](architecture.md). These six subsections keep their numbers, since the other project files cite them:
+- **9.1** principles;
+- **9.2** monorepo layout;
+- **9.3** dependency rules;
+- **9.4** server composition for the chosen framework;
+- **9.5** the plugin's internal design;
+- **9.6** the operation catalog.
 
-**9. Technical architecture.** Follow [architecture.md](architecture.md):
-- principles;
-- monorepo layout;
-- dependency rules (between packages and inside the plugin);
-- server composition for the chosen framework;
-- the plugin's internal design (policies, kernel, layers, aggregates, workflows, ports, options, errors);
-- the operation catalog;
-- file storage, if any;
-- the activity declaration;
-- UI architecture;
-- the host app;
-- the example app;
-- the docs site, only if the user asked for it. Otherwise mark it not applicable.
+Each holds what the architecture.md section naming it says. Then, numbered on, one subsection each for: file storage *(if files)*, the activity declaration *(if audit)*, notifications, UI architecture, the host app, the example app and e2e, and the docs site *(if docs site)*, from the architecture.md sections headed "(spec §9)". A subsection whose part is out of scope is left out.
 
 **10. Non-functional requirements**
 - Security, privacy, safety (if the domain has any), performance (a table of targets), scalability, retention and deletion, availability and recovery, devices, accessibility and internationalization, auditability, quality and testing, observability (metrics, logs, alerts, debugging).
-- Configuration (the environment variables, and the host contract) goes here or in §9's composition. Say where.
+- Configuration: every environment variable. The host contract stays in §9.4.
 
 **11. Success metrics**
 - Product metrics, each with a formula and a target.
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- Phase 0: foundations and upstream dependencies.
-- Phase 1: the MVP, with exit criteria.
+- Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations themselves are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
+- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the example and e2e, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
 - Later phases.
 - A one-paragraph "not in v1" summary.
 
-**13. Assumptions, constraints, dependencies, open questions, decisions**
-- **Assumptions:** each with what happens if it's wrong.
-- **Constraints.**
-- **Dependencies on other repositories:** repository, need, impact, what happens if it doesn't land.
-- **Open questions:** each with options and a recommendation.
-- **Decisions:** each with its reason and what was rejected. Fixes from untangling land here, with the problems they solve.
-- **Special cases kept,** each with its reason.
+**13. Assumptions, constraints, dependencies, open questions, decisions**, numbered as here, since the other project files cite them:
+- **13.1 Assumptions:** each with what happens if it's wrong.
+- **13.2 Constraints.**
+- **13.3 Dependencies on other repositories:** repository, need, impact, what happens if it doesn't land.
+- **13.4 Open questions:** each with options and a recommendation.
+- **13.5 Decisions:** a table of `#`, the decision, why (for a fix from untangling, the problems it solves) and what was rejected.
+- **13.6 Special cases kept,** each with its reason.
 
 **14. Acceptance criteria**
 - Checkboxes, grouped. Start with a **Structure** group: the checks that keep the code untangled as it grows.
   - every route is registered through the factory with a policy;
-  - `get-<app>-access` agrees with the endpoints;
+  - the generated suites (§9.5) pass;
   - the dependency check passes;
-  - the lifecycle matrix holds;
   - `init` refuses a wrong composition.
 - A table of edge cases with the expected behaviour.
 
@@ -136,14 +129,15 @@ Mark it not applicable otherwise.
 
 ## Writing rules
 
+- **Building blocks.** A capability the spec comes to rely on while writing gets the same check against the checkouts as in SKILL.md's research step.
 - **Contract, not implementation.** Shapes, operations, rules and errors, not function bodies. An infrastructure choice appears only where it constrains the design, with the reason.
 - **One meaning, one place.**
   - The spec has its own single sources: §5.0 for record rules, §9.5 for policy shape, the policies for permissions, the schema for audience.
   - Other sections refer to them rather than restating them.
   - A table that summarizes a source says it's a summary.
-- **Be honest about the building blocks.** Every capability is verified, or listed as a dependency.
 - **The smallest useful version.** What v1 leaves out is stated as a non-goal or a later phase, never implied.
 - **Frontend.**
+  - Start from users' goals and tasks, not screens.
   - Hierarchy is the main tool: say what matters most on each screen, what the user must notice first, and why.
   - Name primary, secondary and tertiary actions.
   - Use constraints to cut complexity and decision fatigue. Prefer clarity and scannability over completeness.
@@ -157,4 +151,4 @@ Mark it not applicable otherwise.
   - no user quotes or evidence;
   - acceptance criteria that only say "it works".
 - **Challenge the scope before calling it done.** Ask whether v1 does more than it must, and reread the user's quotes to stay grounded.
-- **Ids and links.** Principles P1…, decisions D1…, questions Q1…, assumptions A-1…. Cross-reference with anchor links, and run the link check when you're done.
+- **Numbers, ids and links.** Number the sections so they can be cited (§5.0, §9.3). Product principles are P1…, architecture principles A1…, decisions D1…, questions Q1…, assumptions A-1…. Cross-reference with anchor links.
