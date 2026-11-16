@@ -112,7 +112,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - **13.2 Constraints.**
 - **13.3 Dependencies on other repositories:** repository, need, impact, what happens if it doesn't land.
 - **13.4 Open questions:** each with options and a recommendation.
-- **13.5 Decisions:** a table of `#`, the decision, why (for a fix from untangling, the problems it solves) and what was rejected.
+- **13.5 Decisions:** a table of `#`, the decision, why, and what was rejected.
 - **13.6 Special cases kept,** each with its reason.
 
 **14. Acceptance criteria**

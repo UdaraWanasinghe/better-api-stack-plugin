@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `DESIGN.md`, `PLUGINS.md` and `TEST.md` for a new better-api monorepo, commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `DESIGN.md`, `PLUGINS.md`, `TEST.md`, `UNTANGLE.md` and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
 | `/betterapi:untangle-codebase` | Refactors an existing codebase in one pass so pieces that change together live together. It lists every hidden link, needless link, surplus piece and special case, redesigns from first principles, fixes everything, and repeats with subagents until nothing worth fixing is left. Optionally removes comments that only restate the code and tests that wouldn't catch a real bug. You invoke it yourself; the model doesn't start it on its own. |
 
 ## Install
@@ -33,10 +33,10 @@ better-api-skills/
 │   └── marketplace.json    a local marketplace offering it
 ├── spec-writing/
 │   ├── SKILL.md            the workflow, step by step
-│   ├── references/         spec template, architecture, untangling rules, audit prompts, building blocks,
-│   │                       frameworks, project-file templates, and the files copied into the project as
-│   │                       they are: CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md,
-│   │                       TEST.md, and scripts/ (the local registry, local deps, releases, test preload)
+│   ├── references/         spec template, architecture, readiness review, building blocks, frameworks,
+│   │                       project-file templates, and the files copied into the project as they are:
+│   │                       CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md, TEST.md,
+│   │                       UNTANGLE.md, and scripts/ (the local registry, local deps, releases, test preload)
 │   └── scripts/check_anchors.py   checks a Markdown file's in-page links
 └── untangle-codebase/
     ├── SKILL.md            the refactor: list problems → redesign → fix → check until clean
@@ -47,6 +47,6 @@ better-api-skills/
 
 `untangle-codebase` is copied unchanged from [caldoai/skills](https://github.com/caldoai/skills/tree/main/skills/untangle-codebase), under the MIT license in `untangle-codebase/LICENSE` (Copyright (c) 2026 Maze). To update it, copy the upstream `SKILL.md` again.
 
-spec-writing combines a general feature-spec workflow with the untangle-codebase method, applied to a design before any code exists, and with the patterns that untangling earlier better-api designs produced. `references/untangle-rules.md` is an adapted copy of that method, so a change to `untangle-codebase` isn't picked up there on its own. Port it by hand when it matters.
+spec-writing combines a general feature-spec workflow with the patterns that untangling earlier better-api designs produced. The project's `UNTANGLE.md` carries the untangle-codebase method as standing rules for its code, on top of better-api's conventions. It's an adapted copy, so a change to `untangle-codebase` isn't picked up there on its own. Port it by hand when it matters.
 
 `references/building-blocks.md` is a dated map of the libraries, where research starts. Refresh it when a library changes a lot.

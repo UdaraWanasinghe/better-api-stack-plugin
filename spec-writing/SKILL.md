@@ -1,12 +1,12 @@
 ---
 name: spec-writing
-description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready, untangled SPEC.md and the files that go with it (build plan, backlog, agent rules) for a new monorepo, commits them, and pushes them if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
+description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready SPEC.md and the files that go with it (build plan, backlog, and the rules agents follow while building) for a new monorepo, commits them, and pushes them if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
 argument-hint: "[product brief or requirements]"
 ---
 
 # Spec writing for a new better-api project
 
-You turn a product brief into a new repository whose first commit holds a specification good enough to build from. The design in it is **untangled** before any code exists: pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less. A design untangled up front saves the agents who build it from searching, breaking things silently and debugging blind. That's why the spec, not the code, is where this work starts.
+You turn a product brief into a new repository whose first commit holds a specification good enough to build from, and the rules its builders follow: better-api's conventions, and on top of them the rules that keep the code **untangled** as it grows, so pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less. Untangled code saves the agents who build it from searching, breaking things silently and debugging blind.
 
 The new repository holds these files:
 
@@ -20,6 +20,7 @@ The new repository holds these files:
 | `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
 | `PLUGINS.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/PLUGINS.md](references/PLUGINS.md) |
 | `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
+| `UNTANGLE.md` | The rules that keep the code untangled, on top of better-api's conventions, copied from this skill's [references/UNTANGLE.md](references/UNTANGLE.md) |
 | `scripts/` | The workspace scripts: publishing to the local registry, refreshing local packages, releases and the test preload, copied from this skill's [references/scripts/](references/scripts/) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
@@ -125,16 +126,11 @@ The spec is long. Write it in parts: create the file with the first sections, th
 - every section spec-template.md requires is there, handled as it says;
 - the link check, `python3 <this skill's directory>/scripts/check_anchors.py <project>/SPEC.md`, reports no missing links.
 
-### 6. Untangle the design
+### 6. Review for readiness
 
-Read [references/untangle-rules.md](references/untangle-rules.md): the method of this plugin's `untangle-codebase` skill, as it applies to a design.
+Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. The review doesn't restructure the design: the project's `UNTANGLE.md` keeps the code untangled.
 
-1. **List the problems.** Change nothing yet.
-2. **Redesign.**
-3. **Fix the spec,** recording each fix.
-4. **Audit** in rounds, as [references/audit-prompts.md](references/audit-prompts.md) says.
-
-**Done when** the audit has stopped by that file's rule.
+**Done when** each finding is fixed in the spec or placed in §13.4 or `BACKLOG.md`, and the link check passes again.
 
 ### 7. Write the other files
 

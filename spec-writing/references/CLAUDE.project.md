@@ -11,6 +11,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `DOCS.md` | Before writing an export's TSDoc, a host app doc or a docs page |
 | `PLUGINS.md` | Before adding or changing anything in `<app>-plugin` |
 | `TEST.md` | Before writing or changing a test |
+| `UNTANGLE.md` | Before a structural change: a new file, a new module, a new dependency between pieces |
 
 ## Workflow
 
@@ -18,51 +19,11 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 - Run `bun run validate` green before each commit.
 - Commit on main. Never open a pull request. Never add `Co-Authored-By` or other attribution lines to commits.
 
-## Untangled from the first line
+## Untangled code
 
-Every structural choice answers one question: **should these pieces change together?**
-- Pieces that change together live together.
-- Pieces that change for different reasons stay untied.
-- Everything depends on what changes less.
+Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less.
 
-Where each kind of change goes:
-
-| You're adding | It goes |
-| --- | --- |
-| A business rule | `<app>-plugin`. A screen goes in `<app>-ui`, wiring in `apps/<app>-app`. |
-| An operation | Its policy first, in `policies/<resource>.ts` (SPEC §9.5), keyed by surface and name, then its route, built by `createOperation` (`PLUGINS.md` §14). The policy is the only place its requirement, effect, writes, capability flag, allowance and activity action are written. It holds one fixed requirement: if the requirement would depend on a record's state or type, split the operation. |
-| Pure domain logic | `domain/`: imported by both the plugin and `<app>-ui` |
-| A fixed value (a threshold, a lifetime, a window, a limit, an enum) | The plugin's constants, its one home |
-| Code that touches a building block | Only the folders SPEC §9.3's folder table lets reach that block |
-| A read or a write of the product's records | Its resource's file in `adapter/`, reached through `get<App>Adapter(ctx)`. Nothing else reads or writes the product's tables. |
-| A read of a lower-layer module | That resource's reads, in `adapter/<resource>.ts`. A resource reads only the layers below it (SPEC §9.3). |
-| A read spanning modules, or needing a higher layer | A helper in `api/routes/helpers/`, reading each resource's adapter |
-| A write changing several modules' records | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's writes. Its requirement is computed from the commands it calls, each declared in `policies/`. |
-| Something a service in `utils/` needs from the records | A port in `<App>Ports`, filled from the adapter in `resolve-options.ts`. `utils/` never imports `adapter/`. |
-| A database hook | `database-hooks/`, in the file whose rule it enforces |
-| A value other records already determine | Derived when read (SPEC §5.0) |
-| A relationship | Stored once, on the child. References point down the layers. |
-| A field | Declared in the schema, with its `audience` where SPEC §4 gives fields one. Customer views follow from it. |
-| A record type | Classified by its kind (SPEC §5.0). It takes the shared lifecycle, never one of its own; domain statuses sit beside it. |
-| A component or a page | `<app>-ui`, laid out as `DESIGN.md` §3 says |
-| A user-facing word | `<app>-ui`'s `<app>` namespace. The API returns codes and numbers. |
-| A design decision that changes SPEC §13.5 | The spec, in the same commit |
-
-The folder names are the defaults. Where SPEC §9.2 names a folder differently, such as `domain/` after the domain, the spec's name holds.
-
-Check the imports with `bun run deps:check`, which `validate` runs. It fails on any import against SPEC §9.3's arrows, and on any cycle.
-
-## Special cases are design signals
-
-Each of these marks a requirement the design hasn't absorbed yet:
-- an `if` on one role, entity, value or plan;
-- a parameter only one caller understands;
-- an option or setting for something that never varies;
-- a second copy of a list, enum, threshold or rule;
-- a retry, a sleep, a swallowed error or a skipped test;
-- a check every caller must remember to make.
-
-When code reaches for one, find the general rule that makes it unnecessary, and change the design (and SPEC) to hold it. A special case that genuinely stays goes in SPEC §13.6 (special cases kept), with its reason.
+`UNTANGLE.md` holds the rules, on top of better-api's conventions: where each kind of change goes, the tangles to spot in code and the fix each has, special cases as design signals, comments, and how to fix a tangle. Read it before a structural change.
 
 ## The plugin
 
@@ -80,11 +41,9 @@ When code reaches for one, find the general rule that makes it unnecessary, and 
 
 Follow SOLID. Code is open for extension and closed for modification: adding a model or a feature adds new names and never renames existing ones. So name each function, method and type after the model or thing it handles, even when it's the only one today: `findOrderById`, not `findById`; `listOrders`, not `list`.
 
-## Comments and doc comments
+## Doc comments
 
-Comment the world outside the code: a provider's behavior, a domain convention, a regulation, the reason a workaround exists. A workaround's comment leaves with the workaround. The code itself says what it does and in what order.
-
-An exported symbol's TSDoc is the API reference's text, so it follows `DOCS.md` §4.
+What a comment holds follows `UNTANGLE.md` §5. An exported symbol's TSDoc is the API reference's text, so it follows `DOCS.md` §4.
 
 Every other function gets a JSDoc block too, local helpers included, in this order:
 1. What it does, in a sentence or two.

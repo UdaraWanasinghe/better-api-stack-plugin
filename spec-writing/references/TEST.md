@@ -22,7 +22,7 @@ A test earns its place by failing on a real regression, and only then.
 - **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
 - **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
 - **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. Pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
-- **Fix the cause.** A skipped test, a retry or a sleep is a special case (`CLAUDE.md`): find what makes it needed.
+- **Fix the cause.** A skipped test, a retry or a sleep is a special case (`UNTANGLE.md` §4): find what makes it needed.
 
 ## 2. Tools and layout
 
