@@ -19,6 +19,7 @@ The new repository holds these files:
 | `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
 | `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
 | `PLUGINS.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/PLUGINS.md](references/PLUGINS.md) |
+| `SECURITY.md` | The security review and audit rules, copied from this skill's [references/SECURITY.md](references/SECURITY.md) |
 | `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
 | `UNTANGLE.md` | The rules that keep the code untangled, on top of better-api's conventions, copied from this skill's [references/UNTANGLE.md](references/UNTANGLE.md) |
 | `scripts/` | The workspace scripts: publishing to the local registry, refreshing local packages, releases and the test preload, copied from this skill's [references/scripts/](references/scripts/) |

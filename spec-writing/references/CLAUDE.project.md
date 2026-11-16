@@ -10,6 +10,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `DESIGN.md` | Before adding or changing a component in `<app>-ui` |
 | `DOCS.md` | Before writing an export's TSDoc, a host app doc or a docs page |
 | `PLUGINS.md` | Before adding or changing anything in `<app>-plugin` |
+| `SECURITY.md` | Before a security review or audit, and before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks |
 | `TEST.md` | Before writing or changing a test |
 | `UNTANGLE.md` | Before a structural change: a new file, a new module, a new dependency between pieces |
 
