@@ -54,6 +54,10 @@ A test earns its place by failing on a real regression, and only then.
 
 A client call resolves to `{ data, error }` and never throws. Assert on `data` and `error`, never on a rejection.
 
+### Types
+
+A route built with an `Fn` factory (`PLUGINS.md` §9) has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. Built with the plain factory by mistake, the route would lose the field without any test failing.
+
 ### The generated suites
 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations.ts`:

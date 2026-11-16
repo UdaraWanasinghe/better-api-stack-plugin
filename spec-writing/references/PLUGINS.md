@@ -63,8 +63,8 @@ src/
 ├── database-hooks/        a file per rule a hook enforces
 ├── hooks/                 request-scoped accessors: useShopAdapter, useShopEndpointContext
 ├── api/
-│   ├── create-endpoint.ts   createShopEndpointFn
-│   ├── create-operation.ts  createOperation
+│   ├── create-endpoint.ts   createShopEndpoint, createShopEndpointFn
+│   ├── create-operation.ts  createOperation, createOperationFn
 │   ├── middlewares/         the session middleware of each surface
 │   └── routes/
 │       ├── index.ts         createEndpoints
@@ -213,8 +213,15 @@ export const shop = shopPlugin;
 
 ### The factories
 
-- **`api/create-endpoint.ts`** exports `createShopEndpointFn<Options>()`. It wraps better-call's `createEndpoint`, runs each handler inside `runWithEndpointContext`, applies `withImpersonationScopes("shop", options)`, and types the handler's `ctx` as `ShopEndpointContext<Options, …>` (`types/context.ts`).
-- **`api/create-operation.ts`** exports `createOperation(policy, { description, input, handler })`, the only way an operation is made. `input` is the endpoint's validator, or its builder from `validators/`, which it calls with the API's schema. Built on `createShopEndpointFn`, it:
+- **`api/create-endpoint.ts`** exports two endpoint factories. Both wrap better-call's `createEndpoint`, run each handler inside `runWithEndpointContext` and apply `withImpersonationScopes("shop", options)`:
+  - **`createShopEndpointFn<Options>()`**, the one ending in `Fn`, takes the API's options type and returns a factory whose endpoints infer their input and response types from the app's whole configuration: the fields the app adds to the plugin's models through `schema`'s `additionalFields`, the fields other plugins add, and the options the app wrote. It types the handler's `ctx` as `ShopEndpointContext<Options, …>` (`types/context.ts`). The server sees those types, and so does the client, through the generated client.
+  - **`createShopEndpoint`** is the same without the API's options: its handler's `ctx` is typed with plain `APIOptions`.
+- **Which one.** An endpoint whose input or response contains a type that depends on the API's options is built with the `Fn` factory: a model the app can extend, such as `InferOrderOutput<Options>`, or a body built from the schema, such as `buildCreateOrderValidator<Options, PluginOptions>(getResolvedDBSchema(apiOptions))`. Built with the plain factory, those types fall back to the base model, and the app's own fields vanish from the server's and the client's types while the data still carries them. Only an endpoint whose input and response don't change with the API's options, such as `{ ok: true }`, a count or a value from the constants, is built with `createShopEndpoint`.
+- **`api/create-operation.ts`** exports the operation factories, the only way an operation is made, in the same two forms:
+  - **`createOperationFn(apiOptions)`** takes the API's options themselves, infers `Options` from them, and returns `(policy, { description, input, handler }) => endpoint`, built on `createShopEndpointFn<Options>()`. It's for an operation whose types depend on the API's options.
+  - **`createOperation(policy, { description, input, handler })`** is built on `createShopEndpoint`, for an operation whose types don't.
+
+  `input` is the endpoint's validator, or its builder from `validators/`, which the `Fn` form calls with the API's schema. Either form:
   1. takes the path from the policy's surface and name, and the method from what it does: a read is GET, with its input as the query, and a write is POST, with its input as the body;
   2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
   3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
@@ -243,25 +250,29 @@ export const shop = shopPlugin;
    * Cancels an order that hasn't shipped. An order already canceled is
    * answered as it is, without a write.
    */
-  export const staffCancelOrder = createOperation(
-    getPolicy("staff", "cancel-order"),
-    {
-      description: "Cancels an order that hasn't shipped.",
-      input: buildCancelOrderValidator,
-      handler: async ({ input, ctx }): Promise<CancelOrderResponse> => {
-        const { orders } = getShopAdapter(ctx);
-        const order = requireFound({
-          record: await orders.findOrderById(input.orderId),
-          error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
-        });
-        refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
-        const canceled = await orders.cancelOrder(order);
-        return { order: parseOrderOutput(ctx.context.options, canceled) };
-      },
-    },
-  );
+  export const staffCancelOrder =
+    () =>
+    <Options extends APIOptions>(apiOptions: Options) =>
+      createOperationFn(apiOptions)(getPolicy("staff", "cancel-order"), {
+        description: "Cancels an order that hasn't shipped.",
+        input: buildCancelOrderValidator,
+        handler: async ({
+          input,
+          ctx,
+        }): Promise<OrderResult<InferOrderOutput<Options>>> => {
+          const { orders } = getShopAdapter(ctx);
+          const order = requireFound({
+            record: await orders.findOrderById(input.orderId),
+            error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
+          });
+          refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
+          const canceled = await orders.cancelOrder(order);
+          return { order: parseOrderOutput(ctx.context.options, canceled) };
+        },
+      });
   ```
 
+- **Its two factories.** It returns an `Order`, which the app can extend, so it's built with `createOperationFn`: a factory over the API's options, `<Options extends APIOptions>(apiOptions: Options) => …`, inside a factory over the resolved options, `(shopOptions) => …`, which takes none here since the route reads none. A route built with `createOperation` exports the endpoint itself.
 - **Its doc comment** opens with the method and the full path, then says what it does, what it refuses and its edge cases. The permission isn't repeated: the policy holds it.
 - **Its handler** runs in this order: the loads and the guards on what they found, the writes, then the response. An email or a cookie goes only after the transaction commits, so a change that rolls back sends nothing.
 - **Its response** is an object keyed by what it returns, `{ order }` or `{ orders, total }`, each record passed through `utils/parsers.ts` so a `returned: false` field never leaves the API.
@@ -274,7 +285,7 @@ export const shop = shopPlugin;
 
 ### The route index
 
-`api/routes/index.ts` exports `createEndpoints(shopOptions)`. It imports each route by name, never through an `export *`, and returns an object literal keyed by endpoint key, with no return-type annotation: the typed client infers each call from that literal, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `ShopEndpoints<PluginOptions>` is its return type, and `index.test-d.ts` pins it.
+`api/routes/index.ts` exports `createEndpoints(shopOptions)`. It imports each route by name, never through an `export *`, calls each route factory with the resolved options, and returns an object literal keyed by endpoint key. A value is the endpoint itself, for a route built with `createOperation`, or a factory over the API's options, for one built with `createOperationFn`, which better-api calls with the app's options as the API starts. The literal has no return-type annotation: the typed client infers each call from it, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `ShopEndpoints<PluginOptions>` is its return type, and `index.test-d.ts` pins it.
 
 ## 10. Validators and types
 
@@ -288,7 +299,7 @@ export const shop = shopPlugin;
   - `<resource>.ts`: a model's types, inferred from the schema, such as `InferOrderOutput<Options>`;
   - `<resource>-endpoints.ts`: each endpoint's `Input` and `Response`, named from its endpoint key less its surface: `staffCancelOrder`'s are `CancelOrderInput` and `CancelOrderResponse`;
   - `index.ts`, served as `./types`, and re-exported from the root with `export type *`.
-- **A response that wraps models** is a shape keyed on the models, never an alias over `Options` or `PluginOptions`, which TypeScript compares too strictly between two apps' options.
+- **A response that wraps models** is a shape keyed on the models, such as `OrderResult<Order> = { order: Order }`. The handler annotates its result with that shape over the inferred model, `OrderResult<InferOrderOutput<Options>>`, never with an alias over `Options` or `PluginOptions`, which TypeScript compares too strictly between two apps' options. `CancelOrderResponse<Options>` is the same shape over the output models, exported for apps.
 
 ## 11. Utilities
 
@@ -322,7 +333,7 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 
 1. **Its policy**, in `policies/<resource>.ts`. A new activity action goes in `policies/actions.ts`.
 2. **Its validator**, in `validators/<route-file>.ts`, when it takes a body.
-3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperation`.
+3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperationFn` when its input or response depends on the API's options, else by `createOperation` ([The factories](#the-factories)).
 4. **Its types**, in `types/<resource>-endpoints.ts`.
 5. **Its endpoint key**, in `createEndpoints`, and in `client.ts`'s `pathMethods` when it's a GET.
 6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
@@ -337,6 +348,7 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 - [ ] **One endpoint per file**, named from its path, keyed in `createEndpoints` ([§9](#9-endpoints)).
 - [ ] **Data through the adapter.** No route or service reads a table, and `utils/` imports no `adapter/` ([§8](#8-data), [§11](#11-utilities)).
 - [ ] **Browser subpaths stay browser-safe** ([§1](#1-the-package)).
+- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§9](#9-endpoints)).
 - [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow `DOCS.md` §4 ([§10](#10-validators-and-types)).
 - [ ] **Tests.** It has a sample input in the suites, and tests of what's its own ([§13](#13-tests)).
 - [ ] **Checks.** `bun run validate` passes, `deps:check` among it.

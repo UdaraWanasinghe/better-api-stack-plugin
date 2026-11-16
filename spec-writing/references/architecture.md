@@ -214,7 +214,7 @@ The operation catalog goes in spec §9.6; everything else here, the generated te
 | `allowance` *(if billing)* | The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
 | `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
-**The factory** (`createOperation`, in `api/create-operation.ts`) is the only way to register an operation:
+**The factory** (`createOperation`, and `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts`, as `PLUGINS.md` §9 says) is the only way to register an operation:
 1. it mounts the surface's enforcement;
 2. it runs the handler in a transaction;
 3. it writes the ledger *(if billing)* and records the action *(if audit)*.
