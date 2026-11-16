@@ -36,7 +36,7 @@ better-api-skills/
 │   ├── references/         spec template, architecture, untangling rules, audit prompts, building blocks,
 │   │                       frameworks, project-file templates, and the files copied into the project as
 │   │                       they are: CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md,
-│   │                       TEST.md
+│   │                       TEST.md, and scripts/ (the local registry, local deps, releases, test preload)
 │   └── scripts/check_anchors.py   checks a Markdown file's in-page links
 └── untangle-codebase/
     ├── SKILL.md            the refactor: list problems → redesign → fix → check until clean

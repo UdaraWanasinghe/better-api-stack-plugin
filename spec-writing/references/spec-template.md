@@ -129,7 +129,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 
 ## Writing rules
 
-- **Building blocks.** A capability the spec comes to rely on while writing gets the same check against the checkouts as in SKILL.md's research step.
+- **Building blocks.** A capability the spec comes to rely on while writing gets the same check as in SKILL.md's research step: building-blocks.md first, and a library's checkout only for one it doesn't list.
 - **Contract, not implementation.** Shapes, operations, rules and errors, not function bodies. An infrastructure choice appears only where it constrains the design, with the reason.
 - **One meaning, one place.**
   - The spec has its own single sources: §5.0 for record rules, §9.5 for policy shape, the policies for permissions, the schema for audience.

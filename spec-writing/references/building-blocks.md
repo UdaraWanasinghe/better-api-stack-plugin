@@ -1,6 +1,6 @@
 # The building blocks
 
-This is a map of what each library in the better-api stack offers and what it was known to lack on 2026-11-12, unless a row says it was checked later. **It's a starting point for verification, not a source of truth.**
+This is what each library in the better-api stack offers, and what it was known to lack, on 2026-11-12, unless a row says it was checked later. **It's the source the spec relies on:** a capability listed here is taken as it says. Only a capability it doesn't list is confirmed in the library's checkout, as SKILL.md's research step says, and named in the report so it can be added here.
 
 **A deliberate scope or a gap.** Each library leaves some things out on purpose: billing-plugin decides no access, vault-plugin holds no records. A product that needs one of those designs it in its own plugin. A gap is something a library means to do and doesn't yet. It goes upstream, as one of the spec's dependencies ([Known gaps](#known-gaps)).
 
@@ -11,7 +11,7 @@ The libraries and the npm packages they publish:
 
 These scopes belong to the libraries. The new project publishes under its own scope.
 
-Inside `better-api`, plugins live in `packages/<name>-plugin`; read each plugin's `src/types/options.ts`, `src/api/routes/`, `src/schema*` and its docs page under `docs/`.
+To confirm a capability that isn't listed: inside `better-api`, plugins live in `packages/<name>-plugin`, with their options in `src/types/options.ts`, their endpoints in `src/api/routes/`, their models in `src/schema*`, and a docs page under `docs/`.
 
 ## Contents
 - [Server plugins](#server-plugins)
@@ -48,17 +48,14 @@ All are React 19, built on ui-kit's core, with compound components, WCAG 2.2 AA 
 
 ## How a domain plugin extends them
 
-Read `better-billing/packages/billing-plugin`, a plugin built on organization-plugin: its `init`, `src/access/extend-organization.ts` and its test instance.
-
-The patterns:
-- **Statements and roles** go in through `extendOrganizationAccessControl` (and `extendAdminAccessControl`) from `init`.
+- **Statements and roles** go in through `extendOrganizationAccessControl` (and `extendAdminAccessControl`) from `init`, as [PLUGINS.md](PLUGINS.md#5-startup) shows.
 - **Activity** is declared once and recorded in the write's transaction.
 - **Errors** come from `defineErrorCodes`.
 - **The plugin's files** follow the conventions of better-api's auth, admin and organization plugins, which the project's [PLUGINS.md](PLUGINS.md) carries.
 
 ## Known gaps
 
-The gaps found while specifying earlier products. Re-check each, and list the ones your product hits under the spec's "Dependencies on other repositories", with what happens if they don't land:
+The gaps found while specifying earlier products. Re-check, in its checkout, each one your product hits, and list those still open under the spec's "Dependencies on other repositories", with what happens if they don't land:
 
 | Repository | Gap |
 | --- | --- |

@@ -20,6 +20,7 @@ The new repository holds these files:
 | `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
 | `PLUGINS.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/PLUGINS.md](references/PLUGINS.md) |
 | `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
+| `scripts/` | The workspace scripts: publishing to the local registry, refreshing local packages, releases and the test preload, copied from this skill's [references/scripts/](references/scripts/) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
@@ -94,18 +95,17 @@ Ask with a questionnaire ([How to ask](#how-to-ask)), with the model in an optio
 
 ### 3. Research
 
-The libraries' checkouts are normally siblings of the project directory. If one isn't, ask with a questionnaire whose options are the candidate paths you found (other checkouts in the user's code directories).
+This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/PLUGINS.md](references/PLUGINS.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list. The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
 
 Run these in parallel where you can spawn subagents. Give each one the goal and the files to read, not your expected answer.
 
-1. **Building blocks.** Check every capability the product will rely on against the checkouts, with [references/building-blocks.md](references/building-blocks.md) as the map. What a library doesn't do becomes a part the product designs, or an **upstream dependency**, as that file's introduction tells apart. Never an imagined feature.
-2. **Framework.** Read what [references/frameworks.md](references/frameworks.md) says to read for the chosen framework.
-3. **Conventions.** Read how better-billing's plugin extends organization-plugin ([references/building-blocks.md](references/building-blocks.md#how-a-domain-plugin-extends-them)). That's how the new plugin will extend the building blocks. Design the product itself from its own domain.
-4. **Domain facts.** Search the web where the product depends on outside facts: regulations, standards, the competition.
+1. **Building blocks.** Check every capability the product will rely on against building-blocks.md. One it lists is taken as it says. One it doesn't list is confirmed in its library's checkout, cited, and named in the report (step 9) so building-blocks.md can be updated. What a library doesn't do becomes a part the product designs, or an **upstream dependency**, as that file's introduction tells apart. Never an imagined feature.
+2. **Framework.** Read the chosen framework's row and its mount in frameworks.md.
+3. **Domain facts.** Search the web where the product depends on outside facts: regulations, standards, the competition.
 
-For code references, get each repository's URL with `git remote get-url origin` and its branch, and cite `https://github.com/<org>/<repo>/blob/<branch>/<path>#L<a>-L<b>`.
+For a capability confirmed in a checkout, get the repository's URL with `git remote get-url origin` and its branch, and cite `https://github.com/<org>/<repo>/blob/<branch>/<path>#L<a>-L<b>`.
 
-**Done when** you hold a list of facts with citations, and every capability the spec relies on is confirmed in code, designed by the product, or listed as an upstream dependency.
+**Done when** you hold a list of facts with citations, and every capability the spec relies on is listed in building-blocks.md or confirmed in a checkout, designed by the product, or listed as an upstream dependency.
 
 ### 4. Derive the product principles
 
@@ -142,7 +142,7 @@ Write the rest of the files in the table at the top, as [references/project-file
 
 **Done when:**
 - every file in the table exists;
-- project-files.md's `cmp` check passes;
+- project-files.md's copy check passes;
 - every phase in `TODO.md` ends on a **Done when** line.
 
 ### 8. Commit, and push if asked
@@ -162,5 +162,6 @@ Tell the user, briefly:
 - where the repository is, and what's in it;
 - the five decisions that shape the design most;
 - the upstream dependencies on building blocks;
+- the capabilities confirmed in a checkout that building-blocks.md doesn't list yet, and the known gaps found closed, so it can be updated;
 - the open questions that need them;
 - the next step: TODO.md's Phase 0.

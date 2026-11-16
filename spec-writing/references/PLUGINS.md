@@ -146,7 +146,30 @@ export const shop = shopPlugin;
 `init.ts` exports `createInit(shopOptions)`, which returns the `init` hook, `async (ctx: APIContext) => …`, and the type `ShopPluginInit`.
 
 - **It checks the composition** (SPEC §9.4): the plugins the product needs are registered, in order, with the options it depends on. A failure throws `APIConfigError` and names the fix.
-- **It installs the role table** through the building blocks' `extendOrganizationAccessControl` (and `extendAdminAccessControl`, when the spec has platform admin).
+- **It installs the role table** through organization-plugin's `extendOrganizationAccessControl`:
+
+  ```ts
+  /**
+   * Adds the shop's resources and each role's grants of them to the
+   * organization plugin, once every plugin is built.
+   */
+  function addShopAccessControl(ctx: APIContext): void {
+    const options = ctx.getPlugin("organization")?.options as
+      | ResolvedOrganizationOptions<OrganizationOptions>
+      | undefined;
+    if (!options) return; // the composition checks refused this already
+    extendOrganizationAccessControl(options, {
+      statements: shopStatements,
+      roles: SHOP_ROLE_TABLE,
+    });
+  }
+  ```
+
+  - The organization plugin reads its access controller and roles on each request, so the grants apply to its own endpoints (`hasPermission`, role assignment, dynamic roles) as well as the product's.
+  - The statements are declared even when the app grants them through roles of its own, so its static or dynamic roles can still grant them.
+  - A grant that names a resource or an action no statement declares throws `APIConfigError` at startup.
+  - The organization plugin's types don't see the extension. To check the product's resources with types, the app passes the same statements to its own `createAccessControl`.
+  - Platform roles go in the same way, through admin-plugin's `extendAdminAccessControl`, when the spec has platform admin.
 - **It adapts to optional plugins** through `ctx.getPlugin("activity")`. It never picks plugins with a runtime condition.
 - **Each step is a named function** in `init.ts`, with a JSDoc that says why it runs at startup, and the hook calls them in order.
 

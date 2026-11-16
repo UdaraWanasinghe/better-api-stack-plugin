@@ -58,7 +58,7 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 - Versions live in the root `catalog`, referenced as `catalog:`.
 - The plugin follows the `zod`, `better-call` and `@better-fetch/fetch` versions better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
 - Every package exports a `dev-source` condition, so tests run from source.
-- Packages install from the local Verdaccio registry, as better-billing's do.
+- Packages install from a local Verdaccio registry (`http://localhost:4873`): `scripts/local-registry.ts` publishes to it, and `scripts/refresh-local-deps.ts` picks up a republish.
 
 ## 3. Dependency rules (spec §9.3)
 
@@ -281,4 +281,4 @@ Everything else is a constant or a tenant setting.
   - `seed`: a demo tenant with an account per role;
   - `bootstrap <email>`: the first platform admin *(if platform admin)*, the operator organization, the billing project *(if billing)*.
 - **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
-- *(if docs site)* **The docs site:** `landing/` (Fumadocs on TanStack Start and Vite, as the other kits') renders `docs/`, the MDX for both packages, written to `DOCS.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.
+- *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `DOCS.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

@@ -1,6 +1,6 @@
 # Frameworks better-api supports
 
-The list comes from better-api's CLI, `better-api/packages/cli/src/commands/init/configs/frameworks.config.ts`, as it stood on 2026-11-12. Check that file for the current list. How better-api mounts in each framework is in `better-api/docs/getting-started/frameworks.mdx`. Before writing the spec's host-app section, read the chosen framework's section there and its entry in that config file.
+The frameworks better-api's CLI (`init`) detects, and how it mounts the API in each, as they stood on 2026-11-16. Before writing the spec's host-app section, read the chosen framework's row below and its mount in [Mounting the API](#mounting-the-api).
 
 **The UI kits decide the real choice.** The kits ([building-blocks.md](building-blocks.md#ui-kits)) and the new `<app>-ui` are React components. better-api itself runs anywhere, but only a React framework can render the kits' screens.
 
@@ -36,3 +36,93 @@ For a framework that renders the kits, only the host app and the example app cha
 - the route table, page guards, and how server rendering reads data in-process;
 - the example app;
 - e2e, which runs against the example.
+
+## Mounting the API
+
+The host app hands every request under the API's base path, `/api` by default, to `api.handler`, which takes a web `Request` and returns a `Response`. The route answers `GET`, `POST`, `PATCH`, `PUT` and `DELETE`. These are the route files `init` writes, with the API instance imported from the host's `lib/api.server.ts`.
+
+### TanStack Start
+
+`src/routes/api/$.ts`:
+
+```ts
+import { createFileRoute } from "@tanstack/react-router";
+
+import { api } from "../../lib/api.server";
+
+const handler = ({ request }: { request: Request }) => api.handler(request);
+
+export const Route = createFileRoute("/api/$")({
+  server: {
+    handlers: { GET: handler, POST: handler, PATCH: handler, PUT: handler, DELETE: handler },
+  },
+});
+```
+
+### Next.js
+
+`app/api/[...all]/route.ts`, or `src/app/api/[...all]/route.ts`, in the App Router. The Pages Router can't serve the route `init` writes for it, so the spec uses the App Router.
+
+```ts
+import { toNextJsHandler } from "@betterapi/betterapi/next-js";
+
+import { api } from "@/lib/api.server";
+
+export const { GET, POST, PATCH, PUT, DELETE } = toNextJsHandler(api.handler);
+```
+
+### React Router v7
+
+`app/routes/api.$.ts`, a resource route whose `loader` answers `GET` and whose `action` every other method:
+
+```ts
+import { api } from "~/lib/api.server";
+
+export function loader({ request }: { request: Request }) {
+  return api.handler(request);
+}
+
+export function action({ request }: { request: Request }) {
+  return api.handler(request);
+}
+```
+
+React Router serves only the routes `app/routes.ts` lists, so the route is registered there, `route("api/*", "routes/api.$.ts")`, unless `app/routes.ts` lists the folder's routes with `flatRoutes()`.
+
+### Astro
+
+`src/pages/api/[...all].ts`:
+
+```ts
+import type { APIRoute } from "astro";
+
+import { api } from "../../lib/api.server";
+
+// Astro would render the route at build time; the API answers each request.
+export const prerender = false;
+
+export const ALL: APIRoute = async (ctx) => api.handler(ctx.request);
+```
+
+`astro dev` serves it as it is. `astro build` needs a server adapter, such as `@astrojs/node`.
+
+### The frameworks not offered
+
+| Framework | Route file, or mount |
+| --- | --- |
+| Remix | `app/routes/api.$.ts`, as React Router v7's, served by its name |
+| Nuxt, Nitro | `server/api/[...all].ts` |
+| SvelteKit | `src/hooks.server.ts`, which hands a request under the base path to the API and any other to the app |
+| Solid Start | `src/routes/api/*api.ts` |
+| Hono | `app.all("/api/*", (c) => api.handler(c.req.raw))` |
+| Elysia | `app.all("/api/*", ({ request }) => api.handler(request))` |
+| Express | `app.all("/api/*splat", toNodeHandler(api))`, before any body parser, with `toNodeHandler` from `@betterapi/betterapi/node` |
+| Fastify | The API's routes in a plugin of their own, whose content-type parser leaves the body for the API, handing Fastify's raw request and response to `toNodeHandler(api)` |
+
+### Environment variables
+
+The API reads `API_SECRET` and `API_URL` from `process.env`. Next.js and TanStack Start load `.env` into it, as do Nuxt, Nitro and Solid Start. Astro and React Router don't, so the host's `dev` script starts with `.env` loaded: `bun --env-file=.env run dev`.
+
+### Check it
+
+With the app running, `curl http://localhost:3000/api/ok` answers `{ "ok": true }`.

@@ -28,7 +28,7 @@ Every phase follows `CLAUDE.md`.
 
 - **Upstream dependencies** from SPEC §13.3 that block later phases, each with its repository and status.
 - **The folder tree** of SPEC §9.2.
-- **The workspace:** the root `package.json` (workspaces, catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts copied from a sibling repository (`local-registry.ts`, `refresh-local-deps.ts`, `release.ts`, `test-preload.ts`).
+- **The workspace:** the root `package.json` (workspaces, catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `release` in the root's `scripts` (`bun run ./scripts/<name>.ts`), and `preload = ["./scripts/test-preload.ts"]` under `[test]` in `bunfig.toml`.
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
 - **The plugin shell**, laid out as `PLUGINS.md` says:
   - `plugin.ts`, `client.ts`, `init.ts` with the composition checks, and `resolve-options.ts` with the ports;
@@ -81,13 +81,22 @@ Five files are kept in this skill and copied byte for byte, never written by han
 - `PLUGINS.md`, kept as [PLUGINS.md](PLUGINS.md), is the plugin conventions for `<app>-plugin`, taken from better-api's own plugins: `plugin.ts`, `client.ts` and `init.ts`, one endpoint per file in `api/routes/` built by `createOperation`, a long handler's steps in `api/routes/helpers/`, and the records reached only through `adapter/`.
 - `TEST.md`, kept as [TEST.md](TEST.md), is the test rules: what earns a test, the plugin's test instance and generated suites, the UI package's cases and fake API, and the browser tests.
 
-Copy them, and check them:
+So are the workspace scripts, kept in [scripts/](scripts/) and copied into the project's `scripts/`:
+- `local-registry.ts` publishes the project's packages to the local registry, and `refresh-local-deps.ts` picks up a package republished there;
+- `release.ts` builds the source releases, which leave the five files above, as Recipes, out of the `standard` tier;
+- `test-preload.ts` is the tests' preload;
+- `dist-only-packages.ts` and `local-scopes.ts` are what they share.
+
+They name no package of the project's: the project's own scopes are read from `packages/*/package.json`, and only `local-scopes.ts` names the scopes better-api and the UI kits publish under. Phase 0 wires them in ([TODO.md](#todomd)).
+
+Copy them all, and check them:
 
 ```bash
 skill=<this skill's directory>/references
 cp "$skill/CLAUDE.project.md" <project>/CLAUDE.md
 cp "$skill/DOCS.md" "$skill/DESIGN.md" "$skill/PLUGINS.md" "$skill/TEST.md" <project>/
-cmp "$skill/CLAUDE.project.md" <project>/CLAUDE.md && cmp "$skill/DOCS.md" <project>/DOCS.md && cmp "$skill/DESIGN.md" <project>/DESIGN.md && cmp "$skill/PLUGINS.md" <project>/PLUGINS.md && cmp "$skill/TEST.md" <project>/TEST.md
+mkdir -p <project>/scripts && cp "$skill"/scripts/*.ts <project>/scripts/
+cmp "$skill/CLAUDE.project.md" <project>/CLAUDE.md && cmp "$skill/DOCS.md" <project>/DOCS.md && cmp "$skill/DESIGN.md" <project>/DESIGN.md && cmp "$skill/PLUGINS.md" <project>/PLUGINS.md && cmp "$skill/TEST.md" <project>/TEST.md && diff -rq "$skill/scripts" <project>/scripts
 ```
 
 A change to any of them is made in this skill's copy, never in the project.
