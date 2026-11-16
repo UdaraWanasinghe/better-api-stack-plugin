@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This repository builds `<app>`, the product `SPEC.md` describes, on better-api and its UI kits. `@<scope>/<app>-plugin` holds its rules, `@<scope>/<app>-ui` its screens, and `apps/<app>-app` hosts both. `<app>`, `<App>` and `<scope>` stand for the names `SPEC.md` gives.
+This repository builds `<app>`, the product `SPEC.md` describes, on better-api and its UI kits. `@<scope>/<app>-plugin` holds its rules, `@<scope>/<app>-ui` its screens, and `apps/<app>-app` hosts both. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them.
 
 | File | Read it |
 | --- | --- |
@@ -23,17 +23,13 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 
 Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less.
 
-`UNTANGLE.md` holds the rules, on top of better-api's conventions: where each kind of change goes, the tangles to spot in code and the fix each has, special cases as design signals, comments, and how to fix a tangle. Read it before a structural change.
-
-## The plugin
-
-`<app>-plugin` follows `PLUGINS.md`, the conventions of better-api's own plugins: `plugin.ts`, `client.ts` and `init.ts` at the root, one endpoint per file in `api/routes/`, named from its path and built by `createOperation` from its policy, a long handler's steps in `api/routes/helpers/<route-file>-steps.ts`, and the records reached only through `adapter/`.
+`UNTANGLE.md` holds the rules that keep it so, on top of better-api's conventions.
 
 ## Code style
 
 - Biome 2 (`recommended`, `style.useImportType: "error"`), 2-space indent, double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
 - `tsconfig.base.json` is `strict`, with `verbatimModuleSyntax` (import types with `import type`) and `noUncheckedIndexedAccess`.
-- Keep files short: one endpoint, one component, one concern per file. Split a module rather than let it grow, since a long file costs context every time it's read.
+- Keep files short: one endpoint, one component a caller renders alone, one concern per file. Split a module rather than let it grow, since a long file costs context every time it's read.
 - A barrel (`index.ts`) belongs only at a public boundary: a package's entry point, a subpath export, a component's folder. Import directly between sibling files.
 - No `as any`. A cast at a typed boundary carries a comment saying why.
 
@@ -43,19 +39,7 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 
 ## Doc comments
 
-What a comment holds follows `UNTANGLE.md` §5. An exported symbol's TSDoc is the API reference's text, so it follows `DOCS.md` §4.
-
-Every other function gets a JSDoc block too, local helpers included, in this order:
-1. What it does, in a sentence or two.
-2. How it does it, and why: the mechanism, what it takes and hands back, and any choice that isn't obvious.
-3. `@example`, only when the call isn't obvious from the signature.
-4. `@typeParam`, `@param`, `@returns`, `@throws`. Never `@template` or `@return`.
-
-Describe the contract, not the body. Keep `@param` to what the type can't say: units, allowed ranges, what `undefined` means.
-
-## Tests
-
-Tests follow `TEST.md`. In short: a test earns its place by failing on a real regression; it tests behavior through public surfaces; it extends the generated suites rather than copying them; and it uses `bun:test`, with `test`, not `it`.
+An export's TSDoc and every other function's JSDoc follow `DOCS.md` §4. What any comment holds follows `UNTANGLE.md` §5.
 
 ## Dependencies
 

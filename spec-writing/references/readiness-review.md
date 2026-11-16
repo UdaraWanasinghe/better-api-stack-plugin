@@ -21,7 +21,7 @@ Review a product spec for readiness to build. Do NOT edit any file. Read in full
 Context: no code exists yet. The design rests on <backbone: e.g. §5.0 record rules and parent table; §8's access modes and the policy effects each allows (read, start, continue); §9.3 folder table and module layers; §9.5 policy shape; §9.6 operation catalog>. Check everything else against it.
 
 Report only issues that would make a builder who reads carefully:
-- (a) build behaviour that contradicts the spec elsewhere;
+- (a) build behavior that contradicts the spec elsewhere;
 - (b) find no way to build a stated requirement, because a definition or an operation is missing;
 - (c) put a read or a write in a layer the spec's dependency rules forbid, create a dependency cycle, or depend on another plugin's internals.
 

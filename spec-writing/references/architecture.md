@@ -1,6 +1,6 @@
 # The generic architecture
 
-This is the structure a better-api product converges on, written with `<app>` placeholders. Use it as the default design: each section's heading names the spec section it becomes. Every element is there to prevent a specific tangle; where that tangle isn't obvious, it's named beside the element ("so…"). Drop an element only when its tangle can't occur in this product, and record that in the spec's Decisions table. An element tagged *(if <part>)* goes with an optional part: a building block the interview asks about, by the name SKILL.md gives it, or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, its tagged elements go, and so does every mention of what it brings anywhere else: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers. Adapt the names to the domain: `domain/` can take the domain's own name, for example.
+This is the structure a better-api product converges on, written with `<app>` placeholders. Use it as the default design: each section's heading names the spec section it becomes. Every element is there to prevent a specific tangle; where that tangle isn't obvious, it's named beside the element ("so…"). Drop an element only when its tangle can't occur in this product, and record that in the spec's Decisions table. An element tagged *(if <part>)* goes with an optional part: one the interview asks about, by the name SKILL.md gives it, or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, its tagged elements go, and so does every mention of what it brings anywhere else: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers. Adapt the names to the domain: `domain/` can take the domain's own name, for example.
 
 ## Contents
 1. [Principles (spec §9.1)](#1-principles-spec-91)
@@ -25,7 +25,7 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
   - **Aggregates** compose reads across modules, in route helpers. **Workflows** compose writes across modules, as a route's steps.
 
   So modules have no cycles, and a low module never asks a high one for derived data ([spec §9.3](#3-dependency-rules-spec-93)).
-- **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()` and the activity actions all read it, and so does the docs site's reference *(if docs site)*. So permissions aren't written in four places, no endpoint has to remember its middleware, and the UI can't disagree with the server ([spec §9.5](#7-plugin-internal-design-spec-95-and-96)).
+- **A3. Every operation is declared once, as a policy.** The operation factory (`createOperation`) and its enforcement, the UI's `can()` and the activity actions all read it, and so does the docs site's reference *(if docs site)*. So permissions aren't written in four places, no endpoint has to remember its middleware, and the UI can't disagree with the server ([spec §9.5](#7-plugin-internal-design-spec-95-and-96)).
 - **A4. Fixed values live in `./constants`, pure domain logic in `./domain`.** Both import no package and are shared by browser and server, so the two can't drift ([spec §5.0](#4-shared-record-rules-spec-50)).
 - **A5. Separate surfaces.** Staff, end-customer *(if portal)*, platform *(if platform admin)* and server operations each have their own policies. Customer responses are projected from each field's declared audience ([spec §4](#5-access-allowances-and-audience-spec-4-and-8)).
 - **A6. A building block is reached only where a rule about it lives.** The folder table in [spec §9.3](#3-dependency-rules-spec-93) names the building blocks each folder may reach.
@@ -51,7 +51,8 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 ├── examples/
 │   └── <app>-ui-example/               standalone app installing both packages from the registry
 ├── e2e/                                Playwright tests of <app>-ui on the example
-└── scripts/                            the workspace scripts TODO.md's Phase 0 copies in
+├── docs/, docs-examples/, landing/     the docs site (if docs site)
+└── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
 - **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table says it's off, so an agent building from `DOCS.md` doesn't add it back, and `DOCS.md` still governs TSDoc and the host app's own docs.
@@ -68,28 +69,36 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 | --- | --- | --- |
 | `<app>-plugin` | `@betterapi/core` and the plugins it extends (required peers when the composition always registers them), `zod`, `better-call`, and `@betterapi/client` in `client.ts` | React, any framework, `<app>-ui`, a database adapter, a storage driver, `process.env`, any vendor SDK (vendors reach it as callbacks) |
 | The plugin's browser subpaths: `/domain`, `/constants`, `/policies`, `/errors`, `/validators`, `/access`, `/types`, `/client` | What the folder table below allows | Server code, a database adapter, a driver, Node built-ins: they ship to browsers |
-| `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, `@aureusapps/ui-kit`, TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
+| `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
 
-**Inside the plugin.** The plugin is laid out as better-api's own plugins are, as `PLUGINS.md` says. Every folder has a row, naming the building blocks it may reach ([A6](#1-principles-spec-91)), and the check rejects cycles:
+**Inside the plugin.** The plugin is laid out as better-api's own plugins are, and `PLUGINS.md` says what each folder holds. The design's words for its parts:
+- a **module** is one resource of the domain, such as orders: its models, its file in `adapter/`, its policies, its routes and its types;
+- a **layer** is a rank of modules ([below](#3-dependency-rules-spec-93)), and a module reads only the modules in lower layers;
+- a **query** is a module's read, and a **command** is a module's write that an operation across modules calls, declared in `policies/` with its permission and its activity action;
+- a **workflow** is an operation that writes several modules, through their commands, as a route's steps file, and an **aggregate** is a read across modules, as a route helper.
 
-| Folder | Holds | May import |
-| --- | --- | --- |
-| `constants`, `error-codes.ts` | Every fixed value and list; the error codes (`<APP>_ERROR_CODES`) | Nothing, and core's `defineErrorCodes` |
-| `domain/` | Pure domain logic, the lifecycle's transitions among it | `constants` |
-| `policies/` | Every operation's policy, plus every command's permission and action | `constants`, `domain/` |
-| `validators/` | Every operation's input and output schemas | `constants`, `domain/`, `zod`, core's input validators |
-| `schema.ts`, `create-schema.ts` | The models, and their merge with the app's `schema` option | `constants`, core's `defineSchema` |
-| `types/` | The public types, `<App>Ports` among them | Anything, type-only |
-| `access/` | The statements and the role table | `constants`, `policies/`, and the access control of the building blocks it extends, each named |
-| `adapter/` | A file per resource: its reads and writes, and the record history. The only folder that touches the product's tables. | Everything above, the **adapter files of lower-layer resources**, and the building blocks its rules involve, each named |
-| `utils/` | Startup asserts, request guards, parsers, the activity recorder, and the services: entitlements and the allowance ledger *(if billing)*, the storage service *(if files)*, notifications | Everything above but `adapter/`, which it reaches through the ports, and the building blocks it wraps, each named |
-| `hooks/`, `database-hooks/` | Request-scoped accessors; the database hooks, a file per rule | Everything above |
-| `api/` (`create-endpoint.ts`, `create-operation.ts`, `middlewares/`) | The endpoint factory, `createOperation` with enforcement for every surface, the session middleware | Everything above |
-| `api/routes/helpers/` | A route's steps (workflows) and the reads several routes share (aggregates) | Everything above |
-| `api/routes/` | One endpoint per file, a folder per surface when there are several | Everything above |
-| `client.ts` | `<app>ClientPlugin` | `@betterapi/client`, `constants`, `error-codes.ts`, `access/`, and the types (type-only) |
-| `plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts` | The composition root | Everything |
+Every folder has a row, naming what it may import and the building blocks it may reach ([A6](#1-principles-spec-91)). The check fails on any import against these rows, on an adapter file importing a higher layer's, and on any cycle:
+
+| Folder | May import |
+| --- | --- |
+| `constants` | Nothing |
+| `error-codes.ts` | Core's `defineErrorCodes` |
+| `domain/` | `constants` |
+| `policies/` | `constants`, `domain/` |
+| `validators/` | `constants`, `domain/`, `zod`, core's input validators |
+| `schema.ts`, `create-schema.ts` | `constants`, core's `defineSchema` |
+| `types/` | Anything, type-only |
+| `access/` | `constants`, `policies/`, and the access control of the building blocks it extends, each named |
+| `adapter/` | Everything above, the **adapter files of lower-layer modules**, and the building blocks its rules involve, each named |
+| `utils/` | Everything above but `adapter/`, which it reaches through the ports, and the building blocks it wraps, each named |
+| `hooks/`, `database-hooks/` | Everything above |
+| `api/` (`create-endpoint.ts`, `create-operation.ts`, `middlewares/`) | Everything above |
+| `api/routes/helpers/` | Everything above |
+| `api/routes/` | Everything above |
+| `client.ts` | `@betterapi/client`, `constants`, `error-codes.ts`, `access/`, and the types (type-only) |
+| `plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts` | Everything |
+| `suites/`, `test-utils/` | Everything, and the building blocks' test helpers. Only tests import them. |
 
 **Module layers.** List them in the spec, lowest first. To find them:
 1. Registers others refer to go at the bottom: tenant settings, catalogs, staff, then customers and the main subject (members, projects, orders…).
@@ -102,7 +111,7 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 
 **Ports.** `utils/` never imports `adapter/`, so the services never depend on the domain's tables. When a service needs an answer only a resource has, it declares a port in `<App>Ports`, and `resolve-options.ts` fills it from that resource's adapter reads. Typical ports:
 - tenant settings, such as the time zone;
-- staff details, such as a licence or qualification a capability depends on;
+- staff details, such as a license or qualification a capability depends on;
 - customer-viewer resolution: a user's live links and what they may see.
 
 ## 4. Shared record rules (spec §5.0)
@@ -136,7 +145,7 @@ Write these once, in §5.0. The modules then rely on them.
   - *(if billing)* The host passes `billing({ organizationRoles: false })`. The table also defines any seller roles the operator organization needs.
   - Seats count members, never role names.
   - So roles are defined once, not per plugin.
-- **A special right is a capability, not a label.** Signing, approving or publishing is one permission plus its conditions (a verified licence or qualification, a session that isn't impersonated *(if platform admin)*), checked by one rule, so a qualification isn't recorded twice (a role and a profile flag).
+- **A special right is a capability, not a label.** Signing, approving or publishing is one permission plus its conditions (a verified license or qualification, a session that isn't impersonated *(if platform admin)*), checked by one rule, so a qualification isn't recorded twice (a role and a profile flag).
   - A seat that the capability defines counts the members whose roles grant it, so a custom role can't slip past.
   - *(if platform admin)* An impersonated session acts with the member's permissions, minus the special capability.
 - *(if portal)* **End customers aren't organization members** when members would see the staff directory or use up seats. They're users linked to a customer record, through an access record.
@@ -202,8 +211,8 @@ The operation catalog goes in spec §9.6; everything else here, the generated te
 | `capability` | `true` for an operation that exercises the special capability |
 | `effect` *(if billing)* | `read`, `start` (refused in read-only) or `continue` |
 | `writes` *(if audit)* | `records` (an action is required), `draft` (no action), `non-records` (no action), `access` (a read that releases data; recorded, fail-closed) |
-| `allowance` | *(if billing)* The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
-| `activity` | *(if audit)* The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
+| `allowance` *(if billing)* | The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
+| `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
 **The factory** (`createOperation`, in `api/create-operation.ts`) is the only way to register an operation:
 1. it mounts the surface's enforcement;
@@ -218,6 +227,7 @@ The operation catalog, the activity list and `get-<app>-access` are generated fr
 **`get-<app>-access`** returns the operations a member may perform right now, and the allowances and the access mode *(if billing)*. The UI's `can(operation)` is a lookup in it, so the UI never re-derives a rule.
 
 **Options** are only what genuinely varies by deployment:
+- `basePath` and `rateLimit`, as every better-api plugin has;
 - `billing: { projectId } | false` *(if billing)*;
 - `notify`;
 - the vendor callbacks (each `{ provider, … }` when consent text must name the vendor);
@@ -247,22 +257,14 @@ Everything else is a constant or a tenant setting.
 
 ## 9. UI architecture (spec §9)
 
-- **The component rules.** `<app>-ui` follows `DESIGN.md`, which the spec cites rather than restates:
-  - a screen a kit already ships (auth-ui, admin-ui, organization-ui, vault-ui, billing-ui) is reused from it, never rebuilt, and what it can't do is an upstream dependency;
-  - everything else composes ui-kit's primitives;
-  - WCAG 2.2 AA;
-  - a `<app>` translation namespace.
-- **A folder per component group and per page, mirroring the plugin's modules.** A component group is a root and its nested parts, which share data through the root's context and are all exported. A page lives apart from the group it shows, and its content part is that group.
-- **Lists** read from a list endpoint are groups on ui-kit's `QueryPaginator`, in its list layout. The spec names a table layout only where the product needs one.
-- **Create and update** are panels on ui-kit's `AdaptivePanel` that open as sheets from the side. Dialogs only confirm: a delete, or anything else that can't be undone.
-- **Pages** wrap core `PageLayout`. Show the nested composition of the two or three most important screens in the spec, as JSX with comments.
-- **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on.
-- **Data** goes through the typed client only, through a hook per endpoint family. Query keys come from one function per endpoint, exported so an app can prefetch.
+`<app>-ui` follows `DESIGN.md`, which the spec cites rather than restates: reusing the kits, ui-kit's primitives, the folder per component group and per page, lists, sheets and dialogs, data, links, accessibility and text. The spec adds only what's the product's own:
+
+- **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on. The kits' components the product renders as they are are listed too, with where they render.
+- **The key screens:** the nested composition of the two or three most important screens, as JSX with comments.
 - **What a member may do** comes from `useAccess()`, which reads `get-<app>-access`. Hide what can't be used, and explain used-up allowances. The server still refuses on its own.
-- **Words.** The server returns codes and numbers; the UI words them from translations, saying what to do, so the server never owns wording or locale.
-- **Links.** A page takes getters for the app's pages its records link to, and links through ui-kit's `PageLink` and `useOpenPage()`, which hand the URL to the host's `NavigationProvider`. `<app>-ui` imports no router.
-- **Labels for organization-ui's `PermissionsSelector`** go through its public API, never by writing its translation keys.
-- **Mobile and print** requirements are stated per screen.
+- **A table layout or a dialog form,** where the product needs one, since `DESIGN.md` defaults to the list layout and to sheets.
+- **Mobile and print** requirements, per screen.
+- **Labels for organization-ui's `PermissionsSelector`** need a public labels API, which building-blocks.md lists as a [known gap](building-blocks.md#known-gaps). Until it lands, it's an upstream dependency in §13.3, and the product never writes the kit's translation keys.
 
 ## 10. Host app, example, docs, e2e (spec §9)
 

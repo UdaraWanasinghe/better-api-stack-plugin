@@ -49,4 +49,4 @@ better-api-skills/
 
 spec-writing combines a general feature-spec workflow with the patterns that untangling earlier better-api designs produced. The project's `UNTANGLE.md` carries the untangle-codebase method as standing rules for its code, on top of better-api's conventions. It's an adapted copy, so a change to `untangle-codebase` isn't picked up there on its own. Port it by hand when it matters.
 
-`references/building-blocks.md` is a dated map of the libraries, where research starts. Refresh it when a library changes a lot.
+`references/building-blocks.md` is the dated source the spec relies on for what each library offers. Refresh it when a library changes a lot, and add the capabilities a spec's report names.

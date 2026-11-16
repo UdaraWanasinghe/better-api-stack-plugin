@@ -47,7 +47,7 @@ The new repository holds these files:
   - Ask first what changes later questions: who pays before the credit rules, the framework before the host details.
   - Skip what the brief already answers.
 - **Make each question stand on its own.** The dialog may hide what you wrote before it, so name the thing you're asking about inside the question, and put any context it needs in the question or an option's description.
-- **Use `multiSelect`** for "which of these apply" questions, such as the building blocks.
+- **Use `multiSelect`** for "which of these apply" questions, such as the optional parts.
 - **Use `preview`** when the options are structures the user should compare side by side: a domain model, a plan table, a route layout.
 
 This applies to every step that asks something, not only the interview.
@@ -73,11 +73,13 @@ You need:
   - how credits reset;
   - what's private and what's shared.
 - **Names and place:**
-  - the app name, in kebab-case;
+  - the app name, in kebab-case, which gives `<app>` and its other casings (spec-template.md's Names);
+  - the product's word for a tenant, what it calls an organization (a clinic, a workspace, a store), which gives `<tenant>`;
+  - the author, from `git config user.name`;
   - the npm scope the user owns, which gives `@<scope>/<app>-plugin` and `@<scope>/<app>-ui`. Suggest one from the brief or the git remote's owner. It's the new project's own scope, never one the libraries publish under;
   - the project directory: by default `<app>` inside the current directory, or the current directory itself when it's empty.
 - **Framework.** Offer the options [references/frameworks.md](references/frameworks.md) lists. If the user picks a framework that can't render the UI kits, ask what that file says to ask.
-- **Building blocks in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
+- **Optional parts in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
 - **Git.** Options:
   - "Commit locally only";
   - "Push to <the remote you found>" when an existing checkout or the brief names one.
@@ -96,7 +98,7 @@ Ask with a questionnaire ([How to ask](#how-to-ask)), with the model in an optio
 
 ### 3. Research
 
-This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/PLUGINS.md](references/PLUGINS.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list. The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
+This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/PLUGINS.md](references/PLUGINS.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list, and to re-check a known gap the product hits ([its list](references/building-blocks.md#known-gaps)). The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
 
 Run these in parallel where you can spawn subagents. Give each one the goal and the files to read, not your expected answer.
 
@@ -118,13 +120,14 @@ These principles, not the shape of earlier specs, decide the design. When a case
 
 ### 5. Write SPEC.md
 
-Follow [references/spec-template.md](references/spec-template.md) for the sections, their order, what each must contain and the writing rules. Follow [references/architecture.md](references/architecture.md) for the generic architecture, adapted to the chosen framework and to the building blocks in scope.
+Follow [references/spec-template.md](references/spec-template.md) for the sections, their order, what each must contain and the writing rules. Follow [references/architecture.md](references/architecture.md) for the generic architecture, adapted to the chosen framework and to the optional parts in scope.
 
 The spec is long. Write it in parts: create the file with the first sections, then append the rest section by section. That keeps each write reviewable.
 
 **Done when:**
 - every section spec-template.md requires is there, handled as it says;
-- the link check, `python3 <this skill's directory>/scripts/check_anchors.py <project>/SPEC.md`, reports no missing links.
+- the link check, `python3 <this skill's directory>/scripts/check_anchors.py <project>/SPEC.md`, reports no missing links;
+- no `<placeholder>` is left, and no *(if …)* tag: an out-of-scope part's elements are dropped, and the in-scope ones keep no tag.
 
 ### 6. Review for readiness
 
@@ -139,6 +142,7 @@ Write the rest of the files in the table at the top, as [references/project-file
 **Done when:**
 - every file in the table exists;
 - project-files.md's copy check passes;
+- no `<placeholder>` or *(if …)* tag is left in `TODO.md` or `BACKLOG.md`;
 - every phase in `TODO.md` ends on a **Done when** line.
 
 ### 8. Commit, and push if asked

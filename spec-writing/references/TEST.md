@@ -1,6 +1,6 @@
 # Testing
 
-How to write the tests of `<app>`: the plugin's, the UI package's, the docs' examples and the browser tests. Read it before writing or changing a test. `<app>` and `<App>` stand for the names `SPEC.md` gives. The examples use an `Order` record; put the product's own records in their place.
+How to write the tests of `<app>`: the plugin's, the UI package's, the docs' examples and the browser tests. Read it before writing or changing a test. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record; put the product's own records in their place.
 
 ## Contents
 - [1. What earns a test](#1-what-earns-a-test)
@@ -18,7 +18,7 @@ How to write the tests of `<app>`: the plugin's, the UI package's, the docs' exa
 A test earns its place by failing on a real regression, and only then.
 
 - **Behavior a caller relies on:** an endpoint's result and its error codes, a permission, a lifecycle change, what a component shows and what it calls.
-- **Through public surfaces:** endpoints through the typed client, `domain/` functions directly, components through their cases. Never a module's internals, a private helper or a component's state.
+- **Through public surfaces:** endpoints through the typed client, `domain/` functions directly, components through their cases. Never a module's internals, a private helper or a component's state. The one exception is a route's steps file, which may have a test of its own for a case the route's test can't reach cheaply.
 - **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
 - **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
 - **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. Pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
@@ -27,7 +27,7 @@ A test earns its place by failing on a real regression, and only then.
 ## 2. Tools and layout
 
 - `bun:test`, never another runner. Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
-- A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`. A type's test is `order-endpoints.test-d.ts`.
+- A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
 - Tests run from source: `bun test --isolate --conditions dev-source`, which each package's `test` script runs with `scripts/test-preload.ts`. A plain `bun test` loads sibling packages from their built `dist`, and a stale one fails as an ordinary assertion.
 - Split a file past about 600 lines, by subject.
 
@@ -38,14 +38,13 @@ A test earns its place by failing on a real regression, and only then.
 - **One behavior per test**, each with its own instance, so no test depends on another's state or order.
 - **A matrix is `test.each`:** each role, each state, each input, not a loop inside a test or a copy per case.
 - **No snapshots.** Once accepted, a snapshot passes whatever the code does. Write the expected value out.
-- **No `as any`.** A cast at a typed boundary carries a comment saying why.
 - **Time is faked, never waited for:** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
 
 ## 4. The plugin
 
 ### The test instance
 
-- `get<App>TestInstance()`, in `src/test-utils/` and exported as `./testing`, composes the real plugins in the host's order over the memory adapter, with a fake for every vendor callback. Use it, not core's `getTestInstance`, which composes none of the building blocks the product extends.
+- `get<App>TestInstance()`, in `src/test-utils/` and exported as `./testing` with the signed-in clients and `refused`, composes the real plugins in the host's order over the memory adapter, with a fake for every vendor callback. Use it, not core's `getTestInstance`, which composes none of the building blocks the product extends.
 - It gives a client signed in as each role the spec names and, when the spec has platform admin, a platform admin's session for setting up platform records.
 - Each test makes its own. A test that sends many requests calls `clearRateLimitMemory()` first.
 - Records are set up through the API, as a user would make them, never by writing the database. The one exception is a building block's records that no endpoint of the product creates, such as billing's catalog, which the instance seeds.
@@ -57,9 +56,9 @@ A client call resolves to `{ data, error }` and never throws. Assert on `data` a
 
 ### The generated suites
 
-SPEC §9.5's suites are generated from the policies, so no endpoint needs a hand-written copy of what they check:
+SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations.ts`:
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists;
-- the lifecycle matrix, over every record type (SPEC §5.0);
+- the lifecycle matrix, over every entry type (SPEC §5.0);
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
 
 A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
@@ -72,7 +71,7 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 
 ### Domain logic
 
-`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A table of values with an outside meaning, such as a regulation's thresholds, says in its file who reviews a change to it.
+`domain/` functions are pure, so they're tested directly, with `test.each` over their cases.
 
 ## 5. The UI package
 
@@ -108,7 +107,7 @@ When the project has a docs site, `docs-examples/` tests every example the pages
 
 ## 7. Browser tests
 
-`e2e/` drives the example app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the tasks of SPEC §14's walkthrough, each with the keyboard alone, and at 320 CSS pixels wide.
+`e2e/` drives the example app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the journeys of SPEC §6, as §12's acceptance walkthrough runs them, each with the keyboard alone, and at 320 CSS pixels wide.
 
 A browser test covers what only a browser shows: layout, focus, a real router and a real server. Everything else is a unit's test, which runs in a fraction of the time.
 
@@ -120,7 +119,7 @@ cd packages/<app>-plugin && bun test --isolate --conditions dev-source <file>   
 ```
 
 - A failing test's error is printed above its `(fail)` line: read it with `rg -B30 '^\(fail\)' $log`.
-- Never cut `bun test`'s output with a bare `tail` or `head`, and print the exit code of any command piped through a filter.
+- Never cut `bun test`'s output with a bare `tail` or `head`.
 - `bun run validate` runs the tests with the lint, the typecheck and the build.
 
 ## 9. Before it ships

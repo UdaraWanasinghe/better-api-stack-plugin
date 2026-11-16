@@ -33,7 +33,8 @@ Every phase follows `CLAUDE.md`.
 - **The plugin shell**, laid out as `PLUGINS.md` says:
   - `plugin.ts`, `client.ts`, `init.ts` with the composition checks, and `resolve-options.ts` with the ports;
   - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the lifecycle, `policies/`, and `access/` with the role table;
-  - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement and the entitlements service *(if billing)*;
+  - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement;
+  - `utils/entitlements.ts`, the entitlements service *(if billing)*;
   - the generated suites in `src/suites/` (SPEC §9.5).
 - **The host app** composed with the building blocks, in `<framework>`. The kits' auth and organization pages, and admin's *(if platform admin)*, are on routes.
 
@@ -61,7 +62,7 @@ Every phase follows `CLAUDE.md`.
 ````markdown
 # Backlog
 
-Open issues, most severe first. High: broken behaviour or a failing check. Medium: costs time or tokens on every run. Low: the rest.
+Open issues, most severe first. `CLAUDE.md` says what each severity means and what an item holds.
 
 ## High
 
@@ -70,7 +71,7 @@ Open issues, most severe first. High: broken behaviour or a failing check. Mediu
 ## Low
 ````
 
-Add the items the [readiness review](readiness-review.md) sends here, each under its severity. For each item, give where it is, how it was found, and a suggested fix.
+Add the items the [readiness review](readiness-review.md) sends here, each under its severity, as the project's `CLAUDE.md` says.
 
 ## The copied files
 

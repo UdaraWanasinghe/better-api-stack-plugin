@@ -1,6 +1,6 @@
 # Untangled code
 
-How to keep `<app>`'s code untangled as it grows. These rules sit on top of better-api's conventions, which `PLUGINS.md`, `DESIGN.md`, `TEST.md` and `DOCS.md` hold: the conventions say where things go, and these rules say how to spot code that breaks them, and how to fix it. Read it before a structural change, such as a new file, a new module or a new dependency between pieces, and when reviewing one. `<app>` and `<App>` stand for the names `SPEC.md` gives. The examples use an `Order` record.
+How to keep `<app>`'s code untangled as it grows. These rules sit on top of better-api's conventions, which `PLUGINS.md`, `DESIGN.md`, `TEST.md` and `DOCS.md` hold: the conventions say where things go, and these rules say how to spot code that breaks them, and how to fix it. Read it before a structural change, such as a new file, a new module or a new dependency between pieces, and when reviewing one. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record.
 
 ## Contents
 - [1. Why, and the one question](#1-why-and-the-one-question)
@@ -25,30 +25,27 @@ Every structural choice answers one question: **should these pieces change toget
 
 ## 2. Where each kind of change goes
 
-| You're adding | It goes |
-| --- | --- |
-| A business rule | `<app>-plugin`. A screen goes in `<app>-ui`, wiring in `apps/<app>-app`. |
-| An operation | Its policy first, in `policies/<resource>.ts` (SPEC §9.5), keyed by surface and name, then its route, built by `createOperation` (`PLUGINS.md` §14). The policy is the only place its requirement, effect, writes, capability flag, allowance and activity action are written. It holds one fixed requirement: if the requirement would depend on a record's state or type, split the operation. |
-| Pure domain logic | `domain/`: imported by both the plugin and `<app>-ui` |
-| A fixed value (a threshold, a lifetime, a window, a limit, an enum) | The plugin's constants, its one home |
-| Code that touches a building block | Only the folders SPEC §9.3's folder table lets reach that block |
-| A read or a write of the product's records | Its resource's file in `adapter/`, reached through `get<App>Adapter(ctx)`. Nothing else reads or writes the product's tables. |
-| A read of a lower-layer module | That resource's reads, in `adapter/<resource>.ts`. A resource reads only the layers below it (SPEC §9.3). |
-| A read spanning modules, or needing a higher layer | A helper in `api/routes/helpers/`, reading each resource's adapter |
-| A write changing several modules' records | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's writes. Its requirement is computed from the commands it calls, each declared in `policies/`. |
-| Something a service in `utils/` needs from the records | A port in `<App>Ports`, filled from the adapter in `resolve-options.ts`. `utils/` never imports `adapter/`. |
-| A database hook | `database-hooks/`, in the file whose rule it enforces |
-| A value other records already determine | Derived when read (SPEC §5.0) |
-| A relationship | Stored once, on the child. References point down the layers. |
-| A field | Declared in the schema, with its `audience` where SPEC §4 gives fields one. Customer views follow from it. |
-| A record type | Classified by its kind (SPEC §5.0). It takes the shared lifecycle, never one of its own; domain statuses sit beside it. |
-| A component or a page | `<app>-ui`, laid out as `DESIGN.md` §3 says |
-| A user-facing word | `<app>-ui`'s `<app>` namespace. The API returns codes and numbers. |
-| A design decision that changes SPEC §13.5 | The spec, in the same commit |
+Each kind of change has one home. The rule that places it lives where the last column points.
 
-The folder names are the defaults. Where SPEC §9.2 names a folder differently, such as `domain/` after the domain, the spec's name holds.
-
-`bun run deps:check`, which `validate` runs, fails on any import against SPEC §9.3's arrows, and on any cycle.
+| You're adding | It goes | The rule |
+| --- | --- | --- |
+| A business rule | `<app>-plugin`. A screen goes in `<app>-ui`, wiring in `apps/<app>-app`. | SPEC §9.1 |
+| An operation | Its policy, then its route, built by `createOperation` | `PLUGINS.md` §14 |
+| Pure domain logic | `domain/`, which the plugin and `<app>-ui` both import | `PLUGINS.md` §2 |
+| A fixed value (a threshold, a lifetime, a window, a limit, an enum) | The plugin's constants | `PLUGINS.md` §6 |
+| A read or a write of the product's records | Its resource's file in `adapter/` | `PLUGINS.md` §8 |
+| A write changing several modules' records | A route's steps, calling each resource's commands | `PLUGINS.md` §7, §9 |
+| A read spanning modules, or needing a higher layer | A route helper | `PLUGINS.md` §9 |
+| Something a service in `utils/` needs from the records | A port | `PLUGINS.md` §11 |
+| A database hook | `database-hooks/`, in the file whose rule it enforces | `PLUGINS.md` §8 |
+| Code that touches a building block | Only the folders allowed to reach it | SPEC §9.3 |
+| A value other records already determine | Derived when read | SPEC §5.0 |
+| A relationship | Stored once, on the child. References point down the layers. | SPEC §5.0, §9.3 |
+| A field | The schema, with its audience where the spec gives fields one | SPEC §5 |
+| A record type | Classified by its kind, with the shared lifecycle; domain statuses sit beside it | SPEC §5.0 |
+| A component or a page | `<app>-ui` | `DESIGN.md` §3 |
+| A user-facing word | `<app>-ui`'s `<app>` namespace. The API returns codes and numbers. | `DESIGN.md` §12 |
+| A design decision that changes the spec | The spec, in the same commit | SPEC §13.5 |
 
 ## 3. Tangles to spot in code
 
@@ -85,7 +82,7 @@ Pieces with no reason of their own to change.
 
 - **A wrapper.** A `list-open-orders` endpoint repeats `list-orders` with a filter, or a component renders a kit's component under a new name. It changes only when the original does. A filter in the original's query, or the kit's component itself.
 - **Generality nobody uses.** An option no deployment sets, or a feature flag per plan. It needs docs, tests and types, for nothing. A constant, or an allowance, where a feature a plan lacks is an allowance of 0 (SPEC §8).
-- **A dead declaration.** A statement no role grants, an error code nothing throws, an export nothing imports. Delete it. The docs' coverage test and `@internal` catch exports.
+- **A dead declaration.** A statement no role grants, an error code nothing throws, an export nothing imports. Delete it. With a docs site, its coverage test finds an export on no page.
 - **State that could be derived.** An `isPaid` column beside the payment records. Derive it when read.
 
 ## 4. Special cases are design signals
@@ -114,8 +111,10 @@ A special case that genuinely stays goes in SPEC §13.6 (special cases kept), wi
 - **Comment the world outside the code:** a provider's behavior, a domain convention, a regulation, the reason a workaround exists. The code can't show those, and they change when the world does.
 - **Don't restate the code.** A comment on what the code does, or in what order, changes only when the code does, so it has no reason of its own to exist, even when it's phrased as a why.
 - **A workaround's comment leaves with the workaround.** When a fix removes the problem behind it, the comment goes too.
+- **A comment that stops a wrong edit stays.** One that keeps the next reader from undoing something on purpose is about the code's future, not its steps: why a value is a module-level constant, why it's new on each render, why a line is excluded from a check.
+- **A table of values with an outside meaning,** such as a regulation's thresholds, says in a comment who reviews a change to it.
 
-TSDoc and JSDoc are a different matter: `DOCS.md` §4 and `CLAUDE.md` cover them.
+TSDoc and JSDoc are a different matter: `DOCS.md` §4 covers them.
 
 ## 6. Fixing a tangle
 
@@ -138,17 +137,13 @@ For a longer refactor, keep a running list with each fix above the problems it s
 
 ## 7. Done when
 
-- A typical change lands in one place.
-- Every import is reasonable, nothing depends on something that changes more than itself, and `deps:check` passes.
-- As few special cases remain as possible, and each one kept is in SPEC §13.6 with its reason. How many remain is the best measure of how close the code is.
-- Behavior is what it was, apart from the bugs the change fixed, and the tests pass (`TEST.md`).
+A structural change is done when:
 
-Before a structural change ships:
-
-- [ ] **The question.** Each new file and each new dependency answers it right ([§1](#1-why-and-the-one-question)).
+- [ ] **The question.** Each new file and each new dependency answers it right, and a typical change lands in one place ([§1](#1-why-and-the-one-question)).
 - [ ] **One home.** No rule, list, value, schema or fact is written twice ([§3](#3-tangles-to-spot-in-code)).
 - [ ] **No reaching in.** Nothing reads another package's internals, and nothing depends on what changes more than itself.
 - [ ] **No surplus.** No wrapper, unused option or dead declaration.
-- [ ] **Special cases.** Each one is removed, or recorded in SPEC §13.6 ([§4](#4-special-cases-are-design-signals)).
-- [ ] **Comments.** Only the world outside the code ([§5](#5-comments)).
+- [ ] **Special cases.** As few remain as possible, and each one kept is in SPEC §13.6 with its reason ([§4](#4-special-cases-are-design-signals)). How many remain is the best measure of how close the code is.
+- [ ] **Comments.** Only the world outside the code, and what stops a wrong edit ([§5](#5-comments)).
+- [ ] **Behavior.** It's what it was, apart from the bugs the change fixed, and the tests pass (`TEST.md`).
 - [ ] **Checks.** `bun run validate` passes, `deps:check` among it.

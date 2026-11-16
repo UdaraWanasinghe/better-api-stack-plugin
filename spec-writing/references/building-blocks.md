@@ -1,11 +1,11 @@
 # The building blocks
 
-This is what each library in the better-api stack offers, and what it was known to lack, on 2026-11-12, unless a row says it was checked later. **It's the source the spec relies on:** a capability listed here is taken as it says. Only a capability it doesn't list is confirmed in the library's checkout, as SKILL.md's research step says, and named in the report so it can be added here.
+This is what each library in the better-api stack offers, and what it was known to lack, on 2026-11-12, unless a row says it was checked later. **It's the source the spec relies on.** When a library's checkout is read instead, SKILL.md's research step says.
 
 **A deliberate scope or a gap.** Each library leaves some things out on purpose: billing-plugin decides no access, vault-plugin holds no records. A product that needs one of those designs it in its own plugin. A gap is something a library means to do and doesn't yet. It goes upstream, as one of the spec's dependencies ([Known gaps](#known-gaps)).
 
 The libraries and the npm packages they publish:
-- `better-api`: `@betterapi/core`, `@betterapi/client` and the `@betterapi/<name>-plugin` packages;
+- `better-api`: `@betterapi/betterapi` (the API's `betterAPI()`, and its framework handlers such as `toNextJsHandler` and `toNodeHandler`), `@betterapi/core`, `@betterapi/client` and the `@betterapi/<name>-plugin` packages;
 - `better-billing`: `@aureusapps/billing-plugin`, `@aureusapps/billing-ui`;
 - `ui-kit`, `auth-ui`, `admin-ui`, `organization-ui`, `vault-ui`: `@aureusapps/ui-kit`, `@aureusapps/auth-ui`, `@aureusapps/admin-ui`, `@aureusapps/organization-ui`, `@aureusapps/vault-ui`.
 
@@ -16,7 +16,6 @@ To confirm a capability that isn't listed: inside `better-api`, plugins live in 
 ## Contents
 - [Server plugins](#server-plugins)
 - [UI kits](#ui-kits)
-- [How a domain plugin extends them](#how-a-domain-plugin-extends-them)
 - [Known gaps](#known-gaps)
 
 ## Server plugins
@@ -45,13 +44,6 @@ All are React 19, built on ui-kit's core, with compound components, WCAG 2.2 AA 
 | **organization-ui** | `CreateOrganization`, `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `AcceptInvitationPage`, `OrganizationRolesPage` (with `PermissionsSelector`), teams pages, organization switcher |
 | **vault-ui** | `SecretsPage`, `SecretPage`, create and update secret, secret select |
 | **billing-ui** | Buyer: `PricingTable`, `CheckoutButton`, `CheckoutStatus`, `CurrentPlan`, `ChangePlan`, `ManageBillingButton`, `UserInvoices`, `CancelSubscriptionDialog`, `ResumeSubscriptionButton`, `RequestRefundDialog`. Seller: `SalesOverviewPage`, `ProjectSubscriptionsPage`, `CustomersPage`, `ProjectInvoicesPage`, `ProjectRefundRequestsPage`, `ProductsPage`, `FeaturesPage`, `PricingTablePage` |
-
-## How a domain plugin extends them
-
-- **Statements and roles** go in through `extendOrganizationAccessControl` (and `extendAdminAccessControl`) from `init`, as [PLUGINS.md](PLUGINS.md#5-startup) shows.
-- **Activity** is declared once and recorded in the write's transaction.
-- **Errors** come from `defineErrorCodes`.
-- **The plugin's files** follow the conventions of better-api's auth, admin and organization plugins, which the project's [PLUGINS.md](PLUGINS.md) carries.
 
 ## Known gaps
 

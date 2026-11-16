@@ -1,6 +1,6 @@
 # Writing documentation
 
-How to write the product's docs: the TSDoc the API reference is generated from, the host app's docs and, when the project has one, the docs site with its pages, previews and code examples. Read it before you add or change any of them. `<app>` stands for the product's name and `<App>` for the same name in PascalCase, as `SPEC.md` gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place.
+How to write the product's docs: the TSDoc the API reference is generated from, the host app's docs and, when the project has one, the docs site with its pages, previews and code examples. Read it before you add or change any of them. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place.
 
 The product is built on better-api, and on the UI packages built on it: ui-kit, auth-ui, admin-ui, organization-ui, vault-ui and billing-ui. Each has docs of its own, and the product's docs link to theirs rather than repeat them.
 
@@ -106,7 +106,7 @@ The docs are read all over the world, often by people whose first language isn't
 
 ### Code, text in the interface, and links
 
-- Put in code style the names of components, hooks, props, functions, types and options, and values, file paths, environment variables (`DATABASE_URL`), endpoints (`POST /order/create`), error codes (`ORDER_NOT_FOUND`), translation keys, `data-slot` values, commands and their flags.
+- Put in code style the names of components, hooks, props, functions, types and options, and values, file paths, environment variables (`DATABASE_URL`), endpoints (`POST /<app>/staff/create-order`), error codes (`ORDER_NOT_FOUND`), translation keys, `data-slot` values, commands and their flags.
 - Put a function's or a hook's parameter in italics in a sentence: *orderId*. A prop, an option or a field of a body stays in code style: `orderId`. Don't use italics or bold for emphasis.
 - Put a control in bold, as it's labeled: press **New order**. Put text that users read but don't press in quotes: "This order can't be canceled." Put a key in `<kbd>`: <kbd>Escape</kbd>.
 - Bold may also start a list item, as a lead-in.
@@ -124,17 +124,17 @@ The docs are read all over the world, often by people whose first language isn't
 | owner, admin, member | Owner, `owner` | A role, in a sentence. In code style only as a value: `"owner"`. |
 | invitation | invite | "Invite" is only a verb. |
 | the API | the server, the backend | What `betterAPI()` returns, with the product's plugin registered, and what it serves. |
-| endpoint | route, action | What the plugin adds: `POST /order/create`. A route file is where one is defined, and the docs don't name it. |
+| endpoint | route, action | What the plugin adds: `POST /<app>/staff/create-order`. A route file is where one is defined, and the docs don't name it. |
 | module | feature, area | A part of the plugin with records and endpoints of its own, such as orders. |
 | option | setting, config | A field of the plugin's options: `orders.draftExpiresIn`. |
 | plugin | extension, add-on | What `plugins: [...]` holds. A plugin's client plugin is its "client plugin". |
 | the client | the SDK | The generated client, `apiClient`, which better-api's CLI writes. |
-| call | method, function | A client's way to an endpoint, named by the endpoint's path: `apiClient.order.create()` is `POST /order/create`. |
+| call | method, function | A client's way to an endpoint, named by the endpoint's path: `apiClient.<app>.staff.createOrder()` is `POST /<app>/staff/create-order`. |
 | schema | models, tables | The models the plugin adds. A model's table or collection is the adapter's. |
 | prop | property, attribute | |
 | part | subcomponent, child component | A piece that a component's root holds. |
 | preview | demo | For the live example, in prose. Code names keep `Demo`, and "demo provider" and "demo server" name the code that answers previews. |
-| side panel | sheet, drawer | In prose. Code names keep `Sheet`. |
+| sheet | side panel, drawer, flyout | What slides in from the side of the window for a create or an edit. |
 | dialog | modal, popup | |
 | press | click, tap, hit | For a button or a key. |
 | select | check, tick, pick | For a row, an option or a checkbox. |
@@ -154,12 +154,12 @@ The API reference is generated from the source, so the TSDoc, each endpoint's Op
 - **Errors tables** come from the plugin's `defineErrorCodes`: the code and its English message.
 - **Schema tables** come from the plugin's schema: each model's fields, their types, whether they're required, and their descriptions.
 - **Translation keys tables** come from the UI package's `src/locales/en.ts`: each key, its English text, and its comment as the Shown column.
-- **The Reference pages** have a `###` for each export: its summary, its signature, a table of its parameters or fields, what it returns and what it throws, and then its example, included from a region ([§13](#13-code-examples)). A coverage test fails when an export of either package is on no page and isn't `@internal`, or when an export's summary runs past 12 words.
+- **The Reference pages** have a `###` for each export: its summary, its signature, a table of its parameters or fields, what it returns and what it throws, and then its example, included from a region ([§13](#13-code-examples)). With a docs site, a coverage test fails when an export of either package is on no page and isn't `@internal`, or when an export's summary runs past 12 words.
 - **`@internal`** hides an export from the reference. An export that apps don't use is either unexported or `@internal`.
 
 ### Summaries
 
-Start every export's TSDoc with a one-sentence summary of 12 words or fewer. A component's summary, and the plugin factory's, is also its page's description, so it's 10 to 12 words ([§10](#10-a-component-page)).
+Start every export's TSDoc with a one-sentence summary of 12 words or fewer. A component's summary is also its page's description, so it's 10 to 12 words ([§10](#10-a-component-page)).
 
 - A component's summary starts with a verb in the present tense that says what the user gets: "Lists…", "Shows…", "Opens…". Never "Renders…".
 - The plugin factory's summary says what the plugin adds: "Adds orders, their items and their payments, with roles and permissions."
@@ -183,13 +183,13 @@ Describe every field of an exported object type, every option and prop above all
 
 - Write full sentences. Give the preconditions, such as the values allowed or an id that must exist, and the side effects, such as what else changes or the endpoints an option adds.
 - Describe a boolean as "true if…; false otherwise.", in lowercase as GNOME writes it, then add any other sentences.
-- Start a callback with "Called when…". Say what it receives, when it's called compared to the request or to what the user sees ("as the side panel closes"), and what its return value does.
+- A callback's description, which starts "Called when…", says what it receives, when it's called compared to the request or to what the user sees ("as the sheet closes"), and what its return value does.
 - When a prop or an option has a default value, give it in `@defaultValue`, never `@default`. When leaving it out means something else, say what, never "or undefined": "When omitted, drafts never expire." Don't repeat its type.
 - Name the parts that `children` takes, and say that the default parts render when it's omitted.
 
 ```ts
 /**
- * Called when an order is created, with the order, as the side panel closes.
+ * Called when an order is created, with the order, as the sheet closes.
  */
 onOrderCreated?: OrderSavedHandler | undefined;
 
@@ -218,10 +218,19 @@ An endpoint's `metadata.openapi` `description` is its summary in the endpoints t
 - Say which of the values a hook returns keep the same identity from one render to the next, and what changes them.
 - Don't write `@example`: an example in a comment can't be compiled. A reference entry includes its example from a compiled region, as a page does ([§13](#13-code-examples)).
 
+### Functions that aren't exported
+
+Every other function gets a JSDoc block too, local helpers included, in this order:
+1. What it does, in a sentence or two. A route's doc comment opens with its method and path (`PLUGINS.md` §9), then says this.
+2. How it does it and why, where the code doesn't show it: what it takes and hands back, and any choice that isn't obvious.
+3. `@example`, only when the call isn't obvious from the signature.
+4. `@typeParam`, `@param`, `@returns`, `@throws`. Never `@template` or `@return`.
+
+It describes what a caller can rely on, never the body's steps. `@param` says only what the type can't: units, allowed ranges, what `undefined` means.
+
 ### Typography
 
-- Put the names of components, hooks, props, options, functions and types in code style.
-- Put parameters in italics in a sentence: "Pass the order's id as *orderId*."
+- Code style and a parameter's italics are as [§3](#code-text-in-the-interface-and-links) says.
 - Link a symbol from the package with `{@link}`, except in a prop's, an option's or a field's description: the generated table shows `{@link}` as plain text, so put the symbol in code style there.
 
 ## 5. Deprecations
@@ -353,7 +362,7 @@ When the module's record has states, a table of them, and of the endpoints that 
 
 These subsections, each a `###`, in this order. All are generated ([§4](#4-the-api-reference-and-tsdoc)); the page holds only the element and one sentence above it.
 
-1. **Endpoints.** The client's call, named by the endpoint's path, with the server API's name for it, the endpoint's key, below; the method and path; and the description, one row per endpoint. The sentence above the table gives the path and the client's namespace they share, so the table shows only `create()` and `POST /create`. An endpoint that an option turns on says which.
+1. **Endpoints.** The client's call, named by the endpoint's path, with the server API's name for it, the endpoint's key, below; the method and path; and the description, one row per endpoint. The sentence above the table gives the path and the client's namespace they share, so the table shows only `createOrder()` and `POST /create-order`. An endpoint that an option turns on says which.
 2. **Schema.** Each model the module adds, with its fields: name, type, whether it's required, and its description.
 3. **Errors.** Each error code the module's endpoints can refuse with, and its English message.
 
@@ -589,7 +598,7 @@ Always:
 
 With a docs site:
 
-- [ ] **Page.** It follows its template ([§9](#9-a-module-page), [§10](#10-a-component-page)), its description is 10 to 12 words, and it's listed in its group's `meta.json` ([§8](#8-the-site)).
+- [ ] **Page.** It follows its template ([§9](#9-a-module-page), [§10](#10-a-component-page), [§11](#11-other-page-templates)), its description is 10 to 12 words, and it's listed in its group's `meta.json` ([§8](#8-the-site)).
 - [ ] **Previews.** One for each behavior a reader can see, each named for its region, each with a sentence saying what to try, all in `DOCS_COMPONENTS` ([§12](#12-previews)).
 - [ ] **Examples.** Included from the files that run them, never typed into the page, with public imports only, and tested ([§13](#13-code-examples)).
 - [ ] **Accessibility.** The page's keyboard table and screen reader notes match what the component does, tried with the keyboard and a screen reader.

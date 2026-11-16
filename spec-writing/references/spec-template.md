@@ -1,6 +1,6 @@
 # SPEC.md template
 
-The outline of a whole product on better-api. Keep the section order. A section that doesn't apply stays, with one line saying why.
+The outline of a whole product on better-api. Keep the section order. A top-level section that doesn't apply stays, with one line saying why; a subsection whose optional part is out of scope is left out, as section 9 says.
 
 ## Contents
 - [Header](#header)
@@ -15,12 +15,25 @@ The outline of a whole product on better-api. Keep the section order. A section 
 **Status:** Draft
 **Author:** <user's name>
 **Created:** <YYYY-MM-DD>
-**Checked against:** the building blocks and versions verified in SKILL.md's research step, with the date
+**Names:** `<app>` (the app, in kebab-case), the npm scope `@<scope>`, and the tenant, `<tenant>` (what the product calls an organization, such as a clinic or a workspace)
+**Checked against:** building-blocks.md of <its date>, and the capabilities confirmed in a library's checkout (§15)
 **Target:** <launch or milestone, or "set once Q<n> is decided">
 
 ## Contents
 <numbered links to every top-level section>
 ```
+
+### Names
+
+The header's **Names** line gives the placeholders that `architecture.md` and the files copied into the project use:
+
+| Placeholder | Is | Example |
+| --- | --- | --- |
+| `<app>` | The app's name, in kebab-case in package names, paths and endpoint names, and in camelCase in code | `order-desk`, `@acme/order-desk-plugin`, `get-order-desk-access`; `orderDeskPlugin` |
+| `<App>` | The same name in PascalCase | `OrderDeskProvider` |
+| `<APP>` | The same name in SCREAMING_SNAKE_CASE | `ORDER_DESK_ERROR_CODES` |
+| `<scope>` | The npm scope the user owns | `acme` |
+| `<tenant>`, `<tenants>`, `<TENANT>` | The product's word for an organization, singular and plural, and in SCREAMING_SNAKE_CASE | `store`, `/stores/$slug`, `STORE_READ_ONLY` |
 
 ## Sections
 
@@ -52,7 +65,7 @@ The outline of a whole product on better-api. Keep the section order. A section 
 - **Default grants:** a matrix that includes the other plugins' permissions.
 - **Special capabilities,** such as signing or approving, each as one rule.
 - *(if portal)* **What end customers see:** the sharing rule. Each field's audience is a column of its module's field table (§5).
-- **Platform roles.**
+- **Platform roles** *(if platform admin)*.
 - **How isolation is enforced.**
 
 **5. Feature specifications**
@@ -75,7 +88,7 @@ The outline of a whole product on better-api. Keep the section order. A section 
 - An entity catalog: entity, owner (plugin or module), kind, relations.
 - The key JSON shapes, with the common fields stated once.
 
-**8. Subscription and billing** (if billing is in scope)
+**8. Subscription and billing** *(if billing)*
 - Who pays.
 - Plans as allowances.
 - How entitlements are resolved.
@@ -83,7 +96,7 @@ The outline of a whole product on better-api. Keep the section order. A section 
 - Plan changes.
 - Billing screens and permissions.
 
-**9. Technical architecture.** Follow [architecture.md](architecture.md). These six subsections keep their numbers, since the other project files cite them:
+**9. Technical architecture.** Follow [architecture.md](architecture.md). These six subsections keep their numbers, so citations to them stay valid:
 - **9.1** principles;
 - **9.2** monorepo layout;
 - **9.3** dependency rules;
@@ -121,15 +134,15 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
   - the generated suites (§9.5) pass;
   - the dependency check passes;
   - `init` refuses a wrong composition.
-- A table of edge cases with the expected behaviour.
+- A table of edge cases with the expected behavior.
 
 **15. References**
-- GitHub URLs to the building blocks checked, with the date checked.
+- A link to each capability confirmed in a library's checkout, with the date checked.
 - The outside standards and conventions referred to.
 
 ## Writing rules
 
-- **Building blocks.** A capability the spec comes to rely on while writing gets the same check as in SKILL.md's research step: building-blocks.md first, and a library's checkout only for one it doesn't list.
+- **Building blocks.** A capability the spec comes to rely on while writing is checked as SKILL.md's research step says.
 - **Contract, not implementation.** Shapes, operations, rules and errors, not function bodies. An infrastructure choice appears only where it constrains the design, with the reason.
 - **One meaning, one place.**
   - The spec has its own single sources: §5.0 for record rules, §9.5 for policy shape, the policies for permissions, the schema for audience.
