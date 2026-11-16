@@ -15,9 +15,10 @@ The new repository holds these files:
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
 | `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
-| `CLAUDE.md` | The rules agents follow while building: where each change goes, special cases as design signals, comments, tests |
+| `CLAUDE.md` | The rules agents follow while building, copied from this skill's [references/CLAUDE.project.md](references/CLAUDE.project.md) |
 | `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
 | `COMPONENTS.md` | The component rules for `<app>-ui`, copied from this skill's [references/COMPONENTS.md](references/COMPONENTS.md) |
+| `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
@@ -43,7 +44,7 @@ The new repository holds these files:
   - Ask first what changes later questions: who pays before the credit rules, the framework before the host details.
   - Skip what the brief already answers.
 - **Make each question stand on its own.** The dialog may hide what you wrote before it, so name the thing you're asking about inside the question, and put any context it needs in the question or an option's description.
-- **Use `multiSelect`** for "which of these apply" questions: building blocks, untangling additions.
+- **Use `multiSelect`** for "which of these apply" questions, such as the building blocks.
 - **Use `preview`** when the options are structures the user should compare side by side: a domain model, a plan table, a route layout.
 
 This applies to every step that asks something, not only the interview.
@@ -77,11 +78,6 @@ You need:
 - **Git.** Options:
   - "Commit locally only";
   - "Push to <the remote you found>" when an existing checkout or the brief names one.
-- **Untangling additions**, offered with these exact descriptions (both recommended):
-  - **Comments**: "Remove comments that only restate the code."
-  - **Tests**: "Remove tests that wouldn't catch a real bug, and fix the ones that fail without one."
-  
-  The chosen ones become sections of `CLAUDE.md` ([references/project-files.md](references/project-files.md#claudemd)).
 
 **Done when** every item has an answer, from the brief, a questionnaire or a default you stated, and no question was asked in plain text.
 

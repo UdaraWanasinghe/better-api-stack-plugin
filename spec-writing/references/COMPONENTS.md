@@ -663,10 +663,7 @@ A page is good by the Core Web Vitals when, for three loads in four, its Largest
 
 ## 17. Tests
 
-- **Beside the component.** A component's DOM tests are its `x.cases.tsx`, run by `x.test.tsx` after the package's `src/test/register-dom.ts`, and its server render is `x.server.test.tsx`.
-- **What the user does.** A test finds controls by their role and name, drives them with the pointer and the keyboard, and asserts what shows, never a component's internals. It fires interactions through ui-kit's `actAndSettle`, so the renders an event sets off land inside `act`.
-- **Shared suites.** Members of a pattern run through one `describe.each`: every create and update panel through `shared/panel.cases.tsx`, every list page through `shared/list-pages.cases.tsx`. A new member adds a case to its suite, which fails while an exported member is missing from it. Its own cases hold only what's its own.
-- **A fake that matches the real API.** `src/test/` holds a fake of the plugin's routes. A test sends the same requests to the fake and to the real plugin and fails on any difference, so a fake route changes with the plugin's. A fake route saves a change as a new row, never by changing a fixture in place, which would change it for the tests after.
+A component's tests follow [`TEST.md`](TEST.md)'s §5: its cases beside it, its controls found by role and name and driven through ui-kit's `actAndSettle`, against the fake API, with a case in its pattern's shared suite.
 
 ## 18. Before it ships
 

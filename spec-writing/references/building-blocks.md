@@ -54,7 +54,7 @@ The patterns:
 - **Statements and roles** go in through `extendOrganizationAccessControl` (and `extendAdminAccessControl`) from `init`.
 - **Activity** is declared once and recorded in the write's transaction.
 - **Errors** come from `defineErrorCodes`.
-- **Endpoint files** follow better-api's `packages/CLAUDE.md`.
+- **Endpoint files** follow better-api's `packages/CLAUDE.md`, whose rules the project's `CLAUDE.md` carries ([CLAUDE.project.md](CLAUDE.project.md#endpoint-route-files)).
 
 ## Known gaps
 

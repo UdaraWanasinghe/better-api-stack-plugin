@@ -1,6 +1,6 @@
 # Untangling, from the first line
 
-This is the method of this plugin's `untangle-codebase` skill, applied to a design before code exists. The usual fixes are the elements of [architecture.md](architecture.md), which names the tangle each prevents where it isn't obvious. The CLAUDE.md template in [project-files.md](project-files.md) carries the same rules into the new repository, for code.
+This is the method of this plugin's `untangle-codebase` skill, applied to a design before code exists. The usual fixes are the elements of [architecture.md](architecture.md), which names the tangle each prevents where it isn't obvious. The project's `CLAUDE.md`, copied from [CLAUDE.project.md](CLAUDE.project.md), carries the same rules into the new repository, for code.
 
 ## Contents
 - [The one question](#the-one-question)

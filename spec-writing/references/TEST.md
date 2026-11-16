@@ -1,0 +1,132 @@
+# Testing
+
+How to write the tests of `<app>`: the plugin's, the UI package's, the docs' examples and the browser tests. Read it before writing or changing a test. `<app>` and `<App>` stand for the names `SPEC.md` gives. The examples use an `Order` record; put the product's own records in their place.
+
+## Contents
+- [1. What earns a test](#1-what-earns-a-test)
+- [2. Tools and layout](#2-tools-and-layout)
+- [3. Assertions](#3-assertions)
+- [4. The plugin](#4-the-plugin)
+- [5. The UI package](#5-the-ui-package)
+- [6. Docs examples](#6-docs-examples)
+- [7. Browser tests](#7-browser-tests)
+- [8. Running tests](#8-running-tests)
+- [9. Before it ships](#9-before-it-ships)
+
+## 1. What earns a test
+
+A test earns its place by failing on a real regression, and only then.
+
+- **Behavior a caller relies on:** an endpoint's result and its error codes, a permission, a lifecycle change, what a component shows and what it calls.
+- **Through public surfaces:** endpoints through the typed client, `domain/` functions directly, components through their cases. Never a module's internals, a private helper or a component's state.
+- **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
+- **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
+- **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. Pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
+- **Fix the cause.** A skipped test, a retry or a sleep is a special case (`CLAUDE.md`): find what makes it needed.
+
+## 2. Tools and layout
+
+- `bun:test`, never another runner. Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
+- A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`. A type's test is `order-endpoints.test-d.ts`.
+- Tests run from source: `bun test --isolate --conditions dev-source`, which each package's `test` script runs with `scripts/test-preload.ts`. A plain `bun test` loads sibling packages from their built `dist`, and a stale one fails as an ordinary assertion.
+- Split a file past about 600 lines, by subject.
+
+## 3. Assertions
+
+- **Values, not presence.** `expect(data).toEqual({ … })`, not `toBeDefined()` or `toBeTruthy()`.
+- **A refusal whole.** Compare an `error` with the plugin's `refused(code, details?)`, which builds the status, the status text, the code and the message the client answers: `expect(error).toEqual(refused("ORDER_NOT_FOUND"))`. Never its status alone.
+- **One behavior per test**, each with its own instance, so no test depends on another's state or order.
+- **A matrix is `test.each`:** each role, each state, each input, not a loop inside a test or a copy per case.
+- **No snapshots.** Once accepted, a snapshot passes whatever the code does. Write the expected value out.
+- **No `as any`.** A cast at a typed boundary carries a comment saying why.
+- **Time is faked, never waited for:** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
+
+## 4. The plugin
+
+### The test instance
+
+- `get<App>TestInstance()`, in `src/test-utils/` and exported as `./testing`, composes the real plugins in the host's order over the memory adapter, with a fake for every vendor callback. Use it, not core's `getTestInstance`, which composes none of the building blocks the product extends.
+- It gives a client signed in as each role the spec names and, when the spec has platform admin, a platform admin's session for setting up platform records.
+- Each test makes its own. A test that sends many requests calls `clearRateLimitMemory()` first.
+- Records are set up through the API, as a user would make them, never by writing the database. The one exception is a building block's records that no endpoint of the product creates, such as billing's catalog, which the instance seeds.
+- Billing's customers and subscriptions are made through billing's fake payment provider and its webhooks, as a checkout makes them, never written by a test.
+
+### Calls
+
+A client call resolves to `{ data, error }` and never throws. Assert on `data` and `error`, never on a rejection.
+
+### The generated suites
+
+SPEC §9.5's suites are generated from the policies, so no endpoint needs a hand-written copy of what they check:
+- the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists;
+- the lifecycle matrix, over every record type (SPEC §5.0);
+- the agreement of `get-<app>-access` with what the endpoints decide, for every role.
+
+A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
+
+### Vendors and the outside world
+
+- A vendor is a fake with recorded or scripted answers, never a live service: a fake `fetch` for an HTTP API, a fake transport for an AI model, billing's fake payment provider.
+- Files go through core's memfs, never a temporary directory.
+- Email and notifications go to the fake `notify`, and a test asserts on what was sent.
+
+### Domain logic
+
+`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A table of values with an outside meaning, such as a regulation's thresholds, says in its file who reviews a change to it.
+
+## 5. The UI package
+
+### Cases
+
+- A component's DOM tests are its `x.cases.tsx`, run by `x.test.tsx` after `src/test/register-dom.ts`, which sets up happy-dom. Its server render is `x.server.test.tsx`, without a DOM.
+- A test that types into inputs keeps its cases in the `*.cases.tsx` file and loads them with `await import()`, once the DOM is registered.
+- Find a control by its role and accessible name, as a user does: `getByRole("button", { name: "New order" })`. Not by a class, a position or an id.
+- Drive it with the pointer and with the keyboard: a component's keys are tested as its APG pattern lists them.
+- Fire every interaction through ui-kit's `actAndSettle`, so the renders it sets off land inside `act`.
+- Assert what the user sees and what the component calls: the text shown, the state attributes (`aria-busy`, `aria-invalid`, `aria-expanded`), a callback's argument. Never a component's state or props.
+
+### The fake API
+
+- `src/test/` holds a fake of the plugin's routes, which the tests and the docs' previews run. It loads no React or server code.
+- A test sends the same requests to the fake and to the real plugin, and fails on any difference, so a fake route changes with the plugin's.
+- A fake route saves a change as a new row, never by changing a fixture in place, which would change it for the tests after.
+- The fake takes options for loading, refusals and slow answers, so a state is tested by setting it, never by mocking inside a component.
+
+### Shared suites
+
+Members of one pattern run through one `describe.each`: every create and update panel through `shared/panel.cases.tsx`, every list page through `shared/list-pages.cases.tsx`. A new member adds a case to its suite, which fails while an exported member is missing from it. Its own cases hold only what's its own.
+
+### happy-dom
+
+- An open popup can starve `waitFor`'s role queries. Poll with a selector instead, and press in an async `act`.
+- A control that appears once the permissions arrive is found with `findByRole`, not `getByRole`.
+- `Intl` writes a no-break space in some languages' amounts and dates. Compare with what `Intl` writes, not with a string typed by hand.
+
+## 6. Docs examples
+
+When the project has a docs site, `docs-examples/` tests every example the pages include, as `DOCS.md` §13 says: each plugin example against the sample API, and each preview through the smoke test.
+
+## 7. Browser tests
+
+`e2e/` drives the example app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the tasks of SPEC §14's walkthrough, each with the keyboard alone, and at 320 CSS pixels wide.
+
+A browser test covers what only a browser shows: layout, focus, a real router and a real server. Everything else is a unit's test, which runs in a fraction of the time.
+
+## 8. Running tests
+
+```bash
+bun run test > $log 2>&1; echo "exit=$?"; rg -A1 '^\(fail\)|^ *\d+ (pass|fail)$|^Ran ' $log   # every package
+cd packages/<app>-plugin && bun test --isolate --conditions dev-source <file>                # one file
+```
+
+- A failing test's error is printed above its `(fail)` line: read it with `rg -B30 '^\(fail\)' $log`.
+- Never cut `bun test`'s output with a bare `tail` or `head`, and print the exit code of any command piped through a filter.
+- `bun run validate` runs the tests with the lint, the typecheck and the build.
+
+## 9. Before it ships
+
+- [ ] **It fails without the fix.** Break the behavior it guards, see it fail, and put it back.
+- [ ] **Public surfaces.** It reaches the code as a caller does, and asserts values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
+- [ ] **Suites extended, not copied.** A new policy, record type or panel adds its row or case to its suite ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
+- [ ] **Nothing live or slow.** No live vendor, no temporary directory, no sleep, no retry and no skip.
+- [ ] **Checks.** `bun run validate` passes.

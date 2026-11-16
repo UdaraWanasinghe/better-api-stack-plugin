@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md` and `COMPONENTS.md` for a new better-api monorepo, commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes an untangled, audited `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `COMPONENTS.md` and `TEST.md` for a new better-api monorepo, commits it and, if asked, pushes it. |
 | `/betterapi:untangle-codebase` | Refactors an existing codebase in one pass so pieces that change together live together. It lists every hidden link, needless link, surplus piece and special case, redesigns from first principles, fixes everything, and repeats with subagents until nothing worth fixing is left. Optionally removes comments that only restate the code and tests that wouldn't catch a real bug. You invoke it yourself; the model doesn't start it on its own. |
 
 ## Install
@@ -34,7 +34,8 @@ better-api-skills/
 ├── spec-writing/
 │   ├── SKILL.md            the workflow, step by step
 │   ├── references/         spec template, architecture, untangling rules, audit prompts, building blocks,
-│   │                       frameworks, project-file templates, the project's DOCS.md and COMPONENTS.md
+│   │                       frameworks, project-file templates, and the files copied into the project as
+│   │                       they are: CLAUDE.project.md (its CLAUDE.md), DOCS.md, COMPONENTS.md, TEST.md
 │   └── scripts/check_anchors.py   checks a Markdown file's in-page links
 └── untangle-codebase/
     ├── SKILL.md            the refactor: list problems → redesign → fix → check until clean
