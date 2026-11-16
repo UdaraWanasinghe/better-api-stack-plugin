@@ -1,10 +1,10 @@
 {
   "name": "betterapi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Skills for building products on the better-api stack: better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui and better-billing.",
   "author": {
     "name": "Udara Wanasinghe"
   },
-  "keywords": ["better-api", "spec", "monorepo", "untangled", "refactor"],
-  "skills": ["./spec-writing", "./untangle-codebase"]
+  "keywords": ["better-api", "spec", "monorepo", "untangled"],
+  "skills": ["./spec-writing"]
 }
