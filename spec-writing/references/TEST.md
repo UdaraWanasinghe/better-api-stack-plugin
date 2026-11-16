@@ -61,7 +61,7 @@ A route built with an `Fn` factory (`PLUGINS.md` §9) has a type test, `<route-f
 ### The generated suites
 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations.ts`:
-- the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists;
+- the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation that declares the wrong impersonation scopes fails it;
 - the lifecycle matrix, over every entry type (SPEC §5.0);
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
 

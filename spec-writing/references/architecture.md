@@ -220,7 +220,7 @@ The operation catalog goes in spec §9.6; everything else here, the generated te
 3. it writes the ledger *(if billing)* and records the action *(if audit)*.
 
 The operation catalog, the activity list and `get-<app>-access` are generated from the policies. So are the **generated test suites**, so no endpoint needs a hand-written copy:
-- the security matrix: every operation against another tenant, another customer *(if portal)*, a missing permission, read-only and a used-up allowance *(if billing)*, and an impersonated session for the special capability *(if platform admin)*;
+- the security matrix: every operation against another tenant, another customer *(if portal)*, a missing permission, read-only and a used-up allowance *(if billing)*, and, *(if platform admin)*, an impersonated session for the special capability, and an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes;
 - the lifecycle matrix over every entry type ([spec §5.0](#4-shared-record-rules-spec-50));
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
 

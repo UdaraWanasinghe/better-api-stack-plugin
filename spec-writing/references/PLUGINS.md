@@ -229,6 +229,11 @@ export const shop = shopPlugin;
   5. builds the OpenAPI metadata: `operationId` is the endpoint key, the summary and description come from `description` ([`DOCS.md`](DOCS.md) §4), and the response schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
 
   So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself.
+- **Impersonation scopes.** admin-plugin's `impersonationScopes` option can limit an impersonation session to some scopes, and a scoped session reaches only the endpoints that declare one of them in `metadata.impersonationScopes`.
+  - Both endpoint factories give each endpoint the default scopes for its method, through `withImpersonationScopes("shop", options)`: `["shop", "shop:read"]` for a GET or a HEAD, and `["shop", "shop:write"]` for any other method. An impersonation granted `shop` reaches every endpoint of the plugin, and one granted `shop:read` reaches only those that read.
+  - `createOperation` sends a read as a GET and a write as a POST, so the default is right for most operations.
+  - An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, declares its scopes itself: `impersonationScopes: impersonationScopesFor("shop", "read")` in its definition, which `createOperation` passes on as the endpoint's metadata. Its doc comment says why. Without it, a `shop:read` impersonation is refused an operation that only reads.
+  - `impersonationScopes: null` lets any session call the endpoint. It's only for an endpoint that's safe whatever the session, such as a public one.
 - **`api/middlewares/`** holds each surface's session middleware, `shopSessionMiddleware<Options>()` and its siblings, which narrow auth's `sessionMiddleware` to the plugin's session type.
 
 ### Route files
@@ -348,6 +353,7 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 - [ ] **One endpoint per file**, named from its path, keyed in `createEndpoints` ([§9](#9-endpoints)).
 - [ ] **Data through the adapter.** No route or service reads a table, and `utils/` imports no `adapter/` ([§8](#8-data), [§11](#11-utilities)).
 - [ ] **Browser subpaths stay browser-safe** ([§1](#1-the-package)).
+- [ ] **Impersonation scopes.** An operation that only reads but is sent as a POST declares its read scope ([§9](#9-endpoints)).
 - [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§9](#9-endpoints)).
 - [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow `DOCS.md` §4 ([§10](#10-validators-and-types)).
 - [ ] **Tests.** It has a sample input in the suites, and tests of what's its own ([§13](#13-tests)).
