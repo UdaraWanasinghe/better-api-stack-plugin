@@ -9,6 +9,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `BACKLOG.md` | Before starting a task, and when you find an issue it won't fix ([Backlog](#backlog)) |
 | `DESIGN.md` | Before adding or changing a component in `<app>-ui` |
 | `DOCS.md` | Before writing an export's TSDoc, a host app doc or a docs page |
+| `PLUGINS.md` | Before adding or changing anything in `<app>-plugin` |
 | `TEST.md` | Before writing or changing a test |
 
 ## Workflow
@@ -29,19 +30,20 @@ Where each kind of change goes:
 | You're adding | It goes |
 | --- | --- |
 | A business rule | `<app>-plugin`. A screen goes in `<app>-ui`, wiring in `apps/<app>-app`. |
-| An operation | Its policy first, in `policies/` (SPEC §9.5), keyed by surface and name, then its route through the kernel's `createOperation` ([Endpoint route files](#endpoint-route-files)). The policy is the only place its requirement, effect, writes, capability flag, allowance and activity action are written. It holds one fixed requirement: if the requirement would depend on a record's state or type, split the operation. |
+| An operation | Its policy first, in `policies/<resource>.ts` (SPEC §9.5), keyed by surface and name, then its route, built by `createOperation` (`PLUGINS.md` §14). The policy is the only place its requirement, effect, writes, capability flag, allowance and activity action are written. It holds one fixed requirement: if the requirement would depend on a record's state or type, split the operation. |
 | Pure domain logic | `domain/`: imported by both the plugin and `<app>-ui` |
-| A fixed value (a threshold, a lifetime, a window, a limit, an enum) | `constants/`, its one home |
+| A fixed value (a threshold, a lifetime, a window, a limit, an enum) | The plugin's constants, its one home |
 | Code that touches a building block | Only the folders SPEC §9.3's folder table lets reach that block |
-| Something the kernel needs from a module | A port the kernel declares and `plugin.ts` fills. The kernel never imports a module. |
-| A database hook | The module whose rule it enforces, in its `hooks.ts` |
-| A read of a lower-layer module | Its `queries.ts`. A module reads only the layers below it (SPEC §9.3). |
-| A read spanning modules, or needing a higher layer | An aggregate in `aggregates/` |
-| A write changing several modules' records | A workflow in `workflows/`, calling each module's `commands.ts`. Its requirement is computed from the commands it calls. |
+| A read or a write of the product's records | Its resource's file in `adapter/`, reached through `get<App>Adapter(ctx)`. Nothing else reads or writes the product's tables. |
+| A read of a lower-layer module | That resource's reads, in `adapter/<resource>.ts`. A resource reads only the layers below it (SPEC §9.3). |
+| A read spanning modules, or needing a higher layer | A helper in `api/routes/helpers/`, reading each resource's adapter |
+| A write changing several modules' records | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's writes. Its requirement is computed from the commands it calls, each declared in `policies/`. |
+| Something a service in `utils/` needs from the records | A port in `<App>Ports`, filled from the adapter in `resolve-options.ts`. `utils/` never imports `adapter/`. |
+| A database hook | `database-hooks/`, in the file whose rule it enforces |
 | A value other records already determine | Derived when read (SPEC §5.0) |
 | A relationship | Stored once, on the child. References point down the layers. |
 | A field | Declared in the schema, with its `audience` where SPEC §4 gives fields one. Customer views follow from it. |
-| A record type | Classified by its kind (SPEC §5.0). It reuses `history/` for its lifecycle; domain statuses sit beside it. |
+| A record type | Classified by its kind (SPEC §5.0). It takes the shared lifecycle, never one of its own; domain statuses sit beside it. |
 | A component or a page | `<app>-ui`, laid out as `DESIGN.md` §3 says |
 | A user-facing word | `<app>-ui`'s `<app>` namespace. The API returns codes and numbers. |
 | A design decision that changes SPEC §13.5 | The spec, in the same commit |
@@ -62,33 +64,9 @@ Each of these marks a requirement the design hasn't absorbed yet:
 
 When code reaches for one, find the general rule that makes it unnecessary, and change the design (and SPEC) to hold it. A special case that genuinely stays goes in SPEC §13.6 (special cases kept), with its reason.
 
-## Endpoint route files
+## The plugin
 
-- **One endpoint per file**, never a set of endpoints in one route file. It registers the endpoint through `createOperation`, from its policy.
-- **Named from its registered path, entity first:** `<entity>-<action>.ts`, the path's verb-first wording reversed. `/<app>/create-order` is `order-create.ts`, and `/<app>/list-orders` is `orders-list.ts`.
-  - Spell the entity out, never abbreviated, and drop what the route's prefix already says.
-  - Pluralize when the endpoint acts on many: `orders-list.ts`, against `order-get.ts`.
-  - A nested entity keeps its outer noun first: `/<app>/add-order-item` is `order-item-add.ts`.
-  - A qualifier trails the action, which keeps one entity's files together: `/<app>/list-customer-orders` is `orders-list-customer.ts`.
-  - An endpoint with no entity in its path takes the one it acts on, or one that names its check.
-  - A test takes its route file's name: `order-create.test.ts`.
-- **The rule renames files only.** The exported factory keeps its verb-first camelCase name, which is the endpoint key (`order-create.ts` exports `createOrder`), and the registered path is untouched.
-- **Everything else moves out of the route file.** What several endpoints share goes in the module's `commands.ts` and `queries.ts`. The route index imports each route by name and assembles the endpoints; it isn't an `export *` barrel.
-- **Inputs come from the schema.** An endpoint's input and output schemas are in `validators/`. A body derived from the schema is built by a `build<Action><Entity>Validator` over better-api's `buildInputValidator`, which the route and the UI's forms both call, so a form can't drift from its endpoint. A route never calls `buildInputValidator` itself.
-- **Fields carry their words.** A field the route owns is described with `describeValidator`, its form default declared with `withDefaultInput` and a shown field's label with `withFormMeta`, keyed `<pluginId>.<endpointKey>.<field>.…`, never `.meta({ description })`, so a form can translate it.
-- **Types are exported.** Each endpoint's input and response types live in `types/<resource>-endpoints.ts`, exported from the plugin's root, named from the endpoint key: `CreateOrderInput`, `CreateOrderResponse`.
-
-## Recording activity
-
-When the spec has audit, `createOperation` records each operation's action from its policy, inside the transaction its writes run in, so a route never calls `recordActivity` itself.
-- An action is named `<entity>.<past-tense verb>`: `order.canceled`.
-- A workflow declares none: its commands record their own, so every changed record gets exactly one entry.
-- An entry's label is what the record showed then, such as a number or a name. Its metadata holds facts, such as the fields changed and the statuses from and to, never a secret or a field's old value.
-- Emails go and cookies are set only after the transaction commits, so a change that rolls back sends nothing.
-
-## Plugin names
-
-The plugin's factory is `<app>Plugin` and its client plugin's is `<app>ClientPlugin`, with `<app>` in camelCase. Beside each, in the same file, export its short alias, the same function, which docs and examples use: `<app>` and `<app>Client`. The plugin's database layer is its adapter, `get<App>Adapter(context)` returning an `<App>Adapter`, never a store.
+`<app>-plugin` follows `PLUGINS.md`, the conventions of better-api's own plugins: `plugin.ts`, `client.ts` and `init.ts` at the root, one endpoint per file in `api/routes/`, named from its path and built by `createOperation` from its policy, a long handler's steps in `api/routes/helpers/<route-file>-steps.ts`, and the records reached only through `adapter/`.
 
 ## Code style
 

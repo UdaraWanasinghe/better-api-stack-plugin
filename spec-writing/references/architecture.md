@@ -20,9 +20,9 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 
 - **A1. Where things go.** Rules live in `<app>-plugin`, screens in `<app>-ui`, and the wiring in `apps/<app>-app`. The app holds no endpoint besides the API mount, no database call and no business rule ([spec §9.3](#3-dependency-rules-spec-93)).
 - **A2. One plugin, modules by domain, in layers.**
-  - Each module owns its routes, tables, queries and commands.
-  - A module reads only the queries of modules in **lower** layers.
-  - **Aggregates** compose reads across modules. **Workflows** compose writes across modules.
+  - A module is one resource: its models, its adapter file (its reads and writes), its policies, routes and types, laid out as `PLUGINS.md` says.
+  - A module reads only the adapter files of modules in **lower** layers.
+  - **Aggregates** compose reads across modules, in route helpers. **Workflows** compose writes across modules, as a route's steps.
 
   So modules have no cycles, and a low module never asks a high one for derived data ([spec §9.3](#3-dependency-rules-spec-93)).
 - **A3. Every operation is declared once, as a policy.** The endpoint factory, the enforcement middleware, the UI's `can()` and the activity actions all read it, and so does the docs site's reference *(if docs site)*. So permissions aren't written in four places, no endpoint has to remember its middleware, and the UI can't disagree with the server ([spec §9.5](#7-plugin-internal-design-spec-95-and-96)).
@@ -66,26 +66,30 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 
 | Package | May import | Must not import |
 | --- | --- | --- |
-| `<app>-plugin` | `@betterapi/core` and the plugins it extends (required peers when the composition always registers them), `zod`, `better-call`, and `@betterapi/client` in `client/` | React, any framework, `<app>-ui`, a database adapter, a storage driver, `process.env`, any vendor SDK (vendors reach it as callbacks) |
-| The plugin's browser subpaths: `/domain`, `/constants`, `/policies`, `/errors`, `/validators`, `/client` | What the folder table below allows | Server code, a database adapter, a driver, Node built-ins: they ship to browsers |
+| `<app>-plugin` | `@betterapi/core` and the plugins it extends (required peers when the composition always registers them), `zod`, `better-call`, and `@betterapi/client` in `client.ts` | React, any framework, `<app>-ui`, a database adapter, a storage driver, `process.env`, any vendor SDK (vendors reach it as callbacks) |
+| The plugin's browser subpaths: `/domain`, `/constants`, `/policies`, `/errors`, `/validators`, `/access`, `/types`, `/client` | What the folder table below allows | Server code, a database adapter, a driver, Node built-ins: they ship to browsers |
 | `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, `@aureusapps/ui-kit`, TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
 
-**Inside the plugin.** Every folder has a row, naming the building blocks it may reach ([A6](#1-principles-spec-91)), and the check rejects cycles:
+**Inside the plugin.** The plugin is laid out as better-api's own plugins are, as `PLUGINS.md` says. Every folder has a row, naming the building blocks it may reach ([A6](#1-principles-spec-91)), and the check rejects cycles:
 
 | Folder | Holds | May import |
 | --- | --- | --- |
-| `constants/` | Every fixed value and list | Nothing |
-| `domain/`, `policies/` | Pure domain logic; every operation's policy, plus every command's permission and action | `constants/` |
-| `errors/` | The error codes (`<APP>_ERROR_CODES`) | core's `defineErrorCodes` |
-| `validators/` | Every operation's input and output schemas | `constants/`, `domain/`, `zod`, core's input validators |
-| `history/` | The lifecycle and the record history | `constants/` |
-| `kernel/` | `createOperation`, enforcement for every surface, the role table and special-capability rules, entitlements and the allowance ledger *(if billing)*, the storage service *(if files)*, access evaluation, the activity recorder, the record-number service, the **ports** | Everything above, and the building blocks it wraps, each named |
-| `modules/<m>/` | Schema, routes, queries, commands, adapter, database hooks, endpoint types | Everything above, the **queries of lower-layer modules**, and the building blocks its rules involve, each named |
-| `workflows/<w>/` | Writes across modules, or writes that need a higher layer's data | Everything above `modules/`, and modules' commands and queries |
-| `aggregates/<a>/` | Reads across modules | Everything above `modules/`, and modules' queries |
-| `client/` | `<app>ClientPlugin` | `@betterapi/client`, `constants/`, `errors/`, and the plugin's endpoint types (type-only) |
-| `plugin.ts`, `init.ts` | The composition root | Everything |
+| `constants`, `error-codes.ts` | Every fixed value and list; the error codes (`<APP>_ERROR_CODES`) | Nothing, and core's `defineErrorCodes` |
+| `domain/` | Pure domain logic, the lifecycle's transitions among it | `constants` |
+| `policies/` | Every operation's policy, plus every command's permission and action | `constants`, `domain/` |
+| `validators/` | Every operation's input and output schemas | `constants`, `domain/`, `zod`, core's input validators |
+| `schema.ts`, `create-schema.ts` | The models, and their merge with the app's `schema` option | `constants`, core's `defineSchema` |
+| `types/` | The public types, `<App>Ports` among them | Anything, type-only |
+| `access/` | The statements and the role table | `constants`, `policies/`, and the access control of the building blocks it extends, each named |
+| `adapter/` | A file per resource: its reads and writes, and the record history. The only folder that touches the product's tables. | Everything above, the **adapter files of lower-layer resources**, and the building blocks its rules involve, each named |
+| `utils/` | Startup asserts, request guards, parsers, the activity recorder, and the services: entitlements and the allowance ledger *(if billing)*, the storage service *(if files)*, notifications | Everything above but `adapter/`, which it reaches through the ports, and the building blocks it wraps, each named |
+| `hooks/`, `database-hooks/` | Request-scoped accessors; the database hooks, a file per rule | Everything above |
+| `api/` (`create-endpoint.ts`, `create-operation.ts`, `middlewares/`) | The endpoint factory, `createOperation` with enforcement for every surface, the session middleware | Everything above |
+| `api/routes/helpers/` | A route's steps (workflows) and the reads several routes share (aggregates) | Everything above |
+| `api/routes/` | One endpoint per file, a folder per surface when there are several | Everything above |
+| `client.ts` | `<app>ClientPlugin` | `@betterapi/client`, `constants`, `error-codes.ts`, `access/`, and the types (type-only) |
+| `plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts` | The composition root | Everything |
 
 **Module layers.** List them in the spec, lowest first. To find them:
 1. Registers others refer to go at the bottom: tenant settings, catalogs, staff, then customers and the main subject (members, projects, orders…).
@@ -96,7 +100,7 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 
 **References point down.** The record that refers is the higher one, so no module validates a record it may not read. Where a link would point up, either a workflow sets it, or it's dropped and derived. Check every operation against the layers: an operation needing a higher layer is an aggregate or a workflow. That's the most common tangle in first drafts.
 
-**Ports.** The kernel never imports a module, so infrastructure never depends on the domain. When it needs an answer only a module has, it declares a port, and the composition root fills it from that module's queries. Typical ports:
+**Ports.** `utils/` never imports `adapter/`, so the services never depend on the domain's tables. When a service needs an answer only a resource has, it declares a port in `<App>Ports`, and `resolve-options.ts` fills it from that resource's adapter reads. Typical ports:
 - tenant settings, such as the time zone;
 - staff details, such as a licence or qualification a capability depends on;
 - customer-viewer resolution: a user's live links and what they may see.
@@ -107,7 +111,7 @@ Write these once, in §5.0. The modules then rely on them.
 
 | Kind | Examples | Lifecycle |
 | --- | --- | --- |
-| **Entry** | The product's records of events: notes, orders, results, documents | One `lifecycle` field owned by `history/`: `draft` → `final` → amended *n* times, or `voided`. Domain statuses sit beside it, so entities don't each grow a lifecycle and the vocabulary doesn't drift (void, cancel, archive…). |
+| **Entry** | The product's records of events: notes, orders, results, documents | One `lifecycle` field, its transitions in `domain/` and its history written by the adapter: `draft` → `final` → amended *n* times, or `voided`. Domain statuses sit beside it, so entities don't each grow a lifecycle and the vocabulary doesn't drift (void, cancel, archive…). |
 | **Register** | Current-state records: customers, subjects, catalogs, cases, appointments, message threads | Updated in place; every update keeps the previous version in the record history. `retired` with a reason, never deleted. |
 | **Access record** | Invitations, links that grant access | Granted, then used, revoked or expired. Never deleted. |
 | **Message** | One message in a thread | Append-only |
@@ -139,7 +143,7 @@ Write these once, in §5.0. The modules then rely on them.
 - *(if portal)* **Audience is declared on each field** in the schema (`staff` or `customer`), and `customerEditable` where customers may edit. So there are no allowlist tables that must agree.
   - Customer responses and types are projected from it.
   - A record reaches the customer when its type shows by default, or when it was shared. Sharing is a `share-<type>` and `unshare-<type>` pair per shareable type, all behind one implementation.
-- *(if billing)* **Plans are allowances**, resolved by the kernel from the grants billing-plugin lists for the tenant's customer (`list-customer-features`; what billing answers, and what it leaves to the product, is in [building-blocks.md](building-blocks.md)). So there are no feature flags, no plan names in code and no second trial concept:
+- *(if billing)* **Plans are allowances**, resolved by the entitlements service in `utils/` from the grants billing-plugin lists for the tenant's customer (`list-customer-features`; what billing answers, and what it leaves to the product, is in [building-blocks.md](building-blocks.md)). So there are no feature flags, no plan names in code and no second trial concept:
   - a feature a plan lacks is an allowance of 0;
   - a **floor** (one staff seat, plus any capability seat) keeps a tenant's creator, with no branching on subscription state, so no tenant is ever unable to set up;
   - the trial is billing's own price trial;
@@ -201,7 +205,7 @@ The operation catalog goes in spec §9.6; everything else here, the generated te
 | `allowance` | *(if billing)* The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
 | `activity` | *(if audit)* The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
-**The factory** (`createOperation`) is the only way to register an operation:
+**The factory** (`createOperation`, in `api/create-operation.ts`) is the only way to register an operation:
 1. it mounts the surface's enforcement;
 2. it runs the handler in a transaction;
 3. it writes the ledger *(if billing)* and records the action *(if audit)*.
@@ -221,14 +225,14 @@ The operation catalog, the activity list and `get-<app>-access` are generated fr
 
 Everything else is a constant or a tenant setting.
 
-**The plugin's own data on other plugins' models** is added as fields, `input: false`. There are no 1:1 side tables. Seeding and guards are database hooks in the module whose rule they are, so no tenant is half-made and nothing depends on another plugin's endpoint paths.
+**The plugin's own data on other plugins' models** is added as fields, `input: false`. There are no 1:1 side tables. Seeding and guards are database hooks, in the file of `database-hooks/` whose rule they are, so no tenant is half-made and nothing depends on another plugin's endpoint paths.
 
 **Errors** are one table: condition → status → code. Use generic codes where the rule is generic (`RECORD_FINAL`, `RECORD_NOT_FINAL`, `RECORD_CHANGED`, and `<TENANT>_READ_ONLY` and `PLAN_LIMIT_REACHED` *(if billing)*).
 
 ## 8. Files, activity and notifications (spec §9)
 
 - *(if files)* **Files.**
-  - the kernel's storage service holds the bucket, reservations, presigning, reading objects and the stored-bytes ledger;
+  - the storage service in `utils/` holds the bucket, reservations, presigning, reading objects and the stored-bytes ledger;
   - object keys are `<organizationId>/<objectId>`, and the key is never trusted for authorization;
   - an upload is a reservation, confirmed into a record.
 
@@ -238,7 +242,7 @@ Everything else is a constant or a tenant setting.
   - Actions are named `<entity>.<past-tense verb>`, declared from policies and commands.
   - Metadata holds field names and statuses, never content or old values. The record history holds versions.
   - Declare the product's own scope types, with `canRead` assembled by the composition root.
-  - *(if platform admin)* If tenants must see support's impersonation, the kernel records a tenant-scoped `<tenant>.support_accessed` entry the first time an impersonated session reaches a tenant, since admin-plugin's own entries don't reach a tenant's log ([building-blocks.md](building-blocks.md)).
+  - *(if platform admin)* If tenants must see support's impersonation, `createOperation` records a tenant-scoped `<tenant>.support_accessed` entry the first time an impersonated session reaches a tenant, since admin-plugin's own entries don't reach a tenant's log ([building-blocks.md](building-blocks.md)).
 - **Notifications.** One `notify` callback with a typed union. New kinds join the union; there are no new options.
 
 ## 9. UI architecture (spec §9)

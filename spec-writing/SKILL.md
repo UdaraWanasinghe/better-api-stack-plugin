@@ -18,6 +18,7 @@ The new repository holds these files:
 | `CLAUDE.md` | The rules agents follow while building, copied from this skill's [references/CLAUDE.project.md](references/CLAUDE.project.md) |
 | `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
 | `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
+| `PLUGINS.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/PLUGINS.md](references/PLUGINS.md) |
 | `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.

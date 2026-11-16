@@ -25,7 +25,7 @@ Write down every place the design answers the question wrong, before changing an
 
 **Needless links:** pieces tied together that change for different reasons.
 - **Depending on internals.** Another plugin's endpoint paths, translation keys or tables, where a stable interface exists or should.
-- **Stable on volatile.** Stable code depending on volatile code: the kernel on a module, a lower layer on a higher one.
+- **Stable on volatile.** Stable code depending on volatile code: a shared service on one resource's tables, a lower layer on a higher one.
 - **Caller vocabulary.** A general mechanism with a parameter only one workflow understands.
 - **Presentation in the server.** The server owning wording or locale.
 - **Shallow interfaces.** An interface that changes whenever its internals do.
