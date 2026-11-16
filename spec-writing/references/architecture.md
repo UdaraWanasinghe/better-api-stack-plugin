@@ -243,7 +243,7 @@ Everything else is a constant or a tenant setting.
 
 ## 9. UI architecture (spec §9)
 
-- **The component rules.** `<app>-ui` follows `COMPONENTS.md`, which the spec cites rather than restates:
+- **The component rules.** `<app>-ui` follows `DESIGN.md`, which the spec cites rather than restates:
   - a screen a kit already ships (auth-ui, admin-ui, organization-ui, vault-ui, billing-ui) is reused from it, never rebuilt, and what it can't do is an upstream dependency;
   - everything else composes ui-kit's primitives;
   - WCAG 2.2 AA;

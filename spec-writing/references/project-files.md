@@ -1,6 +1,6 @@
 # The other project files
 
-Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `CLAUDE.md`, `DOCS.md`, `COMPONENTS.md` and `TEST.md`. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
+Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `CLAUDE.md`, `DOCS.md`, `DESIGN.md` and `TEST.md`. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
 
 ## Contents
 - [TODO.md](#todomd)
@@ -77,7 +77,7 @@ Add the items [audit-prompts.md](audit-prompts.md) sends here, each under its se
 Four files are kept in this skill and copied byte for byte, never written by hand. Each uses `<app>`, `<App>` and `<scope>` for the names `SPEC.md` gives, so nothing in them changes from one project to the next:
 - `CLAUDE.md`, kept as [CLAUDE.project.md](CLAUDE.project.md), is the rules agents follow while building: where each change goes, special cases as design signals, endpoint route files, code style, comments, and the workflow. It's named apart here so Claude Code doesn't load it as this repository's own instructions.
 - `DOCS.md`, kept as [DOCS.md](DOCS.md), is the documentation rules: better-api's and ui-kit's rules turned toward a product. TSDoc, the host app's docs and the writing rules always apply. The docs site's sections apply only when the spec has one.
-- `COMPONENTS.md`, kept as [COMPONENTS.md](COMPONENTS.md), is the component rules for `<app>-ui`: ui-kit's rules turned toward a product, with the kits reused, a folder per component group and per page, lists on `QueryPaginator`, sheets for create and update, and dialogs only to confirm.
+- `DESIGN.md`, kept as [DESIGN.md](DESIGN.md), is the component rules for `<app>-ui`: ui-kit's rules turned toward a product, with the kits reused, a folder per component group and per page, lists on `QueryPaginator`, sheets for create and update, and dialogs only to confirm.
 - `TEST.md`, kept as [TEST.md](TEST.md), is the test rules: what earns a test, the plugin's test instance and generated suites, the UI package's cases and fake API, and the browser tests.
 
 Copy them, and check them:
@@ -85,8 +85,8 @@ Copy them, and check them:
 ```bash
 skill=<this skill's directory>/references
 cp "$skill/CLAUDE.project.md" <project>/CLAUDE.md
-cp "$skill/DOCS.md" "$skill/COMPONENTS.md" "$skill/TEST.md" <project>/
-cmp "$skill/CLAUDE.project.md" <project>/CLAUDE.md && cmp "$skill/DOCS.md" <project>/DOCS.md && cmp "$skill/COMPONENTS.md" <project>/COMPONENTS.md && cmp "$skill/TEST.md" <project>/TEST.md
+cp "$skill/DOCS.md" "$skill/DESIGN.md" "$skill/TEST.md" <project>/
+cmp "$skill/CLAUDE.project.md" <project>/CLAUDE.md && cmp "$skill/DOCS.md" <project>/DOCS.md && cmp "$skill/DESIGN.md" <project>/DESIGN.md && cmp "$skill/TEST.md" <project>/TEST.md
 ```
 
 A change to any of them is made in this skill's copy, never in the project.

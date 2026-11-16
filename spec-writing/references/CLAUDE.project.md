@@ -7,7 +7,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `SPEC.md` | Before writing code in `packages/`: §5.0 (shared record rules) and §9 (architecture) at least. It's the design, and the decisions behind it (§13.5). |
 | `TODO.md` | To see where the build stands, and what comes next |
 | `BACKLOG.md` | Before starting a task, and when you find an issue it won't fix ([Backlog](#backlog)) |
-| `COMPONENTS.md` | Before adding or changing a component in `<app>-ui` |
+| `DESIGN.md` | Before adding or changing a component in `<app>-ui` |
 | `DOCS.md` | Before writing an export's TSDoc, a host app doc or a docs page |
 | `TEST.md` | Before writing or changing a test |
 
@@ -42,7 +42,7 @@ Where each kind of change goes:
 | A relationship | Stored once, on the child. References point down the layers. |
 | A field | Declared in the schema, with its `audience` where SPEC §4 gives fields one. Customer views follow from it. |
 | A record type | Classified by its kind (SPEC §5.0). It reuses `history/` for its lifecycle; domain statuses sit beside it. |
-| A component or a page | `<app>-ui`, laid out as `COMPONENTS.md` §3 says |
+| A component or a page | `<app>-ui`, laid out as `DESIGN.md` §3 says |
 | A user-facing word | `<app>-ui`'s `<app>` namespace. The API returns codes and numbers. |
 | A design decision that changes SPEC §13.5 | The spec, in the same commit |
 

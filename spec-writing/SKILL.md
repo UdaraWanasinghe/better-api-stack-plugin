@@ -17,7 +17,7 @@ The new repository holds these files:
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
 | `CLAUDE.md` | The rules agents follow while building, copied from this skill's [references/CLAUDE.project.md](references/CLAUDE.project.md) |
 | `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
-| `COMPONENTS.md` | The component rules for `<app>-ui`, copied from this skill's [references/COMPONENTS.md](references/COMPONENTS.md) |
+| `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
 | `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
