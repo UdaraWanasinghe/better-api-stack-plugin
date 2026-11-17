@@ -274,7 +274,7 @@ Everything else is a constant or a tenant setting.
   - *(if portal)* a customer portal under `/portal`;
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);
   - `/onboarding`, the auth routes, and the API mount;
-  - `/account/secrets`, vault-ui's `SecretsPage`, where users manage the secrets they've stored, whenever the product holds one ([A11](#1-principles-spec-91)).
+  - *(if platform admin)* `/admin/secrets`, vault-ui's `SecretsPage`, where the admins who choose keys manage the secrets they've stored, guarded like the pages that choose them ([A11](#1-principles-spec-91)). Secrets show only in the admin area, never among a tenant's pages.
 
   Each page passes its tenant's id to every operation. The session's active organization is never used.
 - **Page guards** are for routing only: endpoints refuse on their own.

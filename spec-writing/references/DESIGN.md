@@ -298,7 +298,7 @@ By default, a dialog asks the user to confirm, and does nothing else.
 - **A secret is picked, never typed.** A field that holds a credential, a `<name>SecretId`, is vault-ui's `SecretSelectField`, given as the field's `render` in `buildFormFields`' overrides (vault-ui's `SecretSelect` outside a form). It lists the user's own secrets and ends in "New secret", which stores one and chooses it, so the form sends an id, never the value: no password input carries a credential to this package's endpoints.
   - An edit form starts on the record's secret, named through vault-ui's `useSecret` as the field's `initialSelectedItem`, since the pages the select reads may lack it.
   - A secret the user can't read, another user's, is said to be so in the trigger's placeholder, rather than leaving the field looking empty.
-  - The host renders `VaultProvider` among the kits' providers, and vault-ui's `SecretsPage` on an account route, where users manage what they've stored. This package's tests render `VaultProvider` over fake vault routes, as they do the other kits'.
+  - The host renders `VaultProvider` among the kits' providers, and vault-ui's `SecretsPage` in the admin area, where the admins who choose keys manage what they've stored. Secrets never show among a tenant's pages: no workspace navigation links to them. This package's tests render `VaultProvider` over fake vault routes, as they do the other kits'.
 - **What the user may do** comes from `useAccess()`, which reads the plugin's `get-<app>-access`: `can(operation)` for each operation, and the allowances and the access mode. A part the role can't use renders nothing, a used-up allowance is explained, and the server still refuses on its own.
 
 ## 8. Composition and API
