@@ -206,6 +206,11 @@ export const shop = shopPlugin;
 - **`adapter/index.ts`** exports `getShopAdapter(context)`, which returns a `ShopAdapter` (typed in `types/adapter.ts`) with a part per resource: `getShopAdapter(ctx).orders.findOrderById(orderId)`. It's never called a store.
 - **`adapter/<resource>.ts`** holds one resource's reads and writes, named for the model: `findOrderById`, `listOrdersByCustomer`, `createOrder`. It exposes no generic create, update or delete. It's the only folder that reads or writes the product's tables, and a resource reads only the resources in layers below its own (SPEC §9.3).
 - **Another plugin's records** are read through that plugin's adapter, such as `getAuthAdapter`, `getOrgAdapter` or `getBillingAdapter`, never from its tables.
+- **A secret is a vault id** (SPEC §9.1). A field that holds a credential is `<name>SecretId`, a string naming a vault-plugin secret, never the value, and the validator takes the id. Only the resource's adapter file calls vault-plugin's `createVaultSecrets`:
+  - **When a secret is chosen,** on create or on an update that names another, it checks the secret is the caller's with `revealSecret({ owner: userId, secretId })`. Vault's `SECRET_NOT_FOUND` becomes the plugin's own code, such as `SHOP_SECRET_NOT_FOUND`, which the UI words.
+  - **When it's used,** it reads the value with `revealSecretById({ secretId })`, whoever owns it, answering a missing one with the same code.
+  - **The value never leaves the server:** no response, log, error or activity metadata carries it. The id may be returned, so an edit form starts on it.
+  - **The plugin never creates, changes or deletes the user's secret.** Pointing a record at another secret is an ordinary update of that record, recorded as one, not an operation of its own.
 - **`database-hooks/<rule>.ts`** holds the hooks that enforce one rule, such as a seat count on organization's `member` model. `database-hooks/index.ts` joins them in `createDatabaseHooks(shopOptions)`, which closes over the resolved options.
 - **`hooks/use-shop-*.ts`** are request-scoped accessors over the running endpoint's context, not React hooks: `useShopAdapter()`, `useShopEndpointContext()`, and a loader that caches a read for the rest of the request.
 
@@ -354,6 +359,7 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 - [ ] **Data through the adapter.** No route or service reads a table, and `utils/` imports no `adapter/` ([§8](#8-data), [§11](#11-utilities)).
 - [ ] **Browser subpaths stay browser-safe** ([§1](#1-the-package)).
 - [ ] **Impersonation scopes.** An operation that only reads but is sent as a POST declares its read scope ([§9](#9-endpoints)).
+- [ ] **Secrets.** A credential is a `<name>SecretId`, checked as the caller's when it's chosen and read by id, and its value is in no response, log, error or activity entry ([§8](#8-data)).
 - [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§9](#9-endpoints)).
 - [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow `DOCS.md` §4 ([§10](#10-validators-and-types)).
 - [ ] **Tests.** It has a sample input in the suites, and tests of what's its own ([§13](#13-tests)).

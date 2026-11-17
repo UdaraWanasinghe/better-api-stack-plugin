@@ -33,6 +33,7 @@ State these in §9.1, adapted, each pointing to the section of the spec that hol
 - **A8. Derive rather than store.** Store each relationship once, on the child. References point down the layers. So no stored value goes stale, and no background job keeps copies in step ([spec §9.3](#3-dependency-rules-spec-93), [§5.0](#4-shared-record-rules-spec-50)).
 - **A9. Explicit, checked composition.** The plugin's `init` verifies what the host must configure, and names the fix when it's wrong. So host config can't drift from the plugin's internals unnoticed ([spec §9.4](#6-server-composition-and-the-host-contract-spec-94)).
 - **A10. Compose, don't fork.** A gap in a building block goes upstream, listed as a dependency in spec §13.3 ([building-blocks.md](building-blocks.md) tells a gap from a deliberate scope). The product never carries a workaround copy that rebuilds another library's internals.
+- **A11. Secrets live in the vault.** Every credential the product holds is a vault-plugin secret, and a record keeps only its id (`<name>SecretId`), never the value: a vendor's API key, a webhook signing secret, a token for another service. The person who sets one picks a secret of their own, or stores a new one, with vault-ui's secret select; the plugin checks it's theirs when it's chosen and reads it by id from then on, as billing-plugin does with its payment-provider keys ([PLUGINS.md](PLUGINS.md) §8, [DESIGN.md](DESIGN.md) §7). An app-owned secret (owner `null`) holds only what no one enters, such as a value the server generates. The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server. So no credential sits in a record, a form's request or a log, one rotation path covers them all, and users manage theirs in one place.
 
 ## 2. Monorepo layout (spec §9.2)
 
@@ -272,7 +273,8 @@ Everything else is a constant or a tenant setting.
   - Tenant pages under `/<tenants>/$slug/...`, so slugs never collide with app routes;
   - *(if portal)* a customer portal under `/portal`;
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);
-  - `/onboarding`, the auth routes, and the API mount.
+  - `/onboarding`, the auth routes, and the API mount;
+  - `/account/secrets`, vault-ui's `SecretsPage`, where users manage the secrets they've stored, whenever the product holds one ([A11](#1-principles-spec-91)).
 
   Each page passes its tenant's id to every operation. The session's active organization is never used.
 - **Page guards** are for routing only: endpoints refuse on their own.

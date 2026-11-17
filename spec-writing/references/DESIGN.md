@@ -65,7 +65,7 @@ What one of the six packages already does is rendered from that package, never b
 | Signing in and up, password reset, email and password changes, linked accounts, the profile, sessions, deleting the account | auth-ui: `SignIn`, `SignUp`, `SignOutButton`, `UserAccountPage` and their parts |
 | Platform users, their roles and sessions, impersonation | admin-ui: `AdminUsersPage`, `AdminUserPage`, `AdminUsers`, `AdminRolesSelector`, `AdminStopImpersonatingButton` |
 | Organizations, members, invitations, roles and permissions, teams, the switchers, the activity log | organization-ui: `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `OrganizationRolesPage`, `PermissionsSelector`, `TeamsPage`, `OrganizationSwitcher`, `TeamSwitcher`, `OrganizationActivityPage` |
-| Secrets, and a field that picks one | vault-ui: `SecretsPage`, `SecretPage`, `Secrets`, `SecretSelect` |
+| Secrets, and a field that picks one | vault-ui: `SecretsPage`, `SecretPage`, `Secrets`, `SecretSelect`, `SecretSelectField` ([§7](#7-data)) |
 | Pricing, checkout, the buyer's plan and invoices; the seller's catalog, customers and sales | billing-ui: `PricingTable`, `CheckoutButton`, `CurrentPlan`, `ChangePlan`, `UserInvoices`, `ProductsPage`, `CustomersPage`, `SalesOverviewPage` |
 | Anything else | ui-kit's primitives ([§2](#2-build-from-ui-kits-primitives)) |
 
@@ -74,7 +74,7 @@ What one of the six packages already does is rendered from that package, never b
 - **What it can't do is asked for upstream.** A need that none of its props, parts or callbacks meets is a change to that package, listed among the spec's upstream dependencies (SPEC §13.3). Until it lands, the spec says what the product does without it.
 - **Its words are its own.** Change them through its props and children, never by writing keys into its translation namespace.
 - **Its data is its own.** Sessions, the active organization and members are read through the kits' hooks, such as organization-ui's `useOrganizationSession`, never copied under a query key of this package's. A hook of this package's over theirs only narrows what it returns, so a sign-in, a switch of organization or a role change made anywhere reaches this package at once.
-- **Its provider wraps this package's.** The tree is `APIProvider`, auth-ui's `AuthProvider`, organization-ui's `OrganizationProvider` and the provider of each other kit the product uses, then this package's `<App>Provider`, all over one query client.
+- **Its provider wraps this package's.** The tree is `APIProvider`, auth-ui's `AuthProvider`, organization-ui's `OrganizationProvider` and the provider of each other kit the product uses, such as vault-ui's `VaultProvider`, then this package's `<App>Provider`, all over one query client.
 
 ## 2. Build from ui-kit's primitives
 
@@ -295,6 +295,10 @@ By default, a dialog asks the user to confirm, and does nothing else.
 - **Rows carry what they name.** A list or a read asks the endpoint for the records its rows name, where the endpoint offers that, so nothing reads a row by its id. A relation the role can't read is left out, and the row names it by its id.
 - **The server's settings, not props.** What the server decides, such as which features it offers or the limits on a field, comes from the client (`useAPI()`: the plugins' settings in `$options.pluginOptions`, the models in `$schema`), with the server's default for any it lacks, never from a prop the app must keep in step with its server. What the server doesn't offer isn't rendered, and the parts around it adjust.
 - **Forms from the schema.** A form's validator comes from the plugin over `$schema`, and its fields from ui-kit's `buildFormFields`. A server error is worded from the package's locales.
+- **A secret is picked, never typed.** A field that holds a credential, a `<name>SecretId`, is vault-ui's `SecretSelectField`, given as the field's `render` in `buildFormFields`' overrides (vault-ui's `SecretSelect` outside a form). It lists the user's own secrets and ends in "New secret", which stores one and chooses it, so the form sends an id, never the value: no password input carries a credential to this package's endpoints.
+  - An edit form starts on the record's secret, named through vault-ui's `useSecret` as the field's `initialSelectedItem`, since the pages the select reads may lack it.
+  - A secret the user can't read, another user's, is said to be so in the trigger's placeholder, rather than leaving the field looking empty.
+  - The host renders `VaultProvider` among the kits' providers, and vault-ui's `SecretsPage` on an account route, where users manage what they've stored. This package's tests render `VaultProvider` over fake vault routes, as they do the other kits'.
 - **What the user may do** comes from `useAccess()`, which reads the plugin's `get-<app>-access`: `can(operation)` for each operation, and the allowances and the access mode. A part the role can't use renders nothing, a used-up allowance is explained, and the server still refuses on its own.
 
 ## 8. Composition and API
