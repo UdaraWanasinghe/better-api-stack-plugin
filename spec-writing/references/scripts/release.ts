@@ -9,8 +9,8 @@
  *
  * - `standard` is the code that runs the project: no tests, and none of the
  *   Recipes, the instructions for AI coding tools that some license tiers
- *   include (CLAUDE.md, AGENTS.md, DESIGN.md, DOCS.md, PLUGINS.md, SECURITY.md,
- *   TEST.md, UNTANGLE.md, MIGRATE_PLUGINS.md and `.claude/`).
+ *   include (CLAUDE.md, AGENTS.md, DESIGN.md, DOCS.md, PLUGINS.md, REVIEW.md,
+ *   SECURITY.md, TEST.md, UNTANGLE.md, MIGRATE_PLUGINS.md and `.claude/`).
  * - `complete` is `standard` with the tests and the Recipes.
  *
  * Neither ships the docs site (`landing/`, `docs/` and `docs-examples/`), this
@@ -79,6 +79,7 @@ const RECIPE_FILES = new Set([
   "DESIGN.md",
   "DOCS.md",
   "PLUGINS.md",
+  "REVIEW.md",
   "SECURITY.md",
   "TEST.md",
   "UNTANGLE.md",

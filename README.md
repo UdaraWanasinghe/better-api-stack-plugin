@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `DESIGN.md`, `PLUGINS.md`, `SECURITY.md`, `TEST.md`, `UNTANGLE.md` and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `DESIGN.md`, `PLUGINS.md`, `REVIEW.md`, `SECURITY.md`, `TEST.md`, `UNTANGLE.md` and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
 
 ## Install
 
@@ -34,8 +34,8 @@ better-api-stack/
     ├── SKILL.md            the workflow, step by step
     ├── references/         spec template, architecture, readiness review, building blocks, frameworks,
     │                       project-file templates, and the files copied into the project as they are:
-    │                       CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md, SECURITY.md,
-    │                       TEST.md, UNTANGLE.md, and scripts/ (the local registry, local deps, releases, test preload)
+    │                       CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md, REVIEW.md,
+    │                       SECURITY.md, TEST.md, UNTANGLE.md, and scripts/ (the local registry, local deps, releases, test preload)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```
 
