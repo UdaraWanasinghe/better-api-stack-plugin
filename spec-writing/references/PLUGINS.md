@@ -84,7 +84,7 @@ The design's other pieces each have one home:
 | The spec's | Lives in |
 | --- | --- |
 | A write across modules (a workflow) | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's commands ([Steps and helpers](#steps-and-helpers)) |
-| A read across modules (an aggregate) | A helper in `api/routes/helpers/`, reading each resource's adapter |
+| A read across modules (a composed read) | A helper in `api/routes/helpers/`, reading each resource's adapter |
 | The operation factory and its enforcement | `api/create-operation.ts` ([The factories](#the-factories)) |
 | A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it |
 | A port | `ShopPorts` in `types/options.ts`, filled in `resolve-options.ts` ([§11](#11-utilities)) |
