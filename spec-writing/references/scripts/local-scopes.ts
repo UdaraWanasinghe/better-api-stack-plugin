@@ -1,7 +1,6 @@
 /**
  * The npm scopes this repository installs from the local registry, which
- * `refresh-local-deps.ts` refreshes and `test-preload.ts` rewrites the builds
- * of.
+ * `refresh-local-deps.ts` refreshes.
  */
 
 import { readdir } from "node:fs/promises";

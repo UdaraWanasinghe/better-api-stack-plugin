@@ -85,7 +85,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 - **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `DOCS.md` doesn't add it back. `DOCS.md` still governs TSDoc and the host app's own docs.
 - Versions live in the root `catalog`, and are referenced as `catalog:`.
 - The plugin uses the `zod`, `better-call` and `@better-fetch/fetch` versions that better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
-- Every package exports a `dev-source` condition, so tests run from source.
+- Importing another package by name loads its built `dist`, in tests and the typecheck just as in an app. So a package is built before the packages that import it are tested.
 - Packages install from a local Verdaccio registry (`http://localhost:4873`). `scripts/local-registry.ts` publishes to it, and `scripts/refresh-local-deps.ts` picks up a republish.
 
 ## 3. Dependency rules (spec §9.3)

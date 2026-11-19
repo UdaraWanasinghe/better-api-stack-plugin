@@ -38,7 +38,7 @@ The package is `@<scope>/<app>-plugin`. Its entry points:
 | `./access` | The statements and the roles | Both |
 | `./testing` | The test instance ([§13](#13-tests)) | Tests only, unpublished in a release |
 
-- Each subpath has a `dev-source` condition pointing at `src/`, so tests and the typecheck run the source.
+- Each subpath points at `dist/`, so a test, the typecheck or a sibling package that imports it by name loads the build: rebuild after a change.
 - What each browser subpath may import at runtime is SPEC §9.3's folder table: none imports server code, a database adapter or a Node built-in. `import type` from anywhere is fine, since it's erased.
 - `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` into every server bundle. A comment at its top says so.
 

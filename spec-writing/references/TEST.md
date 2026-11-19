@@ -28,7 +28,8 @@ A test earns its place by failing on a real regression, and only then.
 
 - `bun:test`, never another runner. Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
 - A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
-- Tests run from source: `bun test --isolate --conditions dev-source`, which each package's `test` script runs with `scripts/test-preload.ts`. A plain `bun test` loads sibling packages from their built `dist`, and a stale one fails as an ordinary assertion.
+- Tests run with `bun test --isolate`, which each package's `test` script runs: each file gets a fresh global object, so a module mock, a stubbed global or a singleton one file leaves behind can't change another's result.
+- An import of another package by name loads its built `dist`, as an app's would. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
 - Split a file past about 600 lines, by subject.
 
 ## 3. Assertions
@@ -119,7 +120,7 @@ A browser test covers what only a browser shows: layout, focus, a real router an
 
 ```bash
 bun run test > $log 2>&1; echo "exit=$?"; rg -A1 '^\(fail\)|^ *\d+ (pass|fail)$|^Ran ' $log   # every package
-cd packages/<app>-plugin && bun test --isolate --conditions dev-source <file>                # one file
+cd packages/<app>-plugin && bun test --isolate <file>                                       # one file
 ```
 
 - A failing test's error is printed above its `(fail)` line: read it with `rg -B30 '^\(fail\)' $log`.

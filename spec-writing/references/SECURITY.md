@@ -49,7 +49,7 @@ When a request could mean either, ask before starting a full audit.
 ## 3. Safety while reviewing
 
 - **Source first.** Reading source is always allowed. Running code is limited to the repository's own tests and harness, the test instance over the memory adapter and its fakes (`TEST.md` §4), on this machine.
-- **Nothing live.** No deployed app, payment provider, vendor, email service or shared registry. Nothing that spends paid quota, publishes, or fetches or installs a dependency. A script that does any of those, such as `release` or `local-registry`, isn't run during a review.
+- **Nothing live.** No deployed app, payment provider, vendor, email service or shared registry. Nothing that spends paid quota, publishes, or fetches or installs a dependency. A script that does any of those, such as `local-registry`, isn't run during a review.
 - **Dummy data.** Dummy users, `<tenant>`s and secrets. Never a real key, an `.env` value or a session token, and never the environment copied into evidence.
 - **The minimum effect.** A local check stops at the smallest result that settles the question: a wrong status, one unauthorized dummy record, a policy that disagrees with its route.
 - **What source can't show.** Proxy header stripping, TLS, cookie domains set at the edge, bucket policies, a provider's dashboard settings and a framework's runtime defaults are real controls, but they aren't in the repository. Assume neither their presence nor their absence: such a candidate needs validation ([§7](#7-validating-a-candidate)).
@@ -88,7 +88,7 @@ When a request could mean either, ask before starting a full audit.
 | Vendor callbacks | What the plugin sends a vendor, and what it does with the answer |
 | The UI | How `<app>-ui` renders user text, builds links and stores anything in the browser |
 | The host | The API mount, page guards (routing only), server rendering's caching, environment variables |
-| The supply chain | The root catalog, the lockfile, the local registry, `scripts/release.ts` |
+| The supply chain | The root catalog, the lockfile, the local registry |
 
 Follow each input from where it enters, through parsing, identity, authorization, normalization and state, into every stored or derived copy and every sink. Look for parallel paths to the same effect: "the effective policy is the weakest parallel path".
 
@@ -195,7 +195,7 @@ A finding needs an input-to-cost path, a missing effective bound, and an impact 
 ### The supply chain and the release
 
 - Packages resolve only from the intended registry for each scope, and the lockfile is committed and used.
-- No secret, local configuration or fixture enters the release's files.
+- No secret, local configuration or fixture enters a published package.
 - CI is authorization code: untrusted triggers don't run with secrets, and branch names or commit messages never reach a shell unquoted.
 - What's tested is what's published, byte for byte.
 
@@ -342,5 +342,5 @@ Between high and medium, ask: does the result fully defeat an explicit control f
 - [ ] **Webhooks.** The signature is verified before handling, deduplication happens before the change, and a stale event can't overwrite newer state.
 - [ ] **Bounds.** Pagination, uploads and expansions are bounded, and expensive work runs after authentication.
 - [ ] **UI.** User text renders as text, links allow only safe schemes, and nothing private outlives sign-out.
-- [ ] **Dependencies.** No new dependency without a reason, the lockfile is committed, and the release's files hold no secret.
+- [ ] **Dependencies.** No new dependency without a reason, the lockfile is committed, and no published package holds a secret.
 - [ ] **Tests.** The generated security matrix passes, and each fix has its regression test.

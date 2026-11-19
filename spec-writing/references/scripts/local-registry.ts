@@ -18,9 +18,6 @@
  * 2. Their dependencies use Bun's `catalog:` and `workspace:` protocols, which
  *    only resolve inside the workspace — and the staging copy is outside it.
  *
- * The staged `exports` drop the `dev-source` condition, so an app that resolves
- * its own packages with it still loads this package's build.
- *
  * Staging keeps the repository untouched: nothing here rewrites a tracked
  * `package.json`, so an interrupted run cannot leave the working tree dirty or
  * a package accidentally publishable.
@@ -283,37 +280,9 @@ function lookUpCatalog(
   return resolved;
 }
 
-/** The export condition that points the workspace at a package's `src/`. */
-const SOURCE_CONDITION = "dev-source";
-
 /**
- * Removes the {@link SOURCE_CONDITION} from an `exports` map, at any depth.
- *
- * Inside the workspace the condition resolves a package to its source. A
- * published copy must not keep it: an app that sets a `dev-source` condition of
- * its own, for its own packages, would otherwise be sent to the `src/` this
- * package ships, which would compile under the app's settings instead of
- * loading the build.
- *
- * @param exports - An `exports` value: a path, a condition map or a subpath map.
- * @returns The same value without the condition.
- */
-function withoutSourceCondition(exports: unknown): unknown {
-  if (typeof exports !== "object" || exports === null) return exports;
-  if (Array.isArray(exports)) return exports.map(withoutSourceCondition);
-
-  const stripped: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(exports)) {
-    if (key === SOURCE_CONDITION) continue;
-    stripped[key] = withoutSourceCondition(value);
-  }
-  return stripped;
-}
-
-/**
- * Builds the manifest to publish: the package's own, with `private` dropped,
- * every dependency range resolved to something installable, and its exports
- * pointing at the build only.
+ * Builds the manifest to publish: the package's own, with `private` dropped
+ * and every dependency range resolved to something installable.
  *
  * @param manifest - The package's real `package.json`, left unmodified.
  * @param catalogs - The root catalog definitions.
@@ -329,10 +298,6 @@ function stageManifest(
   // The registry is local and throwaway; every package has to land in it,
   // though each is marked private for npmjs' benefit.
   delete staged.private;
-  if (staged.exports !== undefined) {
-    staged.exports = withoutSourceCondition(staged.exports);
-  }
-
   for (const field of DEPENDENCY_FIELDS) {
     const deps = manifest[field] as Record<string, string> | undefined;
     if (!deps) continue;

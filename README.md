@@ -35,7 +35,7 @@ better-api-stack/
     ├── references/         spec template, architecture, readiness review, building blocks, frameworks,
     │                       project-file templates, and the files copied into the project as they are:
     │                       CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md, REVIEW.md,
-    │                       SECURITY.md, TEST.md, UNTANGLE.md, and scripts/ (the local registry, local deps, releases, test preload)
+    │                       SECURITY.md, TEST.md, UNTANGLE.md, and scripts/ (the local registry, local deps)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```
 
