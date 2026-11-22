@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, `CLAUDE.md`, `DOCS.md`, `DESIGN.md`, `PLUGINS.md`, `REVIEW.md`, `SECURITY.md`, `TEST.md`, `UNTANGLE.md` and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing` and `security-auditing` skills in `.agents/skills/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
 
 ## Install
 
@@ -33,9 +33,10 @@ better-api-stack/
 └── spec-writing/
     ├── SKILL.md            the workflow, step by step
     ├── references/         spec template, architecture, readiness review, building blocks, frameworks,
-    │                       project-file templates, and the files copied into the project as they are:
-    │                       CLAUDE.project.md (its CLAUDE.md), DOCS.md, DESIGN.md, PLUGINS.md, REVIEW.md,
-    │                       SECURITY.md, TEST.md, UNTANGLE.md, and scripts/ (the local registry, local deps)
+    │   │                   project-file templates
+    │   └── project/        the files copied into the project as they are, laid out as there: AGENTS.md,
+    │                       knowledge/ (plugin, UI, docs, test and security rules), .agents/skills/
+    │                       (plugin-writing, security-auditing), and scripts/ (the local registry, local deps)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```
 
@@ -43,8 +44,8 @@ better-api-stack/
 
 spec-writing combines a general feature-spec workflow with the patterns that untangling earlier better-api designs produced.
 
-`references/UNTANGLE.md` adapts the method of the untangle-codebase skill in [caldoai/skills](https://github.com/caldoai/skills/tree/main/skills/untangle-codebase) (MIT license, Copyright (c) 2026 Maze) to a better-api product: standing rules for its code, on top of better-api's conventions, instead of a one-off pass over it. It's written anew rather than copied, so port a change in the upstream method by hand when it matters.
+The "Untangled code" section of `references/project/AGENTS.md` states the one question of the untangle-codebase skill in [caldoai/skills](https://github.com/caldoai/skills/tree/main/skills/untangle-codebase) (MIT license, Copyright (c) 2026 Maze). Earlier versions of this skill adapted the whole method as `UNTANGLE.md`, written anew rather than copied; it's no longer generated.
 
-`references/SECURITY.md` adapts the method of Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill) (MIT license, Copyright (c) 2025-2026 Cloudflare, Inc.) to a better-api product: its finding bar, execution safety, coverage, validation, severity and anti-patterns, and the attack classes that apply to this stack, mapped onto better-api's principals and files. It's written anew rather than copied, so port a change in the upstream method by hand when it matters.
+The `security-auditing` skill and `knowledge/security-practices.md` in `references/project/` adapt the method of Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill) (MIT license, Copyright (c) 2025-2026 Cloudflare, Inc.) to a better-api product: the skill holds its finding bar, execution safety, coverage, validation, severity and anti-patterns, and the practices file the attack classes that apply to this stack, mapped onto better-api's principals and files. They're written anew rather than copied, so port a change in the upstream method by hand when it matters.
 
 `references/building-blocks.md` is the dated source the spec relies on for what each library offers. Refresh it when a library changes a lot, and add the capabilities a spec's report names.

@@ -22,7 +22,7 @@ A test earns its place by failing on a real regression, and only then.
 - **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
 - **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
 - **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. Pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
-- **Fix the cause.** A skipped test, a retry or a sleep is a special case (`UNTANGLE.md` §4): find what makes it needed.
+- **Fix the cause.** A skipped test, a retry or a sleep works around something: find what makes it needed.
 
 ## 2. Tools and layout
 
@@ -57,7 +57,7 @@ A client call resolves to `{ data, error }` and never throws. Assert on `data` a
 
 ### Types
 
-A route built with an `Fn` factory (`PLUGINS.md` §9) has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. Built with the plain factory by mistake, the route would lose the field without any test failing.
+A route built with an `Fn` factory ([plugin-writing.md](plugin-writing.md) §9) has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. Built with the plain factory by mistake, the route would lose the field without any test failing.
 
 ### The generated suites
 
@@ -108,7 +108,7 @@ Members of one pattern run through one `describe.each`: every create and update 
 
 ## 6. Docs examples
 
-When the project has a docs site, `docs-examples/` tests every example the pages include, as `DOCS.md` §13 says: each plugin example against the sample API, and each preview through the smoke test.
+When the project has a docs site, `docs-examples/` tests every example the pages include, as [docs-writing.md](docs-writing.md) §13 says: each plugin example against the sample API, and each preview through the smoke test.
 
 ## 7. Browser tests
 

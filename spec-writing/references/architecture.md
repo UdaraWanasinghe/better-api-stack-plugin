@@ -15,7 +15,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 
 | Word | Meaning in this file |
 | --- | --- |
-| **Module** | One resource of the domain, such as orders: its models, its file in `adapter/`, its policies, routes and types. `PLUGINS.md` §2 says where each goes. |
+| **Module** | One resource of the domain, such as orders: its models, its file in `adapter/`, its policies, routes and types. `knowledge/plugin-writing.md` §2 says where each goes. |
 | **Layer** | A rank of modules. A module reads only the modules in lower layers ([§3](#3-dependency-rules-spec-93)). |
 | **Folder order** | The order of the plugin's folders, from `constants/` up to the composition root. A folder imports only the folders below it. It's a separate check from layers, and an import must pass both. |
 | **`adapter/`** | The plugin folder that holds each module's reads and writes, one file per module (a repository, in other vocabularies). It isn't a *database adapter*: that's the package connecting better-api to a database, and only the app imports it. |
@@ -55,7 +55,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 - **A8. Checked composition.** The plugin's `init` checks everything the host must configure, and names the fix when something's wrong. So the host's config can't drift from the plugin's internals unnoticed ([spec §9.4](#6-server-composition-and-the-host-contract-spec-94)).
 - **A9. Compose, don't fork.** A gap in a building block is fixed upstream, and listed as a dependency in spec §13.3 ([building-blocks.md](building-blocks.md) tells a gap from a deliberate scope). The product never carries a workaround copy of another library's internals.
 - **A10. Secrets live in the vault.** Every credential the product holds is a vault-plugin secret: a vendor's API key, a webhook signing secret, a token for another service. A record keeps only the secret's id (`<name>SecretId`), never the value.
-  - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([PLUGINS.md](PLUGINS.md) §8, [DESIGN.md](DESIGN.md) §7).
+  - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([knowledge/plugin-writing.md](project/knowledge/plugin-writing.md) §8, [knowledge/ui-writing.md](project/knowledge/ui-writing.md) §7).
   - An app-owned secret (owner `null`) holds only what no one types in, such as a value the server generates.
   - The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server.
 
@@ -65,7 +65,12 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 
 ```
 <app>/                                  Bun workspaces monorepo, its own git repository
-├── …                                   the project files SKILL.md lists
+├── SPEC.md · TODO.md · BACKLOG.md      the design, the build plan by phase, open issues
+├── AGENTS.md · CLAUDE.md               the agent notes' entry point; CLAUDE.md points to AGENTS.md
+├── knowledge/                          the plugin, component, documentation, test and security rules,
+│                                       one subject per file
+├── .agents/skills/                     the skills: plugin-writing, security-auditing;
+│                                       .claude/skills is a link to it
 ├── apps/
 │   └── <app>-app/                      @<scope>/<app>-app: the <framework> host
 │       ├── docs/                       the app's own docs: deploy, configure, operate, support
@@ -82,7 +87,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 └── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
-- **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `DOCS.md` doesn't add it back. `DOCS.md` still governs TSDoc and the host app's own docs.
+- **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `knowledge/docs-writing.md` doesn't add it back. `knowledge/docs-writing.md` still governs TSDoc and the host app's own docs.
 - Versions live in the root `catalog`, and are referenced as `catalog:`.
 - The plugin uses the `zod`, `better-call` and `@better-fetch/fetch` versions that better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
 - Importing another package by name loads its built `dist`, in tests and the typecheck just as in an app. So a package is built before the packages that import it are tested.
@@ -99,7 +104,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 | `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter package, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
 
-**Inside the plugin.** The plugin is laid out like better-api's own plugins, and `PLUGINS.md` says what each folder holds. Every import must pass two checks, and the check also fails on any cycle:
+**Inside the plugin.** The plugin is laid out like better-api's own plugins, and `knowledge/plugin-writing.md` says what each folder holds. Every import must pass two checks, and the check also fails on any cycle:
 1. **Folder order.** A folder imports only what its row in the table below allows. The rows run from what changes least to the composition root, so "everything above" means every earlier row. Each row also names the building blocks the folder may reach ([A6](#1-principles-spec-91)).
 2. **Module layers.** An adapter file imports only the adapter files of modules in lower layers.
 
@@ -235,7 +240,7 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 | `allowance` *(if billing)* | The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
 | `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
-**The factory** is the only way to register an operation: `createOperation`, or `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts` (`PLUGINS.md` §9). It:
+**The factory** is the only way to register an operation: `createOperation`, or `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts` (`knowledge/plugin-writing.md` §9). It:
 1. mounts the surface's enforcement;
 2. runs the handler in a transaction;
 3. writes the ledger *(if billing)* and records the action *(if audit)*.
@@ -277,12 +282,12 @@ Everything else is a constant or a tenant setting.
 
 ## 9. UI architecture (spec §9)
 
-`<app>-ui` follows `DESIGN.md`, which the spec cites rather than repeats: reusing the kits, ui-kit's primitives, a folder per component group and per page, lists, sheets and dialogs, data, links, accessibility and text. The spec adds only what's the product's own:
+`<app>-ui` follows `knowledge/ui-writing.md`, which the spec cites rather than repeats: reusing the kits, ui-kit's primitives, a folder per component group and per page, lists, sheets and dialogs, data, links, accessibility and text. The spec adds only what's the product's own:
 
 - **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on. Kit components the product renders unchanged are listed too, with where they render.
 - **The key screens:** the nested composition of the two or three most important screens, as JSX with comments.
 - **What a member may do** comes from `useAccess()`, which reads `get-<app>-access`. Hide what can't be used, and explain used-up allowances. The server still refuses on its own.
-- **A table layout or a dialog form,** where the product needs one, since `DESIGN.md` defaults to the list layout and to sheets.
+- **A table layout or a dialog form,** where the product needs one, since `knowledge/ui-writing.md` defaults to the list layout and to sheets.
 - **Mobile and print** requirements, per screen.
 - **Labels for organization-ui's `PermissionsSelector`** need a public labels API, which building-blocks.md lists as a [known gap](building-blocks.md#known-gaps). Until it lands, it's an upstream dependency in §13.3, and the product never writes the kit's translation keys.
 
@@ -302,4 +307,4 @@ Everything else is a constant or a tenant setting.
   - `seed`: a demo tenant with an account per role;
   - `bootstrap <email>`: the first platform admin *(if platform admin)*, the operator organization, the billing project *(if billing)*.
 - **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
-- *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `DOCS.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.
+- *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `knowledge/docs-writing.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

@@ -1,6 +1,6 @@
 # Plugin conventions
 
-How `<app>-plugin` is laid out and written. It follows better-api's own plugins, auth, admin and organization, and adds what the product's design adds: policies, `createOperation`, pure domain logic and the generated suites. Read it before adding or changing anything in `packages/<app>-plugin`.
+How `<app>-plugin` is laid out and written. It follows better-api's own plugins, auth, admin and organization, and adds what the product's design adds: policies, `createOperation`, pure domain logic and the generated suites. Read it before adding or changing anything in `packages/<app>-plugin`. The `plugin-writing` skill is the procedure that applies these rules: load it before adding or changing anything in `packages/<app>-plugin`.
 
 `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`, `get-<app>-access`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The code examples use a product named `shop`, whose plugin is `shopPlugin`, with an `Order` record.
 
@@ -128,12 +128,12 @@ export const shop = shopPlugin;
 - **One builder per field.** Each `definePlugin` field comes from a function over the resolved options, in that field's home: `createInit` in `init.ts`, `createEndpoints` in `api/routes/index.ts`, `createSchema` in `create-schema.ts`, `createDatabaseHooks` in `database-hooks/index.ts`, and the small ones, such as `createRateLimit`, in `utils/helpers.ts`.
 - **One id.** The plugin's `id` literal is the same in `definePlugin`, `defineClientPlugin`, `withImpersonationScopes` and every `ctx.getPlugin` call.
 - **Its type is written out.** `types/plugin.ts` declares `ShopPlugin<PluginOptions>` field by field, not as `ReturnType<typeof shopPlugin>`, which would be circular. Spelling it out pins `basePath` and `endpoints`, the two fields the typed client reads.
-- **Its TSDoc** follows `DOCS.md` §4. The paragraph after its summary says which plugins to register first, what the plugin adds to the schema, its `basePath` and client namespace, and what activity it records. `@throws` names what the startup checks refuse.
+- **Its TSDoc** follows [docs-writing.md](docs-writing.md) §4. The paragraph after its summary says which plugins to register first, what the plugin adds to the schema, its `basePath` and client namespace, and what activity it records. `@throws` names what the startup checks refuse.
 
 ## 4. Options
 
 - **`ShopOptions`**, in `types/options.ts`, holds only what varies by deployment (SPEC §9.5): `basePath`, `schema`, `rateLimit`, the product's callbacks (`notify`, the vendor callbacks), and the building blocks' settings it needs.
-  - Every key is optional, with an explicit `| undefined`, and its TSDoc, its `@defaultValue` included, follows [`DOCS.md`](DOCS.md) §4.
+  - Every key is optional, with an explicit `| undefined`, and its TSDoc, its `@defaultValue` included, follows [docs-writing.md](docs-writing.md) §4.
   - A duration is in seconds, named `…ExpiresIn` or `…Duration`. A callback is named for what it does: `notify`, `sendReceiptEmail`.
   - A feature with settings of its own is a group, `{ enabled, … }`, as organization's `teams` is.
   - `schema` is `InferOptionSchema<ShopBaseSchema>`: the app renames models and fields and adds its own through it.
@@ -231,7 +231,7 @@ export const shop = shopPlugin;
   2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
   3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
   4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
-  5. builds the OpenAPI metadata: `operationId` is the endpoint key, the summary and description come from `description` ([`DOCS.md`](DOCS.md) §4), and the response schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
+  5. builds the OpenAPI metadata: `operationId` is the endpoint key, the summary and description come from `description` ([docs-writing.md](docs-writing.md) §4), and the response schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
 
   So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself.
 - **Impersonation scopes.** admin-plugin's `impersonationScopes` option can limit an impersonation session to some scopes, and a scoped session reaches only the endpoints that declare one of them in `metadata.impersonationScopes`.
@@ -337,7 +337,7 @@ Its options, `ShopClientOptions`, mirror the server options the client needs, `b
 
 ## 13. Tests
 
-Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`, served as `./testing`, and the generated suites in `src/suites/`.
+Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`, served as `./testing`, and the generated suites in `src/suites/`.
 
 ## 14. Adding an operation
 
@@ -349,7 +349,7 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
 7. **Its sample input**, in `suites/operations.ts`, which the security matrix and the access agreement call it with.
 8. **Its error codes**, in `error-codes.ts`, when it refuses with a new one.
-9. **Its words**: the route's doc comment, its `description` and the TSDoc of its types, to `DOCS.md` §4.
+9. **Its words**: the route's doc comment, its `description` and the TSDoc of its types, to [docs-writing.md](docs-writing.md) §4.
 
 ## 15. Before it ships
 
@@ -361,6 +361,6 @@ Tests follow [`TEST.md`](TEST.md): §2 names their files, and §4 holds the plug
 - [ ] **Impersonation scopes.** An operation that only reads but is sent as a POST declares its read scope ([§9](#9-endpoints)).
 - [ ] **Secrets.** A credential is a `<name>SecretId`, checked as the caller's when it's chosen and read by id, and its value is in no response, log, error or activity entry ([§8](#8-data)).
 - [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§9](#9-endpoints)).
-- [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow `DOCS.md` §4 ([§10](#10-validators-and-types)).
+- [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow [docs-writing.md](docs-writing.md) §4 ([§10](#10-validators-and-types)).
 - [ ] **Tests.** It has a sample input in the suites, and tests of what's its own ([§13](#13-tests)).
 - [ ] **Checks.** `bun run validate` passes, `deps:check` among it.

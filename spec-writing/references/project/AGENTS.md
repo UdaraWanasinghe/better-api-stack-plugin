@@ -1,19 +1,22 @@
-# CLAUDE.md
+This repository builds `<app>`, the product `SPEC.md` describes, on better-api and its UI kits. `@<scope>/<app>-plugin` holds its rules, `@<scope>/<app>-ui` its screens, and `apps/<app>-app` hosts both. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. This file is the agent notes' entry point.
 
-This repository builds `<app>`, the product `SPEC.md` describes, on better-api and its UI kits. `@<scope>/<app>-plugin` holds its rules, `@<scope>/<app>-ui` its screens, and `apps/<app>-app` hosts both. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them.
+## Agent notes
 
 | File | Read it |
 | --- | --- |
 | `SPEC.md` | Before writing code in `packages/`: §5.0 (shared record rules) and §9 (architecture) at least. It's the design, and the decisions behind it (§13.5). |
 | `TODO.md` | To see where the build stands, and what comes next |
 | `BACKLOG.md` | Before starting a task, and when you find an issue it won't fix ([Backlog](#backlog)) |
-| `DESIGN.md` | Before adding or changing a component in `<app>-ui` |
-| `DOCS.md` | Before writing an export's TSDoc, a host app doc or a docs page |
-| `PLUGINS.md` | Before adding or changing anything in `<app>-plugin` |
-| `REVIEW.md` | Before reviewing a change, and when changing a rule it checks |
-| `SECURITY.md` | Before a security review or audit, and before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks |
-| `TEST.md` | Before writing or changing a test |
-| `UNTANGLE.md` | Before a structural change: a new file, a new module, a new dependency between pieces |
+
+`knowledge/` holds the rules, one subject per file. Each line says what a file covers and what to read or use before the work it covers:
+
+- `knowledge/plugin-writing.md` — how `<app>-plugin` is laid out and written: the package, the layout, the plugin, options, startup, constants, errors, schema and activity, policies and access, data, endpoints, validators and types, utilities, the client plugin, tests, adding an operation, and "Before it ships". Before adding or changing anything in `<app>-plugin`, use the `plugin-writing` skill, which applies it.
+- `knowledge/ui-writing.md` — how `<app>-ui`'s components are built: reuse before you build, ui-kit's primitives, where components live, component groups, pages, sheets and dialogs, data, composition and API, web standards and accessibility, usability, styling, text and locales, rendering on the server, React, re-renders, performance, tests, and "Before it ships". Read it before adding or changing a component in `<app>-ui`.
+- `knowledge/docs-writing.md` — how the docs are written: voice and tone, writing inclusively, formatting, the API reference and TSDoc, deprecations, commands, the host app's docs, the site, the page templates, previews, code examples, and "Before it ships". Read it before writing an export's TSDoc, a host app doc or a docs page.
+- `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
+- `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
+
+Skills live in `.agents/skills/`; `.claude/skills` is a link to it. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
 
 ## Workflow
 
@@ -24,8 +27,6 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 ## Untangled code
 
 Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less.
-
-`UNTANGLE.md` holds the rules that keep it so, on top of better-api's conventions.
 
 ## Code style
 
@@ -41,7 +42,7 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 
 ## Doc comments
 
-An export's TSDoc and every other function's JSDoc follow `DOCS.md` §4. What any comment holds follows `UNTANGLE.md` §5.
+An export's TSDoc and every other function's JSDoc follow `knowledge/docs-writing.md` §4.
 
 ## Dependencies
 
@@ -55,7 +56,7 @@ An export's TSDoc and every other function's JSDoc follow `DOCS.md` §4. What an
 
 ## Keeping output small
 
-The everyday commands, in their quiet forms (`$log` is a temporary file). Tests have their own in `TEST.md`.
+The everyday commands, in their quiet forms (`$log` is a temporary file). Tests have their own in `knowledge/testing.md`.
 
 ```bash
 bun run typecheck                                        # quiet when it passes

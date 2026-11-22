@@ -221,7 +221,7 @@ An endpoint's `metadata.openapi` `description` is its summary in the endpoints t
 ### Functions that aren't exported
 
 Every other function gets a JSDoc block too, local helpers included, in this order:
-1. What it does, in a sentence or two. A route's doc comment opens with its method and path (`PLUGINS.md` §9), then says this.
+1. What it does, in a sentence or two. A route's doc comment opens with its method and path ([plugin-writing.md](plugin-writing.md) §9), then says this.
 2. How it does it and why, where the code doesn't show it: what it takes and hands back, and any choice that isn't obvious.
 3. `@example`, only when the call isn't obvious from the signature.
 4. `@typeParam`, `@param`, `@returns`, `@throws`. Never `@template` or `@return`.

@@ -15,15 +15,17 @@ The new repository holds these files:
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
 | `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
-| `CLAUDE.md` | The rules agents follow while building, copied from this skill's [references/CLAUDE.project.md](references/CLAUDE.project.md) |
-| `DOCS.md` | The documentation rules, copied from this skill's [references/DOCS.md](references/DOCS.md) |
-| `DESIGN.md` | The component rules for `<app>-ui`, copied from this skill's [references/DESIGN.md](references/DESIGN.md) |
-| `PLUGINS.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/PLUGINS.md](references/PLUGINS.md) |
-| `REVIEW.md` | The instructions for Code Review on a pull request: what's Important, what to skip and what to check every time, copied from this skill's [references/REVIEW.md](references/REVIEW.md) |
-| `SECURITY.md` | The security review and audit rules, copied from this skill's [references/SECURITY.md](references/SECURITY.md) |
-| `TEST.md` | The test rules, copied from this skill's [references/TEST.md](references/TEST.md) |
-| `UNTANGLE.md` | The rules that keep the code untangled, on top of better-api's conventions, copied from this skill's [references/UNTANGLE.md](references/UNTANGLE.md) |
-| `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/scripts/](references/scripts/) |
+| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, code style, naming, doc comments and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
+| `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
+| `knowledge/plugin-writing.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
+| `knowledge/ui-writing.md` | The component rules for `<app>-ui`, copied from this skill's [references/project/knowledge/ui-writing.md](references/project/knowledge/ui-writing.md) |
+| `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
+| `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
+| `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
+| `.agents/skills/plugin-writing/` | The skill that applies `knowledge/plugin-writing.md`, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
+| `.agents/skills/security-auditing/` | The skill for a security review or audit, copied from this skill's [references/project/.agents/skills/security-auditing/](references/project/.agents/skills/security-auditing/) |
+| `.claude/skills` | A link to `../.agents/skills`, so Claude Code finds the skills. Created when copying, not kept in this skill |
+| `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/project/scripts/](references/project/scripts/) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
@@ -100,7 +102,7 @@ Ask with a questionnaire ([How to ask](#how-to-ask)), with the model in an optio
 
 ### 3. Research
 
-This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/PLUGINS.md](references/PLUGINS.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list, and to re-check a known gap the product hits ([its list](references/building-blocks.md#known-gaps)). The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
+This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list, and to re-check a known gap the product hits ([its list](references/building-blocks.md#known-gaps)). The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
 
 Run these in parallel where you can spawn subagents. Give each one the goal and the files to read, not your expected answer.
 
@@ -133,7 +135,7 @@ The spec is long. Write it in parts: create the file with the first sections, th
 
 ### 6. Review for readiness
 
-Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. The review doesn't restructure the design: the project's `UNTANGLE.md` keeps the code untangled.
+Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. The review doesn't restructure the design.
 
 **Done when** each finding is fixed in the spec or placed in §13.4 or `BACKLOG.md`, and the link check passes again.
 
@@ -142,7 +144,7 @@ Have the spec reviewed once, as [references/readiness-review.md](references/read
 Write the rest of the files in the table at the top, as [references/project-files.md](references/project-files.md) says.
 
 **Done when:**
-- every file in the table exists;
+- every file, folder and link in the table exists;
 - project-files.md's copy check passes;
 - no `<placeholder>` or *(if …)* tag is left in `TODO.md` or `BACKLOG.md`;
 - every phase in `TODO.md` ends on a **Done when** line.

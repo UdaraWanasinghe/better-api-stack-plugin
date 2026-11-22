@@ -1,6 +1,6 @@
 # Readiness review
 
-Once the spec is written, a fresh reader checks it once for what would stop a builder: a contradiction, a requirement with no way to build it, or a read or a write in a layer the spec forbids. It doesn't look for a better structure. The project's `UNTANGLE.md` carries the rules that keep the code untangled.
+Once the spec is written, a fresh reader checks it once for what would stop a builder: a contradiction, a requirement with no way to build it, or a read or a write in a layer the spec forbids. It doesn't look for a better structure.
 
 Give the review to a **fresh** subagent, so its reading isn't anchored on yours, with the prompt below and every `<placeholder>` filled in, never your own list of problems. Where subagents aren't available, reread the whole spec against the prompt's checklist yourself.
 
