@@ -9,7 +9,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 - Drop an element only when its tangle can't happen in this product, and record why in the spec's Decisions table.
 - Rename to fit the domain. `domain/` can take the domain's own name, for example.
 
-**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
+**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), the landing page (which the interview asks about too), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
 
 ## Words used here
 
@@ -77,7 +77,9 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 │       ├── docs/                       the app's own docs: deploy, configure, operate, support
 │       ├── src/…                       the API instance (plugins in fold order), the API mount, the typed
 │       │                               client, kit screens on routes, layouts, page guards
-│       └── scripts/                    migrate, scheduled sweep, seed, bootstrap
+│       ├── src/landing/                the landing page at / (if landing page)
+│       └── scripts/                    migrate, scheduled sweep, seed, bootstrap, and screenshots
+│                                       (if landing page)
 ├── packages/
 │   ├── <app>-plugin/                   @<scope>/<app>-plugin: every rule, model, operation, error code
 │   └── <app>-ui/                       @<scope>/<app>-ui: every screen and component of the product
@@ -89,6 +91,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 ```
 
 - **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `knowledge/docs-writing.md` doesn't add it back. `knowledge/docs-writing.md` still governs TSDoc and the host app's own docs.
+- **The landing page** (`apps/<app>-app/src/landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is the product's own marketing, so it's the host app's, not `<app>-ui`'s, and `knowledge/landing-page.md` says how it's built. When the user chose no landing page, the Decisions table records it as off. It's a different thing from the docs site's `landing/` folder.
 - Versions live in the root `catalog`, and are referenced as `catalog:`.
 - The plugin uses the `zod`, `better-call` and `@better-fetch/fetch` versions that better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
 - Importing another package by name loads its built `dist`, in tests and the typecheck just as in an app. So a package is built before the packages that import it are tested.
@@ -295,6 +298,7 @@ Everything else is a constant or a tenant setting.
 ## 10. Host app, example, docs, e2e (spec §9)
 
 - **Routes.** Each page passes its tenant's id to every operation. The session's active organization is never used.
+  - *(if landing page)* `/`, the landing page of the spec's §5, public and server-rendered or prerendered, whose primary action leads where that subsection says, and becomes "Open `<App>`" for a signed-in visitor. Without a landing page, `/` sends a visitor to sign in;
   - Tenant pages under `/<tenants>/$slug/...`, so slugs never collide with app routes;
   - *(if portal)* a customer portal under `/portal`;
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);
@@ -305,7 +309,8 @@ Everything else is a constant or a tenant setting.
 - **Scripts:**
   - `migrate`: better-api's migrations, activity's indexes *(if audit)*, `get<App>Migrations()`;
   - `scheduled`: the sweeps;
-  - `seed`: a demo tenant with an account per role;
+  - `seed`: a demo tenant with an account per role, whose records are the domain demo data the landing page shows *(if landing page)*;
+  - *(if landing page)* `screenshots`: captures the product frames the landing page shows from the example app with Playwright, so a changed screen reaches the page in one command;
   - `bootstrap <email>`: the first platform admin *(if platform admin)*, the operator organization, the billing project *(if billing)*.
 - **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
 - *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `knowledge/docs-writing.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

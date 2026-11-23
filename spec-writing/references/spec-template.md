@@ -77,6 +77,15 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
   - its screens, saying what the user notices first, with the primary, secondary and tertiary actions.
 
   Map the brief's requirements to modules in a table at the top, so nothing in the brief goes missing.
+- *(if landing page)* **Then the landing page,** the last subsection, in the words of [project/knowledge/landing-page.md](project/knowledge/landing-page.md), which the builder reads with it. It gives:
+  - **the buyer** it convinces, a persona of §3, and what they need to believe before they act;
+  - **the promise:** the headline and subhead, drafted in the buyer's words from §2's quotes;
+  - **the patterns** picked in the interview: the hero, the sections, the business model and the style, each linked to its row in Decisions;
+  - **the sections in order:** for each, the step it moves the buyer (what is this, is it for me, does it work, can I trust it, how do I start), what it says, what it shows, and the module of §5 it draws on. Nothing promised that v1 doesn't build;
+  - **the primary action,** its words, and where it leads: auth-ui's sign-up, a demo-booking link from an environment variable (§10), or an email capture, whose storage is then designed like any feature;
+  - **the proof:** what's real today, and the slots for proof that will come, which ship empty rather than invented;
+  - **the visual direction:** the concept in one sentence, drawn from the domain, with the mood, palette, type, motif and motion it implies. The builder refines it, but doesn't trade it for a generic look;
+  - **the objections** the page answers, and the FAQ.
 
 **6. Key user journeys**
 - One per major flow: actor, goal, numbered steps with the rules enforced at each, the end state, and the failure paths.
@@ -116,7 +125,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 
 **12. Phased roadmap**
 - Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations themselves are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
-- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the example and e2e, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
+- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the example and e2e, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
 - Later phases.
 - A one-paragraph "not in v1" summary.
 
@@ -134,6 +143,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
   - the generated suites (§9.5) pass;
   - the dependency check passes;
   - `init` refuses a wrong composition.
+- *(if landing page)* A **Landing page** group: the checklist of `knowledge/landing-page.md` §9, with the product's own five-second answer (what it does, who it's for, what to click) and its Core Web Vitals targets.
 - A table of edge cases with the expected behavior.
 
 **15. References**

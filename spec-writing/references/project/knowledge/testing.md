@@ -114,6 +114,8 @@ When the project has a docs site, `docs-examples/` tests every example the pages
 
 `e2e/` drives the example app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the journeys of SPEC §6, as §12's acceptance walkthrough runs them, each with the keyboard alone, and at 320 CSS pixels wide.
 
+The landing page, when the spec has one, is the host app's, so its browser test drives the host app: `/` renders without a session, its primary action reaches the target SPEC §5 names, a signed-in visitor sees "Open" instead, and the keyboard and 320 px checks pass. Its look is checked by the screenshot passes of `knowledge/landing-page.md` §8, not by pixel comparisons.
+
 A browser test covers what only a browser shows: layout, focus, a real router and a real server. Everything else is a unit's test, which runs in a fraction of the time.
 
 ## 8. Running tests

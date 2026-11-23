@@ -21,6 +21,7 @@ The new repository holds these files:
 | `knowledge/code-standard.md` | How every file is written: style, structure, names, comments, types, untangled code and the checklist, copied from this skill's [references/project/knowledge/code-standard.md](references/project/knowledge/code-standard.md) |
 | `knowledge/plugin-writing.md` | The conventions of any better-api plugin, which `<app>-plugin` follows, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
 | `knowledge/ui-writing.md` | The component rules for `<app>-ui`, copied from this skill's [references/project/knowledge/ui-writing.md](references/project/knowledge/ui-writing.md) |
+| `knowledge/landing-page.md` | How the landing page is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, speed and accessibility, the screenshot passes and the checklist, copied from this skill's [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
 | `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
 | `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
@@ -87,6 +88,13 @@ You need:
   - the project directory: by default `<app>` inside the current directory, or the current directory itself when it's empty.
 - **Framework.** Offer the options [references/frameworks.md](references/frameworks.md) lists. If the user picks a framework that can't render the UI kits, ask what that file says to ask.
 - **Optional parts in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
+- **Landing page.** The public page at `/` that sells the product to a buyer. [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) names the patterns (its §2) and says how the page is built. Ask one questionnaire of four questions, with the options taken from §2's tables and your recommendation from its rule of thumb, fitted to the product, its buyer and its business model:
+  - **the hero:** the layout of the first screen, with an ASCII wireframe of each option in its `preview`;
+  - **the sections** that follow the hero, with `multiSelect`;
+  - **the business model,** which sets the primary action: developer-first, sales-led, product-led or pricing-forward;
+  - **the style:** minimal, dark modern tech, illustrated, long-scroll narrative or one screen.
+  
+  Each table has more patterns than a question has room for, so offer the three or four that fit best; the user names another through "Other". When the brief suggests the product may need no public page (an internal tool, or a product behind a parent site), the hero question's last option is "No landing page: `/` goes to sign-in", and the other three questions are skipped if it's chosen. Then ask what the brief leaves open about the page: where the primary action leads (auth-ui's sign-up, a demo-booking link, a waitlist the spec designs), and what proof exists today (customers who can be quoted, real numbers, standards met). Proof that doesn't exist yet is a slot, never an invented quote.
 - **Git.** Options:
   - "Commit locally only";
   - "Push to <the remote you found>" when an existing checkout or the brief names one.

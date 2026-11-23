@@ -12,7 +12,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: lifecycles, transitions, what a status means. They import no package, and the browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
 | UI | `packages/<app>-ui` | Every screen and component of the product, reading the plugin through the typed client |
-| Host app | `apps/<app>-app` | The wiring: the API instance and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, and its scripts (migrate, scheduled, seed, bootstrap). No business rule, no database call outside better-api, no endpoint besides the mount |
+| Host app | `apps/<app>-app` | The wiring: the API instance and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the landing page when the spec has one, and its scripts (migrate, scheduled, seed, bootstrap). No business rule, no database call outside better-api, no endpoint besides the mount |
 | Example and e2e | `examples/<app>-ui-example`, `e2e/` | A standalone app that installs the published packages, and the browser tests that drive it |
 | Docs site, when the spec has one | `docs/`, `docs-examples/`, `landing/` | The pages, and the samples and previews they include |
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
@@ -29,6 +29,7 @@ Imports go downward only: building blocks, constants and domain, the plugin, the
 | Reads across modules, or writes across them | A composed read in `api/routes/helpers/`, or a workflow in a route's steps file, calling each module's commands |
 | Is a service several operations share | A file in the plugin's `utils/`, reaching the records through ports |
 | Is a screen or a component | The UI package, in the folder [ui-writing.md](ui-writing.md) §3 names |
+| Is a section, a word or a visual of the landing page | The host app's `src/landing/`, as [landing-page.md](landing-page.md) §6 says. It shows the UI package's components, and never changes them |
 | Is the UI's logic that isn't JSX, or a hook other components call | The UI package's `src/lib`, or `src/hooks` |
 | Varies by deployment: an environment variable, a driver, a vendor SDK, a schedule | The host app, handed to the plugin as an option or a callback |
 | Is missing from a building block | Upstream, as one of SPEC §13.3's dependencies, never a copy here |
