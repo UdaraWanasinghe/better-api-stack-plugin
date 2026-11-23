@@ -88,11 +88,16 @@ You need:
   - the project directory: by default `<app>` inside the current directory, or the current directory itself when it's empty.
 - **Framework.** Offer the options [references/frameworks.md](references/frameworks.md) lists. If the user picks a framework that can't render the UI kits, ask what that file says to ask.
 - **Optional parts in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
+- **Skin.** The look every screen wears: one of ui-kit's skins, which [references/building-blocks.md](references/building-blocks.md#skins) lists with what each looks like, or none, ui-kit's own look. Ask two questions in one questionnaire:
+  - **which skin:** offer the three or four that suit the product, its users and its mood best (a playful consumer app and a clinic's records want different looks), with "None: ui-kit's own look" among them when it fits; describe each option's look in the words of that table, and what it says about the product. The user names another skin through "Other";
+  - **whether users may switch:** "One skin for everyone (Recommended)", which keeps the product's look its own, or "Users choose", which adds ui-kit's `SkinSelector` with all eight skins to the account page and loads every skin's stylesheet.
+  
+  Ask it before the landing page, whose style builds on it.
 - **Landing page.** The public page at `/` that sells the product to a buyer. [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) names the patterns (its §2) and says how the page is built. Ask one questionnaire of four questions, with the options taken from §2's tables and your recommendation from its rule of thumb, fitted to the product, its buyer and its business model:
   - **the hero:** the layout of the first screen, with an ASCII wireframe of each option in its `preview`;
   - **the sections** that follow the hero, with `multiSelect`;
   - **the business model,** which sets the primary action: developer-first, sales-led, product-led or pricing-forward;
-  - **the style:** minimal, dark modern tech, illustrated, long-scroll narrative or one screen.
+  - **the style:** minimal, dark modern tech, illustrated, long-scroll narrative or one screen. The page wears the chosen skin like every other screen, so recommend the style that extends it ("lean into the <skin> skin"), and say in an option's description when a style would fight it.
   
   Each table has more patterns than a question has room for, so offer the three or four that fit best; the user names another through "Other". When the brief suggests the product may need no public page (an internal tool, or a product behind a parent site), the hero question's last option is "No landing page: `/` goes to sign-in", and the other three questions are skipped if it's chosen. Then ask what the brief leaves open about the page: where the primary action leads (auth-ui's sign-up, a demo-booking link, a waitlist the spec designs), and what proof exists today (customers who can be quoted, real numbers, standards met). Proof that doesn't exist yet is a slot, never an invented quote.
 - **Git.** Options:

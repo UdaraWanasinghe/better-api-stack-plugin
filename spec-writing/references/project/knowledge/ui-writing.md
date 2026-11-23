@@ -487,6 +487,10 @@ The theme's variables are design tokens, written the way the Design Tokens forma
 
 So an app changes the look by setting tokens, not by overriding a component's classes.
 
+### The skin
+
+The host app wears the ui-kit skin SPEC §13.5 names, or none, on `<body>` (or lets users choose one). A skin draws every kit's parts from the attributes they render, its `data-slot`, `data-variant` and `data-size`, so a component built from those parts wears it with no work of its own. Don't fight it: no class that redraws a part's border, shadow, radius or surface, and no hand-made button or card that the skin can't reach. Check every component in the product's skin and in none, in both themes, before it ships. A look the skin lacks is asked for in ui-kit, as a token is.
+
 ### No hand-set sizes, rem not px
 
 Height, padding and text size come from the core element being composed. A new input is an `Input` or an `InputGroup`, so it lines up with every other one. Don't set `h-*` or `text-*` on a control to make it fit.
@@ -688,7 +692,7 @@ Each page also has a route in the example app, and each component's cases show i
 - [ ] **Docs.** If the project has a docs site, a page written to [docs-writing.md](docs-writing.md)'s §10, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
-- [ ] **Styling.** Its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
+- [ ] **Styling.** It looks right in the product's skin and in none, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
 - [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
 - [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
 - [ ] **React.** Render is pure, effects only sync with the outside, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).

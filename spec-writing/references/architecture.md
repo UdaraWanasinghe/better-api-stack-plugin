@@ -289,6 +289,7 @@ Everything else is a constant or a tenant setting.
 `<app>-ui` follows `knowledge/ui-writing.md`, which the spec cites rather than repeats: reusing the kits, ui-kit's primitives, a folder per component group and per page, lists, sheets and dialogs, data, links, accessibility and text. The spec adds only what's the product's own:
 
 - **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on. Kit components the product renders unchanged are listed too, with where they render.
+- **The look:** the theme, as ui-kit's tokens in both themes, and the skin the interview chose ([building-blocks.md's skins](building-blocks.md#skins)), or none, each a row in Decisions. A component never restyles around the skin: the skin draws the kits' parts from their attributes, and the product's own parts are built from those parts, so they wear it too. When users may choose, the account page adds ui-kit's `SkinSelector`.
 - **The key screens:** the nested composition of the two or three most important screens, as JSX with comments.
 - **What a member may do** comes from `useAccess()`, which reads `get-<app>-access`. Hide what can't be used, and explain used-up allowances. The server still refuses on its own.
 - **A table layout or a dialog form,** where the product needs one, since `knowledge/ui-writing.md` defaults to the list layout and to sheets.
@@ -304,6 +305,7 @@ Everything else is a constant or a tenant setting.
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);
   - `/onboarding`, the auth routes, and the API mount;
   - *(if platform admin)* `/admin/secrets`, vault-ui's `SecretsPage`, where the admins who choose keys manage the secrets they've stored. It's guarded like the pages that choose them ([A10](#1-principles-spec-91)). Secrets show only in the admin area, never among a tenant's pages.
+- **The skin's wiring.** One skin for everyone: the app's stylesheet imports `@aureusapps/ui-kit/styles/skins/<skin>.css` after ui-kit's, and `<body>` carries `data-skin="<skin>"`, below `<html>`'s `dark` class, which the skin's dark rules read, and over the portalled dialogs. Users choose: the stylesheet imports `styles/skins.css`, `ThemeProvider` takes `skins={BUILT_IN_SKINS}` and the chosen skin as its default, and `<body>` carries no `data-skin`. No skin: neither.
 - **Page guards** are for routing only. Endpoints refuse on their own.
 - **`apps/<app>-app/docs/`:** deployment, configuration (every environment variable), operations (backups, secret rotation, the scheduled sweep, migrations), support (impersonation policy *(if platform admin)*, read-only handling *(if billing)*, closing a tenant), seed and demo data, and the release checklist.
 - **Scripts:**

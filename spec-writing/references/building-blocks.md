@@ -16,6 +16,7 @@ To confirm a capability that isn't listed: inside `better-api`, plugins live in 
 ## Contents
 - [Server plugins](#server-plugins)
 - [UI kits](#ui-kits)
+  - [Skins](#skins)
 - [Known gaps](#known-gaps)
 
 ## Server plugins
@@ -44,6 +45,22 @@ All are React 19, built on ui-kit's core, with compound components, WCAG 2.2 AA 
 | **organization-ui** | `CreateOrganization`, `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `AcceptInvitationPage`, `OrganizationRolesPage` (with `PermissionsSelector`), teams pages, organization switcher |
 | **vault-ui** | `SecretsPage`, `SecretPage`, create and update secret, `SecretSelect` and `SecretSelectField` (a user's own secrets, ending in "New secret"), `useSecret`. A browser lists only the signed-in user's secrets: app-owned ones are server-only. |
 | **billing-ui** | Buyer: `PricingTable`, `CheckoutButton`, `CheckoutStatus`, `CurrentPlan`, `ChangePlan`, `ManageBillingButton`, `UserInvoices`, `CancelSubscriptionDialog`, `ResumeSubscriptionButton`, `RequestRefundDialog`. Seller: `SalesOverviewPage`, `ProjectSubscriptionsPage`, `CustomersPage`, `ProjectInvoicesPage`, `ProjectRefundRequestsPage`, `ProductsPage`, `FeaturesPage`, `PricingTablePage` |
+
+### Skins
+
+ui-kit's skins (checked 2026-11-23 in ui-kit's `docs/(guides)/skins.mdx` and `src/lib/theme.ts`) restyle every kit's parts by the attributes they render, with no class of the product's own: one stylesheet per skin, `@aureusapps/ui-kit/styles/skins/<name>.css`, or all eight as `styles/skins.css`, imported after ui-kit's, and the skin's name in `data-skin` on an element, usually `<body>`, so the dialogs portalled into it wear it too. A skin paints that element's background, draws in colours of its own, and takes the theme's `--primary`, `--destructive`, `--radius` and fonts. To let users choose, `ThemeProvider` takes `skins` (`BUILT_IN_SKINS` is none plus all eight) and ui-kit's `SkinSelector` remembers the choice in a cookie, on `<html>`.
+
+| `data-skin` | Look |
+| --- | --- |
+| none | ui-kit's own look, the default skin, which `styles.css` always loads |
+| `glass` | Translucent panes that blur what's behind them |
+| `mechanical` | Keycaps with a hard edge that press down |
+| `brutalist` | Thick ink borders and hard offset shadows |
+| `clay` | Puffy, molded pastel shapes that squash when pressed |
+| `soft` | Raised out of the surface by light and shade |
+| `terminal` | Glowing text in brackets on a scanlined screen |
+| `pixel` | 8-bit blocks with notched corners and a bevel |
+| `crisp` | Flat fills cut by hairlines, with tight corners |
 
 ## Known gaps
 

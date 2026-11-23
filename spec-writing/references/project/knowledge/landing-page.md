@@ -105,6 +105,7 @@ The product is the best argument for itself. Show it, real and working, more tha
 
 Before writing a component, settle the direction, and write it at the top of `apps/<app>-app/src/landing/README.md`: the concept in one sentence, the palette, the type, the motif, and the motion. Build from that, and check each section against it.
 
+- **The skin is the starting point.** The page wears the ui-kit skin the spec names, like every screen, so the page and the product feel like one thing. Extend its language (its borders, shadows, shapes, type and surface) into the page's own visuals; don't paint over it with a look of another kind.
 - **One idea, from the domain.** A clinic's page might take its rhythm from a calendar's grid; a logistics product from routes and maps; a finance tool from ledger lines. The idea sets the motif, the shapes, the illustrations and the motion, so the page feels made for this product.
 - **Typography carries it.** A display face with character for headlines, paired with a readable text face, both self-hosted. A clear scale, with the headline large enough to own the first screen, and line lengths of 60 to 75 characters for reading.
 - **A restrained palette, one accent.** The accent marks what to click and what matters most. Gradients, glows and texture, where the style calls for them, serve the idea, not fill space.

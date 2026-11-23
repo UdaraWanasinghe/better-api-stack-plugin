@@ -12,7 +12,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: lifecycles, transitions, what a status means. They import no package, and the browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
 | UI | `packages/<app>-ui` | Every screen and component of the product, reading the plugin through the typed client |
-| Host app | `apps/<app>-app` | The wiring: the API instance and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the landing page when the spec has one, and its scripts (migrate, scheduled, seed, bootstrap). No business rule, no database call outside better-api, no endpoint besides the mount |
+| Host app | `apps/<app>-app` | The wiring: the API instance and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, and its scripts (migrate, scheduled, seed, bootstrap). No business rule, no database call outside better-api, no endpoint besides the mount |
 | Example and e2e | `examples/<app>-ui-example`, `e2e/` | A standalone app that installs the published packages, and the browser tests that drive it |
 | Docs site, when the spec has one | `docs/`, `docs-examples/`, `landing/` | The pages, and the samples and previews they include |
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
