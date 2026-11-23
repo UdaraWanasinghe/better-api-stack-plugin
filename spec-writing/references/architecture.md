@@ -71,6 +71,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 │                                       test and security rules, one subject per file
 ├── .agents/skills/                     the skills: plugin-writing, security-auditing;
 │                                       .claude/skills is a link to it
+├── .claude/agents/                     the subagents: log-reader
 ├── apps/
 │   └── <app>-app/                      @<scope>/<app>-app: the <framework> host
 │       ├── docs/                       the app's own docs: deploy, configure, operate, support

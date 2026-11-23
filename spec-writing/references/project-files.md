@@ -1,6 +1,6 @@
 # The other project files
 
-Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `AGENTS.md`, the rules in `knowledge/` and the skills in `.agents/skills/`, with `CLAUDE.md` and `.claude/skills` created beside them. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
+Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `AGENTS.md`, the rules in `knowledge/` and the skills in `.agents/skills/` and the agent in `.claude/agents/`, with `CLAUDE.md` and `.claude/skills` created beside them. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
 
 ## Contents
 - [TODO.md](#todomd)
@@ -86,6 +86,7 @@ The agent notes are kept in this skill's [project/](project/) folder, laid out a
 - `knowledge/testing.md`, kept as [project/knowledge/testing.md](project/knowledge/testing.md), is the test rules: what earns a test, the plugin's test instance and generated suites, the UI package's cases and fake API, and the browser tests.
 - `.agents/skills/plugin-writing/`, kept as [project/.agents/skills/plugin-writing/](project/.agents/skills/plugin-writing/), is the skill that writes a better-api plugin: better-api's plugins as twins, `knowledge/plugin-writing.md` and the repository's own notes as the rules, then Biome, the tests, the typecheck, the build and a cold read. It names no product either.
 - `.agents/skills/security-auditing/`, kept as [project/.agents/skills/security-auditing/](project/.agents/skills/security-auditing/), is the security review and audit procedure, adapted to better-api from Cloudflare's security-audit skill. Its `SKILL.md` holds what counts as a finding, the modes, safety while reviewing, validation, severity, recording and the anti-patterns, and its `references/full-audit.md` a full audit.
+- `.claude/agents/log-reader.md`, kept as [project/.claude/agents/log-reader.md](project/.claude/agents/log-reader.md), is the subagent `AGENTS.md`'s "Keeping output small" hands noisy output to: a full test log, build, typecheck, lint or browser-test output. It runs on Haiku with only Read and Bash, knows the patterns of bun test, the typecheck, the build, Biome and Playwright, and reports the result, each failure with its `file:line` and exact error, and nothing else. It's kept here, unlike `.claude/skills`, because Claude Code reads subagents only from the `.claude/agents/` of the folder it starts in, never a nested one.
 
 So are the workspace scripts, kept in [project/scripts/](project/scripts/) and copied into the project's `scripts/`:
 - `local-registry.ts` publishes the project's packages to the local registry;
@@ -115,6 +116,7 @@ Then check them. The check prints `copy check failed` and exits non-zero when a 
 diff -q "$skill/AGENTS.md" "$project/AGENTS.md" &&
   diff -rq "$skill/knowledge" "$project/knowledge" &&
   diff -rq "$skill/.agents" "$project/.agents" &&
+  diff -rq "$skill/.claude/agents" "$project/.claude/agents" &&
   diff -rq "$skill/scripts" "$project/scripts" &&
   [ "$(cat "$project/CLAUDE.md")" = '@AGENTS.md' ] &&
   [ "$(readlink "$project/.claude/skills")" = '../.agents/skills' ] &&

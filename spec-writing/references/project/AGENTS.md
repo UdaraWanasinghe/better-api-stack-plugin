@@ -18,7 +18,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 - `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
 - `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
 
-Skills live in `.agents/skills/`; `.claude/skills` is a link to it. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
+Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Subagents live in `.claude/agents/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
 
 ## Workflow
 
@@ -55,7 +55,7 @@ bunx biome check --write --reporter=github <path>         # one line per diagnos
 git log --oneline -20; git --no-optional-locks status --short; git diff --stat   # before a full diff
 ```
 
-Print the exit code of any command piped through a filter. Hand noisy, read-heavy jobs, such as a full test log, build output or a search with hundreds of hits, to a subagent, and keep only its summary.
+Print the exit code of any command piped through a filter. Hand noisy, read-heavy jobs, such as a full test log, build output or a search with hundreds of hits, to the `log-reader` agent (`.claude/agents/log-reader.md`): pass it the log's path, or the command, and what you're looking for, and keep only its summary.
 
 ## Compact instructions
 

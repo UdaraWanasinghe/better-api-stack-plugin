@@ -26,6 +26,7 @@ The new repository holds these files:
 | `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
 | `.agents/skills/plugin-writing/` | The skill that writes a better-api plugin to `knowledge/plugin-writing.md` and the repository's own notes, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
 | `.agents/skills/security-auditing/` | The skill for a security review or audit, copied from this skill's [references/project/.agents/skills/security-auditing/](references/project/.agents/skills/security-auditing/) |
+| `.claude/agents/log-reader.md` | The subagent that reads a long test, build or lint log and reports only the failures and a summary, copied from this skill's [references/project/.claude/agents/log-reader.md](references/project/.claude/agents/log-reader.md) |
 | `.claude/skills` | A link to `../.agents/skills`, so Claude Code finds the skills. Created when copying, not kept in this skill |
 | `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/project/scripts/](references/project/scripts/) |
 
