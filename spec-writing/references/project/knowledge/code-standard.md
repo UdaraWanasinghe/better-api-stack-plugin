@@ -90,6 +90,6 @@ Read the whole diff as a strict reviewer would:
 
 - [ ] **Clean.** Clear names, one job per function and file, nothing written twice, nothing dead, no stray `any` or unexplained cast, as few special cases as possible.
 - [ ] **Placed.** Each piece is in the layer and folder [architecture.md](architecture.md) names, and its imports go downward.
-- [ ] **Its own checklist:** [plugin-writing.md](plugin-writing.md) §15 for the plugin, [ui-writing.md](ui-writing.md) §18 for a component, [testing.md](testing.md) §9 for tests, [docs-writing.md](docs-writing.md) §14 for docs, and [security-practices.md](security-practices.md) §5 for a change on a boundary.
+- [ ] **Its own checklist:** [plugin-writing.md](plugin-writing.md) §16 and [architecture.md](architecture.md#before-the-plugin-ships)'s for the plugin, [ui-writing.md](ui-writing.md) §18 for a component, [testing.md](testing.md) §9 for tests, [docs-writing.md](docs-writing.md) §14 for docs, and [security-practices.md](security-practices.md) §5 for a change on a boundary.
 - [ ] **Behavior** is unchanged apart from what the task changes and the bugs it fixes.
 - [ ] **Checks.** `bun run validate` passes, `deps:check` among it.

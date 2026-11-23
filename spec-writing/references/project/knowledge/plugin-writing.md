@@ -1,8 +1,10 @@
 # Plugin conventions
 
-How `<app>-plugin` is laid out and written. It follows better-api's own plugins, auth, admin and organization, and adds what the product's design adds: policies, `createOperation`, pure domain logic and the generated suites. Read it before adding or changing anything in `packages/<app>-plugin`. The `plugin-writing` skill is the procedure that applies these rules: load it before adding or changing anything in `packages/<app>-plugin`.
+How a better-api plugin is laid out and written, whichever repository it lives in. better-api's own plugins are the reference: admin-plugin and organization-plugin follow every rule here, and admin-plugin's files are the examples below. The `plugin-writing` skill is the procedure that applies these rules: load it before adding or changing anything in a plugin's package.
 
-`<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`, `get-<app>-access`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The code examples use a product named `shop`, whose plugin is `shopPlugin`, with an `Order` record.
+`<name>` is the plugin's name in kebab-case, as in its package and paths (`<name>-plugin`), and in camelCase in code (`<name>Plugin`); `<Name>` is the same name in PascalCase, and `<NAME>` in SCREAMING_SNAKE_CASE.
+
+A repository can build on these rules, such as with folders of its own design. Its own notes say what it adds, and where they differ from this file, they hold.
 
 ## Contents
 - [1. The package](#1-the-package)
@@ -10,357 +12,347 @@ How `<app>-plugin` is laid out and written. It follows better-api's own plugins,
 - [3. The plugin](#3-the-plugin)
 - [4. Options](#4-options)
 - [5. Startup](#5-startup)
-- [6. Constants, errors, schema and activity](#6-constants-errors-schema-and-activity)
-- [7. Policies and access](#7-policies-and-access)
-- [8. Data](#8-data)
-- [9. Endpoints](#9-endpoints)
-- [10. Validators and types](#10-validators-and-types)
-- [11. Utilities](#11-utilities)
-- [12. The client plugin](#12-the-client-plugin)
-- [13. Tests](#13-tests)
-- [14. Adding an operation](#14-adding-an-operation)
-- [15. Before it ships](#15-before-it-ships)
+- [6. Constants, errors and schema](#6-constants-errors-and-schema)
+- [7. Activity](#7-activity)
+- [8. Access](#8-access)
+- [9. Data](#9-data)
+- [10. Endpoints](#10-endpoints)
+- [11. Validators and types](#11-validators-and-types)
+- [12. Utilities](#12-utilities)
+- [13. The client plugin](#13-the-client-plugin)
+- [14. Tests](#14-tests)
+- [15. Adding an endpoint](#15-adding-an-endpoint)
+- [16. Before it ships](#16-before-it-ships)
 
 ## 1. The package
 
-The package is `@<scope>/<app>-plugin`. Its entry points:
+A plugin is a package of its own, `<name>-plugin` under its owner's npm scope, as `@betterapi/admin-plugin` is. Its entry points:
 
 | Subpath | Holds | Runs in |
 | --- | --- | --- |
 | `.` | The plugin, its adapter, its public helpers and types (`src/index.ts`) | The server |
-| `./client` | The client plugin ([§12](#12-the-client-plugin)) | Both |
+| `./client` | The client plugin ([§13](#13-the-client-plugin)) | Both |
+| `./errors` | The error codes, importing nothing but core's `defineErrorCodes` | Both |
 | `./types` | The public types | Both, types only |
-| `./errors` | The error codes | Both |
-| `./constants` | The fixed values | Both |
-| `./domain` | The pure domain logic | Both |
-| `./policies` | The policies | Both |
-| `./validators` | The validator builders ([§10](#10-validators-and-types)) | Both |
-| `./access` | The statements and the roles | Both |
-| `./testing` | The test instance ([§13](#13-tests)) | Tests only, unpublished in a release |
+| `./validators` | The body builders ([§11](#11-validators-and-types)) | Both |
+| `./access` | The statements and the roles, when the plugin has roles | Both |
+| `./constants` | The fixed values, when the browser needs them | Both |
 
-- Each subpath points at `dist/`, so a test, the typecheck or a sibling package that imports it by name loads the build: rebuild after a change.
-- What each browser subpath may import at runtime is SPEC §9.3's folder table: none imports server code, a database adapter or a Node built-in. `import type` from anywhere is fine, since it's erased.
-- `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` into every server bundle. A comment at its top says so.
+- Each subpath points only at the build in `dist/`, so a test, the typecheck or another package that imports it by name reads the build: build it after a change. The plugin's own code and tests import its files by relative path.
+- A subpath the browser loads imports no server code, no database adapter and no Node built-in at runtime. `import type` from anywhere is fine, since it's erased.
+- `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` and its fetch stack into every server bundle. A comment at its top says so.
 
 ## 2. The layout
 
 ```
 src/
 ├── index.ts               the server entry
-├── plugin.ts              shopPlugin and its alias
-├── client.ts              shopClientPlugin and its alias
-├── init.ts                createInit: the composition checks
-├── resolve-options.ts     resolveShopOptions: the defaults, applied once, and the ports
-├── constants.ts           every fixed value; a constants/ folder once it grows
-├── error-codes.ts         SHOP_ERROR_CODES
-├── schema.ts              the models, per feature
-├── create-schema.ts       createSchema: the models merged with the app's schema option
-├── activity.ts            SHOP_ACTIVITY, when the spec has audit
-├── domain/                pure domain logic
-├── policies/              every operation's policy, a file per resource
-├── access/                the statements, the role table, hasPermission
-├── adapter/               getShopAdapter, a file per resource
-├── database-hooks/        a file per rule a hook enforces
-├── hooks/                 request-scoped accessors: useShopAdapter, useShopEndpointContext
+├── plugin.ts              adminPlugin and its alias, admin
+├── client.ts              adminClientPlugin and its alias, adminClient
+├── init.ts                createInit: the startup checks and extensions
+├── constants.ts           every fixed value
+├── error-codes.ts         ADMIN_ERROR_CODES, served as ./errors
+├── schema.ts              adminBaseSchema, from defineSchema
+├── activity.ts            ADMIN_ACTIVITY, from defineActivity
+├── adapter.ts             getAdminAdapter
+├── access/                statements, roles, hasPermission, extendAdminAccessControl
 ├── api/
-│   ├── create-endpoint.ts   createShopEndpoint, createShopEndpointFn
-│   ├── create-operation.ts  createOperation, createOperationFn
-│   ├── middlewares/         the session middleware of each surface
+│   ├── create-endpoint.ts   createAdminEndpoint, createAdminEndpointFn
+│   ├── middlewares/         adminSessionMiddleware
 │   └── routes/
 │       ├── index.ts         createEndpoints
-│       ├── <surface>/       <entity>-<action>.ts, one endpoint per file
-│       └── helpers/         <route-file>-steps.ts, and reads several routes share
-├── validators/            a builder per route file that takes a body
+│       ├── <entity>-<action>.ts   one endpoint per file
+│       └── helpers/         <route-file>-steps.ts, and checks several routes share
+├── validators/            a builder per route file whose body comes from the schema
 ├── types/                 options, context, plugin, adapter, a file per resource and per resource's endpoints
-├── utils/                 asserts, guards, parsers, session, the activity recorder, the services
-├── suites/                the generated suites (SPEC §9.5)
-└── test-utils/            getShopTestInstance, refused
+├── utils/                 resolve-options, asserts, guards, parsers, session, helpers, the activity recorder
+└── test-utils/            getAdminTestInstance, refused, refusedReply
 ```
 
-A module of the spec, one resource in its layers, is spread across the layout by kind, as better-api's are: its models in `schema.ts`, its reads and writes in `adapter/<resource>.ts`, its policies in `policies/<resource>.ts`, its routes as `api/routes/<surface>/<entity>-*.ts`, and its types in `types/<resource>.ts` and `types/<resource>-endpoints.ts`. Every file is named for its resource, so one module's files sort together in each folder.
+Other plugins add folders as they need them:
 
-The design's other pieces each have one home:
+| Folder | Holds | Example |
+| --- | --- | --- |
+| `hooks/` | Request-scoped accessors over the running endpoint's context, not React hooks, and loaders that cache a read for the rest of the request | organization's `useOrgAdapter`, `useOrgEndpointContext`, `use-org-roles-loader.ts` |
+| `server/` | Functions another plugin calls server-side, exported from the root | vault's `createVaultSecrets(ctx)` |
+| `database-hooks.ts` | The hooks on the plugin's models, or on another plugin's | vault's, storage's |
+| `security/` | The plugin's security tests, a file per boundary | vault's `isolation.test.ts`, `exposure.test.ts` |
 
-| The spec's | Lives in |
-| --- | --- |
-| A write across modules (a workflow) | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's commands ([Steps and helpers](#steps-and-helpers)) |
-| A read across modules (a composed read) | A helper in `api/routes/helpers/`, reading each resource's adapter |
-| The operation factory and its enforcement | `api/create-operation.ts` ([The factories](#the-factories)) |
-| A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it |
-| A port | `ShopPorts` in `types/options.ts`, filled in `resolve-options.ts` ([§11](#11-utilities)) |
-| The lifecycle | Its transitions in `domain/`, its record history written by the adapter |
-
-The folders here are the defaults. Where SPEC §9.2 names one differently, such as `domain/` after the domain, the spec's name holds, and SPEC §9.3's folder table says what each may import.
+- **Named for the resource.** One resource's files are named for it in each folder, so they sort together: `user-*.ts` routes, `types/user.ts`, `types/user-endpoints.ts`, `validators/user-*.ts`.
+- **A file that grows becomes a folder** of the same name, with a file per resource or subject and an `index.ts` that joins them: `adapter/`, `database-hooks/`, `constants/`. Its exports keep their names, so its importers don't change.
 
 ## 3. The plugin
 
 `plugin.ts` holds the factory and its alias, nothing else:
 
 ```ts
-export function shopPlugin<const PluginOptions extends ShopOptions = ShopOptions>(
-  options: PluginOptions & ShopOptions = {} as PluginOptions,
-): ShopPlugin<PluginOptions> {
-  assertShopOptions(options);
-  const shopOptions = resolveShopOptions<PluginOptions>(options);
+export function adminPlugin<
+  const PluginOptions extends AdminOptions = AdminOptions,
+>(
+  options: PluginOptions & AdminOptions = {} as PluginOptions,
+): AdminPlugin<PluginOptions> {
+  assertConfiguredRolesExist(options);
+  const adminOptions = resolveAdminOptions<PluginOptions>(options);
 
   return definePlugin({
-    id: "shop",
-    basePath: shopOptions.basePath as ShopBasePath<PluginOptions>,
-    init: createInit<PluginOptions>(shopOptions),
-    endpoints: createEndpoints<PluginOptions>(shopOptions),
-    schema: createSchema<PluginOptions>(shopOptions),
-    databaseHooks: createDatabaseHooks<PluginOptions>(shopOptions),
-    rateLimit: createRateLimit<PluginOptions>(shopOptions),
-    options: shopOptions,
-    $ERROR_CODES: SHOP_ERROR_CODES,
-    $ACTIVITY: SHOP_ACTIVITY,
+    id: "admin",
+    basePath: adminOptions.basePath as AdminBasePath<PluginOptions>,
+    init: createInit<PluginOptions>(adminOptions),
+    endpoints: createEndpoints<PluginOptions>(adminOptions),
+    databaseHooks: createDatabaseHooks<PluginOptions>(adminOptions),
+    hooks: createEndpointHooks(),
+    rateLimit: createRateLimit<PluginOptions>(adminOptions),
+    schema: createSchema<PluginOptions>(adminOptions),
+    options: adminOptions,
+    $ERROR_CODES: ADMIN_ERROR_CODES,
+    $ACTIVITY: ADMIN_ACTIVITY,
   });
 }
 
-/** Creates the plugin; the short alias of {@link shopPlugin}. */
-export const shop = shopPlugin;
+/** Creates the plugin; the short alias of {@link adminPlugin}. */
+export const admin = adminPlugin;
 ```
 
-- **Names.** The factory is `<app>Plugin`, and its short alias `<app>` sits beside it in the same file. The docs and examples use the alias. Neither is deprecated.
+- **Names.** The factory is `<name>Plugin` and its client plugin's is `<name>ClientPlugin` (`organizationPlugin`, `organizationClientPlugin`). Beside each, in the same file, is its short alias, the same function: `<name>` and `<name>Client` (`organization`, `organizationClient`). The docs and the examples use the alias. Neither name is deprecated. A barrel that re-exports the factory by name re-exports the alias with it.
 - **`const PluginOptions`** keeps the literals the app writes, such as `basePath`, which the client's types read.
 - **Fail at startup.** The options are checked before anything is built (`utils/asserts.ts`), so a mistake throws when the API starts, not on the first request.
-- **Resolve once.** `resolveShopOptions` applies the defaults, and every factory takes its result, never the raw options.
-- **One builder per field.** Each `definePlugin` field comes from a function over the resolved options, in that field's home: `createInit` in `init.ts`, `createEndpoints` in `api/routes/index.ts`, `createSchema` in `create-schema.ts`, `createDatabaseHooks` in `database-hooks/index.ts`, and the small ones, such as `createRateLimit`, in `utils/helpers.ts`.
+- **Resolve once.** `resolveAdminOptions` applies the defaults, and every builder takes its result, never the raw options ([§4](#4-options)).
+- **One builder per field.** Each `definePlugin` field comes from a function over the resolved options: `createInit` in `init.ts`, `createEndpoints` in `api/routes/index.ts`, and the small ones, such as `createSchema`, `createDatabaseHooks` and `createRateLimit`, in `utils/helpers.ts`. A builder that grows moves to a file of its own, as organization's `create-schema.ts` did.
 - **One id.** The plugin's `id` literal is the same in `definePlugin`, `defineClientPlugin`, `withImpersonationScopes` and every `ctx.getPlugin` call.
-- **Its type is written out.** `types/plugin.ts` declares `ShopPlugin<PluginOptions>` field by field, not as `ReturnType<typeof shopPlugin>`, which would be circular. Spelling it out pins `basePath` and `endpoints`, the two fields the typed client reads.
+- **Its type is written out.** `types/plugin.ts` declares `AdminPlugin<PluginOptions>` field by field, not as `ReturnType<typeof adminPlugin>`, which would be circular. Spelling it out pins `basePath` and `endpoints`, the two fields the typed client reads.
 - **Its TSDoc** follows [docs-writing.md](docs-writing.md) §4. The paragraph after its summary says which plugins to register first, what the plugin adds to the schema, its `basePath` and client namespace, and what activity it records. `@throws` names what the startup checks refuse.
+- **Order matters.** Plugins fold last-plugin-wins, so a plugin that extends another is registered after it, and its TSDoc says so.
 
 ## 4. Options
 
-- **`ShopOptions`**, in `types/options.ts`, holds only what varies by deployment (SPEC §9.5): `basePath`, `schema`, `rateLimit`, the product's callbacks (`notify`, the vendor callbacks), and the building blocks' settings it needs.
-  - Every key is optional, with an explicit `| undefined`, and its TSDoc, its `@defaultValue` included, follows [docs-writing.md](docs-writing.md) §4.
-  - A duration is in seconds, named `…ExpiresIn` or `…Duration`. A callback is named for what it does: `notify`, `sendReceiptEmail`.
+- **`AdminOptions`**, in `types/options.ts`, holds only what varies by deployment: `basePath`, `schema`, `rateLimit`, the app's callbacks, and the plugin's settings.
+  - Every key is optional, with an explicit `| undefined`, and has its TSDoc, its `@defaultValue` included ([docs-writing.md](docs-writing.md) §4).
+  - A duration is in seconds, named `…ExpiresIn` or `…Duration`. A callback is named for what it does: `sendInvitationEmail`, not `onInvite`.
   - A feature with settings of its own is a group, `{ enabled, … }`, as organization's `teams` is.
-  - `schema` is `InferOptionSchema<ShopBaseSchema>`: the app renames models and fields and adds its own through it.
-- **`resolveShopOptions`**, in `resolve-options.ts`, spreads the caller's keys, then applies each default with `??` from the constants, so a value the app sets always wins. It returns `ResolvedShopOptions<PluginOptions>`, cast back to keep the literal types the spread widens. It fills the ports ([§11](#11-utilities)). It's exported, because public helpers that take resolved options need a supported way to build them.
-- **`ShopBasePath<PluginOptions>`** is the literal type of the configured `basePath`, or the default's.
-- **Generic names are fixed.** `Options extends APIOptions` is the app's whole configuration, with every plugin. `PluginOptions extends ShopOptions` is the plugin's options as the app wrote them. The resolved options value is `shopOptions` wherever it's passed.
+  - `schema` is `InferOptionSchema<AdminBaseSchema>`: the app renames models and fields and adds its own through it.
+- **`resolveAdminOptions`**, in `utils/resolve-options.ts`, spreads the caller's keys, then applies each default with `??` from the constants, so a value the app sets always wins. It returns `ResolvedAdminOptions<PluginOptions>`, cast back to keep the literal types the spread widens. It's exported, because public helpers that take resolved options need a supported way to build them.
+- **`AdminBasePath<PluginOptions>`** is the literal type of the configured `basePath`, or the default's.
+- **Generic names are fixed.** `Options extends APIOptions` is the app's whole configuration, with every plugin. `PluginOptions extends AdminOptions` is the plugin's options as the app wrote them. The resolved options value is `adminOptions` (`<name>Options`) wherever it's passed.
 
 ## 5. Startup
 
-`init.ts` exports `createInit(shopOptions)`, which returns the `init` hook, `async (ctx: APIContext) => …`, and the type `ShopPluginInit`.
+`init.ts` exports `createInit(adminOptions)`, which returns the `init` hook, `async (ctx: APIContext) => …`, and the type `AdminPluginInit`.
 
-- **It checks the composition** (SPEC §9.4): the plugins the product needs are registered, in order, with the options it depends on. A failure throws `APIConfigError` and names the fix.
-- **It installs the role table** through organization-plugin's `extendOrganizationAccessControl`:
+- **It checks the composition.** A plugin it needs is registered, with the options it depends on: `ensureAuthPlugin(ctx)`. A failure throws `APIConfigError`, which names the fix ("Add `auth()` to your `plugins` array before `admin()`").
+- **It adapts to optional plugins** through `ctx.getPlugin("activity")`, never through a flag the app must keep in step.
+- **It extends other plugins through their own functions.** A plugin that adds statements to another's roles calls that plugin's `extendAdminAccessControl` or `extendOrganizationAccessControl` from its `init` ([§8](#8-access)). A plugin that adds a storage bucket calls `addStorageBucket` from `@betterapi/core/storage`.
+- **Each step is a named function** in `init.ts`, with a JSDoc that says why it runs at startup, such as `addActivityStatement`, and the hook calls them in order.
 
-  ```ts
-  /**
-   * Adds the shop's resources and each role's grants of them to the
-   * organization plugin, once every plugin is built.
-   */
-  function addShopAccessControl(ctx: APIContext): void {
-    const options = ctx.getPlugin("organization")?.options as
-      | ResolvedOrganizationOptions<OrganizationOptions>
-      | undefined;
-    if (!options) return; // the composition checks refused this already
-    extendOrganizationAccessControl(options, {
-      statements: shopStatements,
-      roles: SHOP_ROLE_TABLE,
-    });
-  }
-  ```
+## 6. Constants, errors and schema
 
-  - The organization plugin reads its access controller and roles on each request, so the grants apply to its own endpoints (`hasPermission`, role assignment, dynamic roles) as well as the product's.
-  - The statements are declared even when the app grants them through roles of its own, so its static or dynamic roles can still grant them.
-  - A grant that names a resource or an action no statement declares throws `APIConfigError` at startup.
-  - The organization plugin's types don't see the extension. To check the product's resources with types, the app passes the same statements to its own `createAccessControl`.
-  - Platform roles go in the same way, through admin-plugin's `extendAdminAccessControl`, when the spec has platform admin.
-- **It adapts to optional plugins** through `ctx.getPlugin("activity")`. It never picks plugins with a runtime condition.
-- **Each step is a named function** in `init.ts`, with a JSDoc that says why it runs at startup, and the hook calls them in order.
-
-## 6. Constants, errors, schema and activity
-
-- **`constants.ts`** holds every fixed value: a default (`DEFAULT_SHOP_BASE_PATH`), a limit (`MAX_ORDER_PAGE_SIZE`), a list. Each has a doc comment that says what it's for and its unit ("in seconds"). It imports nothing, since it's served as `./constants`. Once it grows, it becomes a `constants/` folder, a file per subject, with an `index.ts`.
-- **`error-codes.ts`** exports `SHOP_ERROR_CODES = defineErrorCodes({ ORDER_NOT_FOUND: "Order not found" })` and its type, `ShopErrorCodes`, served as `./errors`, which imports nothing but core's `defineErrorCodes`.
+- **`constants.ts`** holds every fixed value: a default (`DEFAULT_ADMIN_BASE_PATH`), a limit (`MAX_REMOVE_USERS`), a list (`ADMIN_PROTECTED_USER_FIELDS`). Each has a doc comment that says what it's for and its unit ("in seconds"). Served as `./constants`, it imports nothing.
+- **`error-codes.ts`** exports `ADMIN_ERROR_CODES = defineErrorCodes({ … })` from `@betterapi/core/utils/define-error-codes`, and its type. It's served as `./errors` and imports nothing else.
   - A code is SCREAMING_SNAKE_CASE, named for the condition. Its message is a short sentence.
-  - A refusal is thrown as `APIError.from("NOT_FOUND", SHOP_ERROR_CODES.ORDER_NOT_FOUND)`, never with a message string of its own.
-  - Generic rules have generic codes, as SPEC §9.5's error table lists them.
-- **`schema.ts`** declares the models with `defineSchema`, a constant per feature (`orderModels`, `refundModels`), and their types.
-  - A field only the plugin writes is `input: false`.
-  - A field's descriptions carry translation keys (`metadata.createDescription: { key, value }`), so a form can translate them.
+  - A refusal is thrown as `APIError.from("NOT_FOUND", ADMIN_ERROR_CODES.X)`, never with a message string of its own.
+  - A refusal another plugin already names uses that plugin's code, as admin's `update-user` throws `AUTH_ERROR_CODES.USER_NOT_FOUND`.
+- **`schema.ts`** declares the plugin's models, and the fields it adds to other plugins' models, with `defineSchema`: `adminBaseSchema` and its types.
+  - A field only the plugin writes is `input: false`. A field no response carries is `returned: false`.
+  - A field a form shows declares its words in its `metadata`: `label`, `placeholder`, `autoComplete` and `format`, and a translatable description. A create's default for a field is `metadata.defaultInput`, which `defineSchema` refuses on an `input: false` field.
   - A list of values is a real `string[]` field, never a delimited string.
-  - The plugin's data on another plugin's model is fields added to that model, `input: false`, never a side table.
-- **`create-schema.ts`** exports `createSchema(shopOptions)`, which merges the app's `schema` option (`modelName`, `fields`, `additionalFields`) and adds the models a feature turns on.
-- **`activity.ts`**, when the spec has audit, exports `SHOP_ACTIVITY = defineActivity(…)` from the actions the policies declare, named `<entity>.<past-tense verb>` (`order.canceled`), with `canRead` for each scope type the product owns, and the type `ShopActivityAction`.
-  - `createOperation` records the action of an operation that writes one resource, from its policy ([The factories](#the-factories)). An operation that writes several declares none of its own: each command it calls records its own ([§7](#7-policies-and-access)), so every changed record gets exactly one entry.
-  - An entry's label is what the record showed then, such as a number or a name. Its metadata holds facts, such as the fields changed and the statuses from and to, never a secret or a field's old value.
+  - The plugin's data on another plugin's model is fields added to that model, never a side table: admin adds `roles` and the ban fields to auth's `user`.
+- **Merging the app's `schema`.** `createSchema(adminOptions)` merges the app's `schema` option (model and field names, `additionalFields`) into the base schema, and adds the models a feature turns on.
 
-## 7. Policies and access
+## 7. Activity
 
-- **`policies/<resource>.ts`** holds one resource's policies and commands, in SPEC §9.5's shape, which lists every field a policy has. Each policy is keyed by surface and name. `policies/index.ts` spreads them into `POLICIES` and exports `getPolicy(surface, name)`. The activity actions are in `policies/actions.ts`.
-- **A command** is one resource's write that an operation across resources calls. It's declared in `policies/` with its permission and its activity action, implemented in the resource's file in `adapter/`, and records its action when it runs, inside the operation's transaction. The operation's policy lists its commands in `calls`, and `createOperation` computes its requirement from theirs. A **query** is one resource's read, in the same file, and needs no declaration.
-- **`get-<app>-access`** is generated from the policies, as the operation catalog is. It answers the operations the caller may perform right now, with the allowances and the access mode when the spec has billing. The UI's `can(operation)` reads it, so the UI never works a rule out again.
-- **`access/`** holds:
-  - `statement.ts`: the statements, the access controller from `createAccessControl`, and the roles;
-  - the role table `init` installs ([§5](#5-startup));
-  - `has-permission.ts`;
-  - `extend-access-control.ts`, when another plugin may add statements to the product's roles from its own `init`.
+- **`activity.ts`** exports `ADMIN_ACTIVITY = defineActivity(…)`, served as the plugin's `$ACTIVITY`. Each action is named `<entity>.<past-tense verb>` (`member.removed`), with its `targetType` and a sentence's `description`. A plugin that owns a scope type declares its `canRead` there too, as organization's `ORGANIZATION_ACTIVITY` does for `organization`.
+- **Recording.** An endpoint that changes data records its action through core's `recordActivity()` (`@betterapi/core/activity`), inside the transaction its writes run in (`runWithTransaction(ctx.context.adapter, …)` from `@betterapi/core/context`), after those writes. It's scoped to the records the change belongs to: `scopes: [{ type: "organization", id }]` for an organization's member, none for a record of the whole app, such as admin's users.
+- **Through the plugin's wrapper.** Admin's `utils/record-admin-activity.ts` and organization's `utils/record-organization-activity.ts` wrap the call with the plugin's source and its declared actions' type. Routes call the wrapper.
+- **Nothing to check.** Without the activity plugin the call does nothing, so the route never checks for it. It never passes the actor, which the recorder reads from the session.
+- **One entry per record changed.** `users-remove` records one per user. An endpoint that changes only a session's preference (`set-active`) records nothing.
+- **What an entry holds.** A target's `label` is what the record showed then (an email, a name, a slug). `metadata` holds facts, such as the roles from and to or the fields changed, never a secret or a field's full old value.
+- **After the commit.** Cookies are set and emails sent only after `runWithTransaction` returns, so a change that rolls back sends nothing. A fail-closed action whose entry can't be written rolls back this way (`ACTIVITY_NOT_RECORDED`).
 
-## 8. Data
+## 8. Access
 
-- **`adapter/index.ts`** exports `getShopAdapter(context)`, which returns a `ShopAdapter` (typed in `types/adapter.ts`) with a part per resource: `getShopAdapter(ctx).orders.findOrderById(orderId)`. It's never called a store.
-- **`adapter/<resource>.ts`** holds one resource's reads and writes, named for the model: `findOrderById`, `listOrdersByCustomer`, `createOrder`. It exposes no generic create, update or delete. It's the only folder that reads or writes the product's tables, and a resource reads only the resources in layers below its own (SPEC §9.3).
-- **Another plugin's records** are read through that plugin's adapter, such as `getAuthAdapter`, `getOrgAdapter` or `getBillingAdapter`, never from its tables.
-- **A secret is a vault id** (SPEC §9.1). A field that holds a credential is `<name>SecretId`, a string naming a vault-plugin secret, never the value, and the validator takes the id. Only the resource's adapter file calls vault-plugin's `createVaultSecrets`:
-  - **When a secret is chosen,** on create or on an update that names another, it checks the secret is the caller's with `revealSecret({ owner: userId, secretId })`. Vault's `SECRET_NOT_FOUND` becomes the plugin's own code, such as `SHOP_SECRET_NOT_FOUND`, which the UI words.
-  - **When it's used,** it reads the value with `revealSecretById({ secretId })`, whoever owns it, answering a missing one with the same code.
-  - **The value never leaves the server:** no response, log, error or activity metadata carries it. The id may be returned, so an edit form starts on it.
-  - **The plugin never creates, changes or deletes the user's secret.** Pointing a record at another secret is an ordinary update of that record, recorded as one, not an operation of its own.
-- **`database-hooks/<rule>.ts`** holds the hooks that enforce one rule, such as a seat count on organization's `member` model. `database-hooks/index.ts` joins them in `createDatabaseHooks(shopOptions)`, which closes over the resolved options.
-- **`hooks/use-shop-*.ts`** are request-scoped accessors over the running endpoint's context, not React hooks: `useShopAdapter()`, `useShopEndpointContext()`, and a loader that caches a read for the rest of the request.
+- **`access/`** holds the plugin's permissions:
+  - `statement.ts`: the statements, the access controller from `createAccessControl`, and the built-in roles;
+  - `has-permission.ts`: `hasPermission`, which answers whether roles grant permissions;
+  - `extend-access-control.ts`: `extendAdminAccessControl(options, { statements, roles })`, which another plugin calls from its `init` to add its statements to this plugin's roles ([§5](#5-startup));
+  - `index.ts`, served as `./access`.
+- **A route checks its permission through a guard**, `requirePermission(adminOptions, { caller, permissions, error })` in `utils/guards.ts`, never by comparing role names inline. The error names the plugin's code for that refusal.
+- **Roles are read at request time** from the resolved options, so an extension `init` makes reaches every route.
+- **The client checks too.** The client plugin's `checkRolePermission` answers from the same statements without calling the server ([§13](#13-the-client-plugin)). It shows or hides; the server decides.
 
-## 9. Endpoints
+## 9. Data
+
+- **`adapter.ts`** exports `getAdminAdapter(context)`, which returns an `AdminAdapter` (typed in `types/adapter.ts`). A plugin's database layer is its adapter, `get<Name>Adapter(context)` returning a `<Name>Adapter`, never a store.
+  - Its methods are named for the model and what they do: `countAdmins`, `findUsersByIds`. It exposes no generic create, update or delete.
+  - It's built on core's `getHookAwareAdapter`, so database hooks run on every write.
+  - It's the only file that reads or writes the plugin's tables.
+- **Another plugin's records** are read and written through that plugin's adapter, such as `getAuthAdapter(ctx)` or `getOrgAdapter`, never from its tables.
+- **Request-scoped accessors** go in `hooks/` once several routes need the same one ([§2](#2-the-layout)).
+- **Database hooks** come from `createDatabaseHooks(adminOptions)`, which closes over the resolved options.
+- **Server functions for other plugins.** What another plugin calls server-side is a function that takes the endpoint's context, in `server/`, exported from the root: vault's `createVaultSecrets(ctx)`. Something several plugins share belongs in better-api's core, served as a core subpath, as `@betterapi/core/storage` is. Outside better-api's repository, that's a change upstream, never a copy.
+
+## 10. Endpoints
 
 ### The factories
 
-- **`api/create-endpoint.ts`** exports two endpoint factories. Both wrap better-call's `createEndpoint`, run each handler inside `runWithEndpointContext` and apply `withImpersonationScopes("shop", options)`:
-  - **`createShopEndpointFn<Options>()`**, the one ending in `Fn`, takes the API's options type and returns a factory whose endpoints infer their input and response types from the app's whole configuration: the fields the app adds to the plugin's models through `schema`'s `additionalFields`, the fields other plugins add, and the options the app wrote. It types the handler's `ctx` as `ShopEndpointContext<Options, …>` (`types/context.ts`). The server sees those types, and so does the client, through the generated client.
-  - **`createShopEndpoint`** is the same without the API's options: its handler's `ctx` is typed with plain `APIOptions`.
-- **Which one.** An endpoint whose input or response contains a type that depends on the API's options is built with the `Fn` factory: a model the app can extend, such as `InferOrderOutput<Options>`, or a body built from the schema, such as `buildCreateOrderValidator<Options, PluginOptions>(getResolvedDBSchema(apiOptions))`. Built with the plain factory, those types fall back to the base model, and the app's own fields vanish from the server's and the client's types while the data still carries them. Only an endpoint whose input and response don't change with the API's options, such as `{ ok: true }`, a count or a value from the constants, is built with `createShopEndpoint`.
-- **`api/create-operation.ts`** exports the operation factories, the only way an operation is made, in the same two forms:
-  - **`createOperationFn(apiOptions)`** takes the API's options themselves, infers `Options` from them, and returns `(policy, { description, input, handler }) => endpoint`, built on `createShopEndpointFn<Options>()`. It's for an operation whose types depend on the API's options.
-  - **`createOperation(policy, { description, input, handler })`** is built on `createShopEndpoint`, for an operation whose types don't.
-
-  `input` is the endpoint's validator, or its builder from `validators/`, which the `Fn` form calls with the API's schema. Either form:
-  1. takes the path from the policy's surface and name, and the method from what it does: a read is GET, with its input as the query, and a write is POST, with its input as the body;
-  2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
-  3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
-  4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
-  5. builds the OpenAPI metadata: `operationId` is the endpoint key, the summary and description come from `description` ([docs-writing.md](docs-writing.md) §4), and the response schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
-
-  So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself.
-- **Impersonation scopes.** admin-plugin's `impersonationScopes` option can limit an impersonation session to some scopes, and a scoped session reaches only the endpoints that declare one of them in `metadata.impersonationScopes`.
-  - Both endpoint factories give each endpoint the default scopes for its method, through `withImpersonationScopes("shop", options)`: `["shop", "shop:read"]` for a GET or a HEAD, and `["shop", "shop:write"]` for any other method. An impersonation granted `shop` reaches every endpoint of the plugin, and one granted `shop:read` reaches only those that read.
-  - `createOperation` sends a read as a GET and a write as a POST, so the default is right for most operations.
-  - An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, declares its scopes itself: `impersonationScopes: impersonationScopesFor("shop", "read")` in its definition, which `createOperation` passes on as the endpoint's metadata. Its doc comment says why. Without it, a `shop:read` impersonation is refused an operation that only reads.
+- **`api/create-endpoint.ts`** exports two endpoint factories. Both wrap better-call's `createEndpoint`, run each handler inside `runWithEndpointContext`, and apply `withImpersonationScopes("admin", options)`:
+  - **`createAdminEndpointFn<Options>()`**, the one ending in `Fn`, takes the API's options type and returns a factory whose handlers' `ctx` is typed as `AdminEndpointContext<Options, …>` (`types/context.ts`). Its endpoints infer their input and response types from the app's whole configuration: the fields the app adds through `schema`'s `additionalFields`, the fields other plugins add, and the options the app wrote.
+  - **`createAdminEndpoint`** is the same without the API's options: its handler's `ctx` is typed with plain `APIOptions`.
+- **Which one.** An endpoint whose input or response contains a type that depends on the API's options is built with the `Fn` factory: a model the app can extend, such as `InferAdminUserOutput<Options>`, or a body built from the schema. Built with the plain factory, those types fall back to the base model, and the app's own fields vanish from the server's and the client's types while the data still carries them. Only an endpoint whose input and response don't change with the API's options uses the plain factory, as storage's `object-delete.ts`, which answers `{ success: true }`, uses `createStorageEndpoint`.
+- **Impersonation scopes.** admin-plugin's `impersonationScopes` option can limit an impersonation session to some scopes. A scoped session reaches only the endpoints that declare one of them in `metadata.impersonationScopes`.
+  - The factories give each endpoint the default for its method through `withImpersonationScopes`: `["admin", "admin:read"]` for a GET or a HEAD, and `["admin", "admin:write"]` for any other method. An impersonation granted `admin` reaches every endpoint of the plugin, and one granted `admin:read` reaches only those that read.
+  - An endpoint that only reads but is sent as a POST declares its scopes itself, `impersonationScopes: impersonationScopesFor("admin", "read")` in its `metadata`, as `user-has-permission.ts` does. Its doc comment says why. Without it, a `<name>:read` impersonation is refused an endpoint that only reads.
   - `impersonationScopes: null` lets any session call the endpoint. It's only for an endpoint that's safe whatever the session, such as a public one.
-- **`api/middlewares/`** holds each surface's session middleware, `shopSessionMiddleware<Options>()` and its siblings, which narrow auth's `sessionMiddleware` to the plugin's session type.
+- **`api/middlewares/`** holds the session middleware, `adminSessionMiddleware<Options>()`, which narrows auth's `sessionMiddleware` to the plugin's session type.
 
 ### Route files
 
-- **Where.** `api/routes/<entity>-<action>.ts`, one endpoint per file. With more than one surface, each route sits in its surface's folder, `api/routes/<surface>/<entity>-<action>.ts`, and its endpoint key starts with the surface: `staffCreateOrder`.
-- **Named from its registered path, entity first:** the path's verb-first wording reversed. `/create-order` is `order-create.ts`, and `/list-orders` is `orders-list.ts`.
-  - Spell the entity out, never abbreviated, and drop what the route's prefix already says.
-  - Pluralize when the endpoint acts on many: `orders-list.ts`, against `order-get.ts`.
-  - A nested entity keeps its outer noun first: `/add-order-item` is `order-item-add.ts`.
-  - A qualifier trails the action, which keeps one entity's files together: `/list-customer-orders` is `orders-list-customer.ts`.
-  - An endpoint with no entity in its path takes the one it acts on, or one that names its check.
-- **The rule renames files only.** The exported endpoint keeps its verb-first camelCase name, the endpoint key, and the registered path is untouched.
-- **Its shape:**
+- **One endpoint per file,** never a set of endpoints in one route file, in `api/routes/<entity>-<action>.ts`.
+- **Named from its registered path, not its endpoint key:** the path's verb-first wording, reversed. `/admin/list-users` is `users-list.ts`; `/organization/create-role` is `role-create.ts`, whose key is `createOrgRole`. The path is the surface callers use (`client.organization.create` derives from it), and it has already dropped what the route prefix says.
+  - **Spell the entity out**, never abbreviated: `organization-create.ts`, not `org-create.ts`.
+  - **Drop what the route prefix already says.** Every organization route sits under `/organization`, so `listOrgRoles` is `roles-list.ts`. Keep the entity only where it's the thing acted on: `createOrganization` is `organization-create.ts`.
+  - **Pluralize when the endpoint acts on many:** `invitations-list.ts` and `members-list.ts`, against `invitation-get.ts` and `member-remove.ts`.
+  - **A nested entity keeps its outer noun first:** `/organization/add-team-member` is `team-member-add.ts`.
+  - **A qualifier trails the action,** which keeps one entity's files together: `/organization/list-user-invitations` is `invitations-list-user.ts`, `/organization/get-active-member` is `member-get-active.ts`.
+  - **Supply the entity when the path has none:** `/admin/set-role` is `user-set-role.ts`, `/admin/stop-impersonating` is `user-impersonate-stop.ts`. An endpoint with no entity at all takes one that names its check: `has-permission` is `permission-check.ts` in organization, which also keeps it apart from the `has-permission.ts` helper.
+  - **A colocated test takes its route file's name:** `user-set-role.ts` is tested by `user-set-role.test.ts`, never `set-role.test.ts`.
+- **The rule renames files only.** The exported factory keeps its verb-first camelCase name, which stays the endpoint key (`invitations-list-user.ts` exports `listUserInvitations`), and the registered path is untouched. A rename is never a breaking change to the client.
+- **A doc that maps endpoints to route files** changes in the same commit.
+- **Its shape,** abridged from admin's `user-update.ts`:
 
   ```ts
   /**
-   * POST `/shop/staff/cancel-order`
+   * POST `/admin/update-user`
    *
-   * Cancels an order that hasn't shipped. An order already canceled is
-   * answered as it is, without a write.
+   * Patches a user, and records `user.updated` with the fields changed, in one
+   * transaction. Requires the `user: ["update"]` permission; a patch naming
+   * `roles` additionally requires `user: ["set-role"]`.
    */
-  export const staffCancelOrder =
-    () =>
+  export const updateUser =
+    <PluginOptions extends AdminOptions>(
+      adminOptions: ResolvedAdminOptions<PluginOptions>,
+    ) =>
     <Options extends APIOptions>(apiOptions: Options) =>
-      createOperationFn(apiOptions)(getPolicy("staff", "cancel-order"), {
-        description: "Cancels an order that hasn't shipped.",
-        input: buildCancelOrderValidator,
-        handler: async ({
-          input,
-          ctx,
-        }): Promise<OrderResult<InferOrderOutput<Options>>> => {
-          const { orders } = getShopAdapter(ctx);
-          const order = requireFound({
-            record: await orders.findOrderById(input.orderId),
-            error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
-          });
-          refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
-          const canceled = await orders.cancelOrder(order);
-          return { order: parseOrderOutput(ctx.context.options, canceled) };
+      createAdminEndpointFn<Options>()(
+        "/update-user",
+        {
+          method: "POST",
+          body: buildUpdateUserValidator<Options, PluginOptions>(
+            getResolvedDBSchema(apiOptions),
+          ),
+          use: [adminSessionMiddleware<Options>()],
+          metadata: { openapi: /* operationId, summary, description, response */ },
         },
-      });
+        async (ctx): Promise<UserResult<InferAdminUserOutput<Options>>> => {
+          requirePermission(adminOptions, {
+            caller: ctx.context.authContext.sessionData.user,
+            permissions: { user: ["update"] },
+            error: ADMIN_ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS,
+          });
+          const updated = await runWithTransaction(ctx.context.adapter, async () => {
+            const user = await getAuthAdapter(ctx).updateUser(ctx.body.userId, data);
+            await recordAdminActivity(ctx, { action: "user.updated", target: toUserActivityTarget(user) });
+            return user;
+          });
+          return ctx.json({ user: parseAdminUserOutput(ctx.context.options, updated) });
+        },
+      );
   ```
 
-- **Its two factories.** It returns an `Order`, which the app can extend, so it's built with `createOperationFn`: a factory over the API's options, `<Options extends APIOptions>(apiOptions: Options) => …`, inside a factory over the resolved options, `(shopOptions) => …`, which takes none here since the route reads none. A route built with `createOperation` exports the endpoint itself.
-- **Its doc comment** opens with the method and the full path, then says what it does, what it refuses and its edge cases. The permission isn't repeated: the policy holds it.
-- **Its handler** runs in this order: the loads and the guards on what they found, the writes, then the response. An email or a cookie goes only after the transaction commits, so a change that rolls back sends nothing.
-- **Its response** is an object keyed by what it returns, `{ order }` or `{ orders, total }`, each record passed through `utils/parsers.ts` so a `returned: false` field never leaves the API.
+- **Its two factories.** It returns a user, which the app can extend, so it's built with `createAdminEndpointFn`: a factory over the API's options, `<Options extends APIOptions>(apiOptions: Options) => …`, inside a factory over the resolved options, `(adminOptions) => …`. A route that reads no options takes none: `impersonateUser()`.
+- **Its doc comment** opens with the method and the full path, then says what it does, the permissions it requires, what it refuses and its edge cases.
+- **Its OpenAPI metadata** comes from `createOpenAPIBuilder()`: `operationId` is the endpoint key, the summary and description follow [docs-writing.md](docs-writing.md) §4, and a response that holds a model takes its schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
+- **Its handler** runs in this order: the guards and the loads they need, the writes and their activity inside one `runWithTransaction`, then the response. An email or a cookie goes only after the transaction commits ([§7](#7-activity)).
+- **Its response** is an object keyed by what it returns, `{ user }` or `{ users, total }`, each record passed through `utils/parsers.ts` so a `returned: false` field never leaves the API.
 
 ### Steps and helpers
 
-- **A long handler is a list of named steps**, in `api/routes/helpers/<route-file>-steps.ts`: functions named for what they do, such as `findCancelableOrder`, `assertRefundable` and `writeCancellation`, each with its JSDoc. The handler then reads as the list of its steps.
-- **A write across resources** is a steps file calling each resource's commands ([§7](#7-policies-and-access)). Otherwise a route writes one resource at most.
-- **A read several routes share**, or one spanning resources, is a helper named for what it reads, `api/routes/helpers/<concept>.ts`, such as `order-totals.ts`.
+- **A long handler is a list of named steps,** in `api/routes/helpers/<route-file>-steps.ts`: functions named for what they do, each with its JSDoc, which the handler calls in order. Admin's `user-create-steps.ts` and organization's `invitation-create-steps.ts` show it.
+- **A check or a read several routes share** is a helper named for what it does, in `api/routes/helpers/<concept>.ts`: organization's `member-query.ts`, `role-lookup.ts`, `invitation-ownership.ts`.
+- **A single-use request schema** stays in the one route file that uses it. A body derived from the schema is a validator ([§11](#11-validators-and-types)).
 
 ### The route index
 
-`api/routes/index.ts` exports `createEndpoints(shopOptions)`. It imports each route by name, never through an `export *`, calls each route factory with the resolved options, and returns an object literal keyed by endpoint key. A value is the endpoint itself, for a route built with `createOperation`, or a factory over the API's options, for one built with `createOperationFn`, which better-api calls with the app's options as the API starts. The literal has no return-type annotation: the typed client infers each call from it, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `ShopEndpoints<PluginOptions>` is its return type, and `index.test-d.ts` pins it.
+`api/routes/index.ts` exports `createEndpoints(adminOptions)`. It imports each route by name, never through an `export *`, so the route factories stay inside the package unless it re-exports them on purpose. It calls each route factory with the resolved options and returns an object literal keyed by endpoint key, which has no return-type annotation: the typed client infers each call from the literal, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `AdminEndpoints<PluginOptions>` is its `ReturnType`, and `api/routes/index.test-d.ts` pins it.
 
-## 10. Validators and types
+## 11. Validators and types
 
-- **`validators/<route-file>.ts`** exports the builder of an endpoint's body, `buildCancelOrderValidator<Options, PluginOptions>(schema)`, over better-api's `buildInputValidator` with the route's `fields`, `ignore`, `include` and `action`. The route and the UI's forms both call it, so a form can't drift from its endpoint, and a route never calls `buildInputValidator` itself. `validators/index.ts` is served as `./validators`, so these files import only what SPEC §9.3's folder table lets `validators/` import.
-- **A field the route owns carries its words.** It's described with `describeValidator`, its form default declared with `withDefaultInput`, and a shown field's label set with `withFormMeta`, keyed `shop.<endpointKey>.<field>.…`, never `.meta({ description })`.
+### Validators
+
+- **A body derived from the schema** has its params, the route-owned zod `fields`, `ignore`, `include` and `action`, in `validators/<route-file>.ts`. It exports the endpoint's builder, `build<Action><Entity>Validator`, through the `./validators` subpath.
+- **The builder is generic** over `Options extends APIOptions`, plus `PluginOptions` where the plugin's input type reads them. `PluginOptions` defaults to the options the plugin in `Options` was configured with: organization's `InferOrganizationPluginOptions`, not core's `ExtractPluginOptionsByID`, whose `DeepWritable` erases an access controller's statements. It calls `buildInputValidator`'s explicit form with the plugin's own `Infer<Name>Input<Options>` and the params, so it returns the fully typed validator whatever schema it's handed.
+- **One builder for the route and the form.** The route calls `buildCreateRoleValidator<Options, PluginOptions>(getResolvedDBSchema(apiOptions))`, and a form calls `buildCreateRoleValidator<ServerAPIOptions>(apiClient.$schema)` (the generated `factory.client.ts` exports `ServerAPIOptions`). A form can't drift from its endpoint, and a route never calls `buildInputValidator` itself.
+- **A route-owned field carries its words:**
+  - its description, with `describeValidator(validator, { key: "<pluginId>.<endpointKey>.<field>.description", value })` around its finished schema (after `.optional()`), never `.meta({ description })`: zod's meta doesn't survive a wrapper, and the `translation` key is what a form hands to `t()`;
+  - its form default, with `withDefaultInput(schema, value)` inside it: the value the handler assumes when the field is omitted (`rememberMe` is `true`, a flag `false`), or `""` for a string. A form reads it back with `getDefaultInput`;
+  - for a field a form shows, `withFormMeta(schema, { label, placeholder, autoComplete, format })`: its label and placeholder keyed `<pluginId>.<endpointKey>.<field>.label` and `.placeholder`, `autoComplete` the HTML token, `format: "password"` for a secret.
+- **A value only the server's options know,** such as the password's length, is a description parameter the route fills in, and a form gets it, with the checks, through the builder's last argument, `resolveField`.
+- **Browser-safe.** These files ship to browsers: at runtime they import only `zod`, `@betterapi/core/utils/input-validator` and import-free constants.
+
+### Types
+
 - **`types/`** holds:
-  - `options.ts`: `ShopOptions`, `ResolvedShopOptions`, `ShopBasePath` and `ShopPorts`;
-  - `context.ts`: `ShopEndpointContext`, `GenericShopEndpointContext` for helpers several routes call, and `ShopSessionData`;
-  - `plugin.ts`: `ShopPlugin`;
-  - `adapter.ts`: `ShopAdapter`;
-  - `<resource>.ts`: a model's types, inferred from the schema, such as `InferOrderOutput<Options>`;
-  - `<resource>-endpoints.ts`: each endpoint's `Input` and `Response`, named from its endpoint key less its surface: `staffCancelOrder`'s are `CancelOrderInput` and `CancelOrderResponse`;
+  - `options.ts`: `AdminOptions`, `ResolvedAdminOptions`, `AdminBasePath`;
+  - `context.ts`: `AdminEndpointContext`, and `GenericAdminEndpointContext` for helpers several routes call;
+  - `plugin.ts`: `AdminPlugin` ([§3](#3-the-plugin));
+  - `adapter.ts`: `AdminAdapter`;
+  - `<resource>.ts`: a model's types, inferred from the schema, such as `InferAdminUserOutput<Options>`;
+  - `<resource>-endpoints.ts`: each endpoint's input and response types;
   - `index.ts`, served as `./types`, and re-exported from the root with `export type *`.
-- **A response that wraps models** is a shape keyed on the models, such as `OrderResult<Order> = { order: Order }`. The handler annotates its result with that shape over the inferred model, `OrderResult<InferOrderOutput<Options>>`, never with an alias over `Options` or `PluginOptions`, which TypeScript compares too strictly between two apps' options. `CancelOrderResponse<Options>` is the same shape over the output models, exported for apps.
+- **An endpoint's types** are `XInput`, its body or a GET's query, and `XResponse`, named from its endpoint key (`signUpEmail` has `SignUpEmailInput`), exported from the plugin's root.
+  - An input that depends on neither options is `RouteBody` or `RouteQuery<typeof route>` from `@betterapi/core/types`.
+  - A validator-built body is declared from the same pieces as its validator: the model's input type and the route's own fields, `InputValue<InferCreateInvitationInput<Options>, (typeof createInvitationParams)["fields"]>`. A list query typed to its model is read off the endpoint built for `Options` (`declare const xEndpoint: ReturnType<typeof route>`).
+- **A result that wraps models** is a shape keyed on the models, such as `UserResult<User> = { user: User }`, and the handler annotates its result with it over the inferred model: `UserResult<InferAdminUserOutput<Options>>`. Never an alias over `Options` or `PluginOptions`: tsc compares two instantiations of one alias by the variance it measured for its argument, so two apps' instances whose options differ outside the models stop being assignable. `XResponse<Options>` is that shape over the output models.
+- **A result that is a model,** a model or `null`, or an array of models has no such shape: the handler names `XResponse<Options>` itself (organization's `UpdateOrganizationResponse<Options>`, auth's `ListSessionsResponse<Options>`), since tsc compares a union, an array and a model resolved through `InferDBModelOutput`'s conditional type structurally. A body typed through a cast or `$Infer` follows the same rule (admin's `SetUserRoleBody<Roles>`, organization's `HasPermissionBody`).
+- **A `types/*.test-d.ts`** pins each type to its specialized endpoint, and asserts its assignability against an instance whose auth plugin has a social provider.
 
-## 11. Utilities
+## 12. Utilities
 
 `utils/` holds what several parts of the plugin use, a file per concern:
 
-- `asserts.ts`: the startup checks, `assert…` and `ensure…Plugin`, which throw as the API starts;
-- `guards.ts`: the request-time checks, named `require…` (throws unless it holds) and `refuse…` (throws when it holds). Each takes a data object that names the error code to throw, after the resolved options when it reads them;
-- `parsers.ts`: `parseOrderOutput` and its siblings, which drop `returned: false` fields;
-- `session.ts`: `getShopSessionFromCtx`;
-- `record-shop-activity.ts`: the wrapper over core's `recordActivity` that `createOperation` calls, with the plugin's source and its actions' type;
-- a file per service the operations share, named for it: `storage.ts`, `entitlements.ts`, `notify.ts`.
+- `resolve-options.ts`: `resolveAdminOptions` ([§4](#4-options));
+- `asserts.ts`: the startup checks, named `assert…` and `ensure…Plugin`, which throw as the API starts;
+- `guards.ts`: the request-time checks, named `require…` (throws unless it holds) and `refuse…` (throws when it holds): `requirePermission`, `requireKnownRoles`, `refuseSelfRoleChange`. Each takes the resolved options first when it reads them, then what it checks. One whose callers refuse with different codes takes the error code to throw, as `requirePermission`'s `error` does;
+- `parsers.ts`: `parseAdminUserOutput` and its siblings, which drop `returned: false` fields;
+- `session.ts`: `getAdminSessionFromCtx`;
+- `helpers.ts`: the small `definePlugin` builders ([§3](#3-the-plugin));
+- `record-admin-activity.ts`: the activity wrapper ([§7](#7-activity));
+- a file per service several endpoints share, named for it.
 
-`utils/` never imports `adapter/`. What a service needs from the records is a port, a function in `ShopPorts`, which `resolve-options.ts` fills from the adapter's reads. So the services never depend on the domain's tables.
+## 13. The client plugin
 
-## 12. The client plugin
-
-`client.ts` exports `shopClientPlugin(options?)`, built with `defineClientPlugin`:
+`client.ts` exports `adminClientPlugin(options?)`, built with `defineClientPlugin` from `@betterapi/client`:
 
 - `id` is the plugin's id.
-- `pathMethods` lists every endpoint that isn't POST, under the configured `basePath`, so the client sends each with its method.
-- `getActions` holds only helpers that answer without calling the server.
-- `$ERROR_CODES` is `SHOP_ERROR_CODES`, which `client.ts` also re-exports.
+- `pathMethods` names the method of each endpoint whose call doesn't say it, under the configured `basePath`. A call without a body is sent as a GET and one with a body as a POST, so the map lists the GETs that take a query, such as `/list-users`, and the POSTs that take no body, such as `/stop-impersonating`.
+- `getActions` holds only helpers that answer without calling the server, such as `checkRolePermission`.
+- `$ERROR_CODES` is `ADMIN_ERROR_CODES`, which `client.ts` also re-exports.
 
-Its options, `ShopClientOptions`, mirror the server options the client needs, `basePath` first, each with TSDoc. Its short alias `shopClient` sits beside it, and `ShopClientPlugin` is its return type. It imports `@betterapi/client`, the constants, the error codes, the access statements, and the types (type-only).
+Its options, `AdminClientOptions`, mirror the server options the client needs, `basePath` first, each with its TSDoc. Its alias, `adminClient`, sits beside it. It imports `@betterapi/client`, the error codes, the access statements, and the types, type-only.
 
-## 13. Tests
+## 14. Tests
 
-Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`, served as `./testing`, and the generated suites in `src/suites/`.
+Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`. A route built with the `Fn` factory has a type test ([§10](#10-endpoints)), and each boundary the plugin guards has its security tests ([§2](#2-the-layout)).
 
-## 14. Adding an operation
+## 15. Adding an endpoint
 
-1. **Its policy**, in `policies/<resource>.ts`. A new activity action goes in `policies/actions.ts`.
-2. **Its validator**, in `validators/<route-file>.ts`, when it takes a body.
-3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperationFn` when its input or response depends on the API's options, else by `createOperation` ([The factories](#the-factories)).
-4. **Its types**, in `types/<resource>-endpoints.ts`.
-5. **Its endpoint key**, in `createEndpoints`, and in `client.ts`'s `pathMethods` when it's a GET.
-6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
-7. **Its sample input**, in `suites/operations.ts`, which the security matrix and the access agreement call it with.
-8. **Its error codes**, in `error-codes.ts`, when it refuses with a new one.
-9. **Its words**: the route's doc comment, its `description` and the TSDoc of its types, to [docs-writing.md](docs-writing.md) §4.
+1. **Its route,** in `api/routes/<entity>-<action>.ts`, named from its path, built by the `Fn` factory when its input or response depends on the API's options ([§10](#10-endpoints)).
+2. **Its validator,** in `validators/<route-file>.ts`, when its body comes from the schema ([§11](#11-validators-and-types)).
+3. **Its types,** in `types/<resource>-endpoints.ts`, with their type test.
+4. **Its endpoint key,** in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method ([§13](#13-the-client-plugin)).
+5. **Its permission,** when it needs a new one: the statement in `access/statement.ts`, and the built-in roles that grant it.
+6. **Its error codes,** in `error-codes.ts`, when it refuses with a new one.
+7. **Its activity action,** in `activity.ts`, when it changes data ([§7](#7-activity)).
+8. **Its words:** the route's doc comment, its OpenAPI metadata and the TSDoc of its types ([docs-writing.md](docs-writing.md) §4).
+9. **Its tests** ([testing.md](testing.md)), and its place in the docs, when the repository has a docs site.
 
-## 15. Before it ships
+## 16. Before it ships
 
 - [ ] **Layout.** Each file is in the folder this file names, named for its resource ([§2](#2-the-layout)).
-- [ ] **Policy first.** The operation has a policy, and its route checks no permission the policy declares ([§7](#7-policies-and-access), [§9](#9-endpoints)).
-- [ ] **One endpoint per file**, named from its path, keyed in `createEndpoints` ([§9](#9-endpoints)).
-- [ ] **Data through the adapter.** No route or service reads a table, and `utils/` imports no `adapter/` ([§8](#8-data), [§11](#11-utilities)).
-- [ ] **Browser subpaths stay browser-safe** ([§1](#1-the-package)).
-- [ ] **Impersonation scopes.** An operation that only reads but is sent as a POST declares its read scope ([§9](#9-endpoints)).
-- [ ] **Secrets.** A credential is a `<name>SecretId`, checked as the caller's when it's chosen and read by id, and its value is in no response, log, error or activity entry ([§8](#8-data)).
-- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§9](#9-endpoints)).
-- [ ] **Types and words.** Its input and response types are exported, its TSDoc and OpenAPI metadata follow [docs-writing.md](docs-writing.md) §4 ([§10](#10-validators-and-types)).
-- [ ] **Tests.** It has a sample input in the suites, and tests of what's its own ([§13](#13-tests)).
-- [ ] **Checks.** `bun run validate` passes, `deps:check` among it.
+- [ ] **One endpoint per file,** named from its path, keyed in `createEndpoints` ([§10](#10-endpoints)).
+- [ ] **Permission through a guard,** with the plugin's error code, and no role compared inline ([§8](#8-access)).
+- [ ] **Data through the adapter.** No route reads a table, its own plugin's or another's ([§9](#9-data)).
+- [ ] **Writes in one transaction,** with their activity, and no email or cookie before the commit ([§7](#7-activity)).
+- [ ] **Browser subpaths stay browser-safe,** and the server entry doesn't re-export the client ([§1](#1-the-package)).
+- [ ] **Impersonation scopes.** An endpoint that only reads but is sent as a POST declares its read scope ([§10](#10-endpoints)).
+- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§11](#11-validators-and-types)).
+- [ ] **Words.** Its TSDoc and OpenAPI metadata follow [docs-writing.md](docs-writing.md) §4.
+- [ ] **Checks.** The package's tests, lint, typecheck and build pass, through `bun run validate` where the repository has it.

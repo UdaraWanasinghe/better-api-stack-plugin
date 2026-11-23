@@ -15,7 +15,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 
 | Word | Meaning in this file |
 | --- | --- |
-| **Module** | One resource of the domain, such as orders: its models, its file in `adapter/`, its policies, routes and types. `knowledge/plugin-writing.md` §2 says where each goes. |
+| **Module** | One resource of the domain, such as orders: its models, its file in `adapter/`, its policies, routes and types. `knowledge/architecture.md`'s "Inside the plugin" says where each goes. |
 | **Layer** | A rank of modules. A module reads only the modules in lower layers ([§3](#3-dependency-rules-spec-93)). |
 | **Folder order** | The order of the plugin's folders, from `constants/` up to the composition root. A folder imports only the folders below it. It's a separate check from layers, and an import must pass both. |
 | **`adapter/`** | The plugin folder that holds each module's reads and writes, one file per module (a repository, in other vocabularies). It isn't a *database adapter*: that's the package connecting better-api to a database, and only the app imports it. |
@@ -55,7 +55,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 - **A8. Checked composition.** The plugin's `init` checks everything the host must configure, and names the fix when something's wrong. So the host's config can't drift from the plugin's internals unnoticed ([spec §9.4](#6-server-composition-and-the-host-contract-spec-94)).
 - **A9. Compose, don't fork.** A gap in a building block is fixed upstream, and listed as a dependency in spec §13.3 ([building-blocks.md](building-blocks.md) tells a gap from a deliberate scope). The product never carries a workaround copy of another library's internals.
 - **A10. Secrets live in the vault.** Every credential the product holds is a vault-plugin secret: a vendor's API key, a webhook signing secret, a token for another service. A record keeps only the secret's id (`<name>SecretId`), never the value.
-  - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([knowledge/plugin-writing.md](project/knowledge/plugin-writing.md) §8, [knowledge/ui-writing.md](project/knowledge/ui-writing.md) §7).
+  - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([knowledge/architecture.md](project/knowledge/architecture.md#data), [knowledge/ui-writing.md](project/knowledge/ui-writing.md) §7).
   - An app-owned secret (owner `null`) holds only what no one types in, such as a value the server generates.
   - The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server.
 
@@ -104,7 +104,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 | `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter package, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
 
-**Inside the plugin.** The plugin is laid out like better-api's own plugins, and `knowledge/plugin-writing.md` says what each folder holds. Every import must pass two checks, and the check also fails on any cycle:
+**Inside the plugin.** The plugin is laid out like better-api's own plugins (`knowledge/plugin-writing.md`), with the product's own folders, and `knowledge/architecture.md`'s "Inside the plugin" says what each holds. Every import must pass two checks, and the check also fails on any cycle:
 1. **Folder order.** A folder imports only what its row in the table below allows. The rows run from what changes least to the composition root, so "everything above" means every earlier row. Each row also names the building blocks the folder may reach ([A6](#1-principles-spec-91)).
 2. **Module layers.** An adapter file imports only the adapter files of modules in lower layers.
 
@@ -240,7 +240,7 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 | `allowance` *(if billing)* | The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
 | `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
-**The factory** is the only way to register an operation: `createOperation`, or `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts` (`knowledge/plugin-writing.md` §9). It:
+**The factory** is the only way to register an operation: `createOperation`, or `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts` (`knowledge/architecture.md`, Operations). It:
 1. mounts the surface's enforcement;
 2. runs the handler in a transaction;
 3. writes the ledger *(if billing)* and records the action *(if audit)*.

@@ -17,14 +17,14 @@ The new repository holds these files:
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
 | `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
-| `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
+| `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin (the product's design on top of `knowledge/plugin-writing.md`) and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
 | `knowledge/code-standard.md` | How every file is written: style, structure, names, comments, types, untangled code and the checklist, copied from this skill's [references/project/knowledge/code-standard.md](references/project/knowledge/code-standard.md) |
-| `knowledge/plugin-writing.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
+| `knowledge/plugin-writing.md` | The conventions of any better-api plugin, which `<app>-plugin` follows, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
 | `knowledge/ui-writing.md` | The component rules for `<app>-ui`, copied from this skill's [references/project/knowledge/ui-writing.md](references/project/knowledge/ui-writing.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
 | `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
 | `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
-| `.agents/skills/plugin-writing/` | The skill that applies `knowledge/plugin-writing.md`, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
+| `.agents/skills/plugin-writing/` | The skill that writes a better-api plugin to `knowledge/plugin-writing.md` and the repository's own notes, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
 | `.agents/skills/security-auditing/` | The skill for a security review or audit, copied from this skill's [references/project/.agents/skills/security-auditing/](references/project/.agents/skills/security-auditing/) |
 | `.claude/skills` | A link to `../.agents/skills`, so Claude Code finds the skills. Created when copying, not kept in this skill |
 | `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/project/scripts/](references/project/scripts/) |
@@ -104,7 +104,7 @@ Ask with a questionnaire ([How to ask](#how-to-ask)), with the model in an optio
 
 ### 3. Research
 
-This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) for how the new plugin extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list, and to re-check a known gap the product hits ([its list](references/building-blocks.md#known-gaps)). The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
+This skill's references hold what the spec relies on: [references/building-blocks.md](references/building-blocks.md) for the building blocks, [references/frameworks.md](references/frameworks.md) for the frameworks, and [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) for how a better-api plugin is written and extends the building blocks. A library's checkout is read only to confirm a capability building-blocks.md doesn't list, and to re-check a known gap the product hits ([its list](references/building-blocks.md#known-gaps)). The checkouts are normally siblings of the project directory; if the one you need isn't, ask with a questionnaire whose options are the candidate paths you found.
 
 Run these in parallel where you can spawn subagents. Give each one the goal and the files to read, not your expected answer.
 

@@ -57,7 +57,7 @@ A client call resolves to `{ data, error }` and never throws. Assert on `data` a
 
 ### Types
 
-A route built with an `Fn` factory ([plugin-writing.md](plugin-writing.md) §9) has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. Built with the plain factory by mistake, the route would lose the field without any test failing.
+A route built with an `Fn` factory ([plugin-writing.md](plugin-writing.md) §10), `createOperationFn` among them ([architecture.md](architecture.md#operations)), has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. Built with the plain factory by mistake, the route would lose the field without any test failing.
 
 ### The generated suites
 

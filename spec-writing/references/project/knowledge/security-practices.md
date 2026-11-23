@@ -33,7 +33,7 @@ How secure code is written in `<app>`: the practices a change must hold. Read it
 | An operation's permission | Its policy's requirement (`policies/`), enforced by `createOperation` (`api/create-operation.ts`); and anything registered outside it |
 | The `<tenant>` | The tenant id the operation takes, checked by enforcement, and the tenant scope of every query in `adapter/` |
 | Surface and audience | The policy's surface; each field's audience in the schema; the customer projection |
-| Impersonation | admin-plugin's duration and `impersonationScopes`; each endpoint's scopes ([plugin-writing.md](plugin-writing.md) §9); the special-capability rule in enforcement |
+| Impersonation | admin-plugin's duration and `impersonationScopes`; each endpoint's scopes ([plugin-writing.md](plugin-writing.md) §10, [architecture.md](architecture.md#operations)); the special-capability rule in enforcement |
 | Allowances and read-only | The policy's effect and allowance; the entitlements service in `utils/`; the database hooks on organization's `member` model |
 | Secrets | The vault plugin; what any response, log, error or activity entry carries |
 | Files | The storage service in `utils/`; object keys `<tenantId>/<objectId>`; each presigned URL's object, operation and expiry |
