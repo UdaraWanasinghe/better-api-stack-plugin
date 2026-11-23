@@ -67,8 +67,8 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 <app>/                                  Bun workspaces monorepo, its own git repository
 ├── SPEC.md · TODO.md · BACKLOG.md      the design, the build plan by phase, open issues
 ├── AGENTS.md · CLAUDE.md               the agent notes' entry point; CLAUDE.md points to AGENTS.md
-├── knowledge/                          the plugin, component, documentation, test and security rules,
-│                                       one subject per file
+├── knowledge/                          the architecture, code standard, plugin, component, documentation,
+│                                       test and security rules, one subject per file
 ├── .agents/skills/                     the skills: plugin-writing, security-auditing;
 │                                       .claude/skills is a link to it
 ├── apps/

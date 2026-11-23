@@ -10,6 +10,8 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 
 `knowledge/` holds the rules, one subject per file. Each line says what a file covers and what to read or use before the work it covers:
 
+- `knowledge/architecture.md` — how the code is shaped: the layers, where a piece goes, inside the plugin, inside the UI package, and the packages' entries. Read it before a new file, folder, module or package, or a new dependency between pieces.
+- `knowledge/code-standard.md` — how every file is written: style, structure, names and functions, comments, types, untangled code, and "Before it ships". Read the sections a change touches (`rg -n '^## ' knowledge/code-standard.md`) and its "Before it ships" before writing code anywhere in the repository.
 - `knowledge/plugin-writing.md` — how `<app>-plugin` is laid out and written: the package, the layout, the plugin, options, startup, constants, errors, schema and activity, policies and access, data, endpoints, validators and types, utilities, the client plugin, tests, adding an operation, and "Before it ships". Before adding or changing anything in `<app>-plugin`, use the `plugin-writing` skill, which applies it.
 - `knowledge/ui-writing.md` — how `<app>-ui`'s components are built: reuse before you build, ui-kit's primitives, where components live, component groups, pages, sheets and dialogs, data, composition and API, web standards and accessibility, usability, styling, text and locales, rendering on the server, React, re-renders, performance, tests, and "Before it ships". Read it before adding or changing a component in `<app>-ui`.
 - `knowledge/docs-writing.md` — how the docs are written: voice and tone, writing inclusively, formatting, the API reference and TSDoc, deprecations, commands, the host app's docs, the site, the page templates, previews, code examples, and "Before it ships". Read it before writing an export's TSDoc, a host app doc or a docs page.
@@ -26,23 +28,11 @@ Skills live in `.agents/skills/`; `.claude/skills` is a link to it. The root `CL
 
 ## Untangled code
 
-Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less.
-
-## Code style
-
-- Biome 2 (`recommended`, `style.useImportType: "error"`), 2-space indent, double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
-- `tsconfig.base.json` is `strict`, with `verbatimModuleSyntax` (import types with `import type`) and `noUncheckedIndexedAccess`.
-- Keep files short: one endpoint, one component a caller renders alone, one concern per file. Split a module rather than let it grow, since a long file costs context every time it's read.
-- A barrel (`index.ts`) belongs only at a public boundary: a package's entry point, a subpath export, a component's folder. Import directly between sibling files.
-- No `as any`. A cast at a typed boundary carries a comment saying why.
+Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less. `knowledge/code-standard.md` §5 says how to spot a tangle and fix it.
 
 ## Naming
 
 Follow SOLID. Code is open for extension and closed for modification: adding a model or a feature adds new names and never renames existing ones. So name each function, method and type after the model or thing it handles, even when it's the only one today: `findOrderById`, not `findById`; `listOrders`, not `list`.
-
-## Doc comments
-
-An export's TSDoc and every other function's JSDoc follow `knowledge/docs-writing.md` §4.
 
 ## Dependencies
 

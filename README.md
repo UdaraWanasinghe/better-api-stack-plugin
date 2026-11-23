@@ -35,7 +35,8 @@ better-api-stack/
     ├── references/         spec template, architecture, readiness review, building blocks, frameworks,
     │   │                   project-file templates
     │   └── project/        the files copied into the project as they are, laid out as there: AGENTS.md,
-    │                       knowledge/ (plugin, UI, docs, test and security rules), .agents/skills/
-    │                       (plugin-writing, security-auditing), and scripts/ (the local registry, local deps)
+    │                       knowledge/ (architecture, code standard, plugin, UI, docs, test and security
+    │                       rules), .agents/skills/ (plugin-writing, security-auditing), and scripts/
+    │                       (the local registry, local deps)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```

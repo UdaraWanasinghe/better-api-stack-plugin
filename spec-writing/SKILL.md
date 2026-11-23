@@ -15,8 +15,10 @@ The new repository holds these files:
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
 | `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
 | `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
-| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, code style, naming, doc comments and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
+| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
+| `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
+| `knowledge/code-standard.md` | How every file is written: style, structure, names, comments, types, untangled code and the checklist, copied from this skill's [references/project/knowledge/code-standard.md](references/project/knowledge/code-standard.md) |
 | `knowledge/plugin-writing.md` | The plugin conventions for `<app>-plugin`, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
 | `knowledge/ui-writing.md` | The component rules for `<app>-ui`, copied from this skill's [references/project/knowledge/ui-writing.md](references/project/knowledge/ui-writing.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
