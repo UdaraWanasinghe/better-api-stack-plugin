@@ -69,8 +69,8 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 ├── AGENTS.md · CLAUDE.md               the agent notes' entry point; CLAUDE.md points to AGENTS.md
 ├── knowledge/                          the architecture, code standard, plugin, component, documentation,
 │                                       test and security rules, one subject per file
-├── .agents/skills/                     the skills: plugin-writing, security-auditing;
-│                                       .claude/skills is a link to it
+├── .agents/skills/                     the skills: plugin-writing, write-code, write-docs, unslop,
+│                                       security-auditing; .claude/skills is a link to it
 ├── .claude/agents/                     the subagents: log-reader
 ├── apps/
 │   └── <app>-app/                      @<scope>/<app>-app: the <framework> host

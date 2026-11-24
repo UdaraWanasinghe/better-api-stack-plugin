@@ -52,7 +52,7 @@ Then the neighbours:
 - The repository's own notes on its plugin: `AGENTS.md` and what it points to, such as `knowledge/architecture.md` or a spec. They say what the plugin adds to these rules, such as folders or factories of its own design, and where they differ from `knowledge/plugin-writing.md`, they hold.
 - [`knowledge/testing.md`](../../../knowledge/testing.md) before writing or changing a test, §4 for a plugin's.
 - [`knowledge/security-practices.md`](../../../knowledge/security-practices.md) before changing a path that guards a boundary; a security review is the `security-auditing` skill.
-- [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md) §4 for an export's TSDoc, a route's doc comment and an endpoint's OpenAPI text.
+- [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md) §4 for an export's TSDoc, a route's doc comment and an endpoint's OpenAPI text. A docs page or example is the `write-docs` skill.
 
 ## 3. Write it
 
@@ -98,3 +98,7 @@ Walk §16 "Before it ships" on the whole diff, and [`knowledge/testing.md`](../.
 - Could an endpoint key, a path or an id disagree with another file's?
 - Does any route do a guard's, an adapter's or a parser's work inline?
 - Does every refusal name a code, and every export carry its TSDoc?
+
+## 6. Unslop
+
+Run `unslop` on your diff. The change isn't done until it has.

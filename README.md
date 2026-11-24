@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, the kind of landing page and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing` and `security-auditing` skills in `.agents/skills/`, and the `log-reader` agent in `.claude/agents/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, the kind of landing page and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing`, `write-code`, `write-docs`, `unslop` and `security-auditing` skills in `.agents/skills/`, and the `log-reader` agent in `.claude/agents/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. |
 
 ## Install
 
@@ -36,7 +36,8 @@ better-api-stack/
     │   │                   project-file templates
     │   └── project/        the files copied into the project as they are, laid out as there: AGENTS.md,
     │                       knowledge/ (architecture, code standard, plugin, UI, landing page, docs, test
-    │                       and security rules), .agents/skills/ (plugin-writing, security-auditing),
+    │                       and security rules), .agents/skills/ (plugin-writing, write-code, write-docs,
+    │                       unslop, security-auditing),
     │                       .claude/agents/ (log-reader), and scripts/ (the local registry, local deps)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```
