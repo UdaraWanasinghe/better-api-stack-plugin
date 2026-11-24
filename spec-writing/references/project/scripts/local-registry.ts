@@ -1,22 +1,26 @@
 /**
  * Publishes workspace packages to a local registry (Verdaccio), so an app
- * outside this repository can install one of `packages/*` the way a real
- * consumer would — `bun add @<scope>/<package>` resolving to this
- * checkout's build instead of 404ing.
+ * outside this repository, such as the example app, can install one of
+ * `packages/*` the way a real consumer would — `bun add @<scope>/<package>`
+ * resolving to this checkout's build instead of 404ing.
  *
  *   bun run local-registry [--package <name>] [--build] [--registry <url>] [--dry-run]
  *   bun run local-registry --build
  *   bun run local-registry --package <directory>
  *   bun run local-registry --package @<scope>/<package> --build
  *
- * Nothing in it names a package, so it works unchanged in any repository
- * whose packages are `packages/*`. Two things stop a plain `bun publish` from working here, so
+ * Mirrors better-api's and ui-kit's `scripts/local-registry.ts`. Nothing in it
+ * names a package, so it works unchanged in any repository whose packages are
+ * `packages/*`. Two things stop a plain `bun publish` from working here, so
  * this script publishes from a staging copy rather than from the package
  * directory:
  *
  * 1. Every package is `private: true`, which `bun publish` refuses outright.
  * 2. Their dependencies use Bun's `catalog:` and `workspace:` protocols, which
  *    only resolve inside the workspace — and the staging copy is outside it.
+ *
+ * The staged `exports` drop any source condition, such as `@<app>/source`,
+ * so an app always loads the package's build.
  *
  * Staging keeps the repository untouched: nothing here rewrites a tracked
  * `package.json`, so an interrupted run cannot leave the working tree dirty or
@@ -281,8 +285,43 @@ function lookUpCatalog(
 }
 
 /**
- * Builds the manifest to publish: the package's own, with `private` dropped
- * and every dependency range resolved to something installable.
+ * Checks whether an export condition points the workspace at a package's
+ * `src/`, by the `@<name>/source` convention ui-kit's `@ui-kit/source` follows.
+ *
+ * @param condition - A key of an `exports` condition map.
+ * @returns `true` if it's a source condition; `false` otherwise.
+ */
+function isSourceCondition(condition: string): boolean {
+  return condition.endsWith("/source");
+}
+
+/**
+ * Removes every source condition from an `exports` map, at any depth.
+ *
+ * Inside the workspace the condition resolves a package to its source. A
+ * published copy doesn't keep it: an app that turned the condition on would
+ * otherwise be sent to the `src/` this package ships, which would compile under
+ * the app's settings instead of loading the build.
+ *
+ * @param exports - An `exports` value: a path, a condition map or a subpath map.
+ * @returns The same value without the condition.
+ */
+function withoutSourceCondition(exports: unknown): unknown {
+  if (typeof exports !== "object" || exports === null) return exports;
+  if (Array.isArray(exports)) return exports.map(withoutSourceCondition);
+
+  const stripped: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(exports)) {
+    if (isSourceCondition(key)) continue;
+    stripped[key] = withoutSourceCondition(value);
+  }
+  return stripped;
+}
+
+/**
+ * Builds the manifest to publish: the package's own, with `private` dropped,
+ * every dependency range resolved to something installable, and its exports
+ * pointing at the build only.
  *
  * @param manifest - The package's real `package.json`, left unmodified.
  * @param catalogs - The root catalog definitions.
@@ -298,6 +337,10 @@ function stageManifest(
   // The registry is local and throwaway; every package has to land in it,
   // though each is marked private for npmjs' benefit.
   delete staged.private;
+  if (staged.exports !== undefined) {
+    staged.exports = withoutSourceCondition(staged.exports);
+  }
+
   for (const field of DEPENDENCY_FIELDS) {
     const deps = manifest[field] as Record<string, string> | undefined;
     if (!deps) continue;
@@ -396,14 +439,12 @@ const directories = (
 const manifests = new Map<string, Manifest>();
 const versions = new Map<string, string>();
 for (const directory of directories) {
-  // A folder without a manifest isn't a package; a manifest that doesn't
-  // parse fails the run rather than leaving its package out.
-  const file = Bun.file(
+  const manifest = (await Bun.file(
     join(SOURCE_ROOT, "packages", directory, "package.json"),
-  );
-  if (!(await file.exists())) continue;
-  const manifest = (await file.json()) as Manifest;
-  if (!manifest.name || !manifest.version) continue;
+  )
+    .json()
+    .catch(() => null)) as Manifest | null;
+  if (!manifest?.name || !manifest.version) continue;
   manifests.set(directory, manifest);
   versions.set(manifest.name, manifest.version);
 }
@@ -427,14 +468,16 @@ if (packageSelector) {
 }
 
 if (build) {
-  // One package builds in its folder; all of them through the root's build.
-  const [directory] = publishManifests.keys();
-  await run(
-    ["bun", "run", "build"],
-    packageSelector && directory
-      ? join(SOURCE_ROOT, "packages", directory)
-      : SOURCE_ROOT,
-  );
+  if (packageSelector) {
+    const directory = publishManifests.keys().next().value;
+    if (!directory) fail("selected package has no directory");
+    await run(
+      ["bun", "run", "build"],
+      join(SOURCE_ROOT, "packages", directory),
+    );
+  } else {
+    await run(["bun", "run", "build"], SOURCE_ROOT);
+  }
 }
 
 const width = Math.max(
@@ -488,8 +531,8 @@ for (const [directory, manifest] of publishManifests) {
 
 // Versions don't change between iterations, so Bun's cached packument for a
 // package's version still describes the *previous* publish — it resolves
-// against stale dependency lists and silently omits anything newly declared. Bun exposes no per-package eviction, so the
-// whole cache goes.
+// against stale dependency lists and silently omits anything newly declared.
+// Bun exposes no per-package eviction, so the whole cache goes.
 if (published > 0) {
   await runQuietly(["bun", "pm", "cache", "rm"], SOURCE_ROOT);
 }

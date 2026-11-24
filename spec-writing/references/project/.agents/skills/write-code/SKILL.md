@@ -45,7 +45,8 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 
 - **[`knowledge/code-standard.md`](../../../knowledge/code-standard.md)** for every change: the sections it touches (`rg -n '^## ' knowledge/code-standard.md`), and §6 "Before it ships" always.
 - **[`knowledge/architecture.md`](../../../knowledge/architecture.md)** before a new file, folder, module or package, or a new import between pieces.
-- **[`knowledge/ui-writing.md`](../../../knowledge/ui-writing.md)** for a component or a hook: §1 to §3 before a new one, §13 "Rendering on the server", §14 "React" and §15 "Re-renders" always, then the rest by what the change touches, and §18 "Before it ships". Write in React 19's idiom: pure render, `ref` as a prop and no `forwardRef`, `<Context value>`, `use(Context)`, and no effect where an event handler or a value worked out during render belongs.
+- **[`knowledge/ui-writing.md`](../../../knowledge/ui-writing.md)** for a component or a hook: §1 to §3 before a new one, §13 "Rendering on the server", §14 "React" and §15 "Re-renders" always, then the rest by what the change touches, and §18 "Before it ships".
+- **[`.agents/experts/react/knowledge.md`](../../experts/react/knowledge.md)**, part 1 and "Common mistakes to flag", and [`.agents/experts/react/decisions.md`](../../experts/react/decisions.md), for any React code. They're pinned to the React the kits install, so trust them over memory. Write in React 19's idiom: pure render, `ref` as a prop and no `forwardRef`, `<Context value>`, `use(Context)`, and no effect where an event handler or a value worked out during render belongs.
 - **[`knowledge/testing.md`](../../../knowledge/testing.md)** before writing or changing a test.
 - **[`knowledge/landing-page.md`](../../../knowledge/landing-page.md)** and SPEC §5's landing page subsection for anything on the landing page.
 - **[`knowledge/security-practices.md`](../../../knowledge/security-practices.md)** before changing a path that guards a boundary.
@@ -87,7 +88,7 @@ bun run validate                                         # before each commit, d
 
 ## 5. Read it cold
 
-Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. Then read it as a React and TypeScript expert would, and as a teammate who has never seen it:
+Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. Then read it as a React and TypeScript expert would, walking the "Review checklist" in `.agents/experts/react/knowledge.md` for React code, and as a teammate who has never seen it:
 
 - Would an expert write it this way? If you can name a more idiomatic version, write that one.
 - Is every name clear without its comment?
@@ -98,4 +99,4 @@ Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on
 
 ## 6. Unslop
 
-Run `unslop` on your diff. The change isn't done until it has.
+Run `unslop` on your diff. The change isn't done until it has. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.
