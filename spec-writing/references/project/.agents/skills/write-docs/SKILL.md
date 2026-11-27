@@ -25,10 +25,10 @@ Read [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md): its intr
 | A command in any doc | §6 | The `package.json` or the CLI's help it comes from |
 | A host app doc | §7 | Another file in `apps/<app>-app/docs/`, and §7's table for what each file holds |
 | A module page | §8, §9 | Another module page; until there is one, better-api's `docs/plugins/organization.mdx`, with its examples in `docs-examples/src/plugins/organization/` |
-| A component or page's page | §8, §10 | A page in the same group; until there is one, organization-ui's `docs/(teams)/teams.mdx` |
+| A component or page's page | §8, §10 | A page in the same group; until there is one, ui-kit's `docs/(core-components)/pricing-table.mdx` |
 | A concept, Reference or Operations page | §8, §11 | A page of the same kind; until there is one, organization-ui's `docs/(guides)/` |
-| A preview | §12 | The twin page's file in `docs-examples/src/<app>-ui/`; until there is one, organization-ui's `docs-examples/src/teams.tsx` |
-| A code example | §13 | The twin page's region in `docs-examples/src/<app>/` or `src/usage/`; until there is one, organization-ui's `docs-examples/src/usage/teams.tsx` |
+| A preview | §12 | The twin page's file in `docs-examples/src/<app>-ui/`; until there is one, ui-kit's `docs-examples/src/pricing-table.tsx` |
+| A code example | §13 | The twin page's region in `docs-examples/src/<app>/`, its `src/demo/<page>.tsx` or its `src/usage/<page>.tsx`; until there is one, ui-kit's `docs-examples/src/demo/pricing-table.tsx` and `src/usage/pricing-table.tsx` |
 
 better-api's and organization-ui's checkouts are normally beside this one, as `../better-api/` and `../organization-ui/`. A twin outside the repository shows the shape: copy its sections, order and phrasing, never its subject. A page that a kit's docs already hold is linked, never copied (§8, Links to other docs). With no twin of the kind anywhere, write from the guide's template, and say so in your report.
 
@@ -51,7 +51,8 @@ Apply the guide to the requested scope. The parts that look wrong when missed:
 - **Summaries are short:** one sentence of 12 words or fewer, a component's of 10 to 12, starting with a verb in the present tense where §4 asks for one.
 - **A renamed or removed export** gets §5's deprecation: its replacement and the version.
 - **A change to deploying, configuring or running the app** reaches `apps/<app>-app/docs/` in the same commit (§7).
-- **With a docs site, a page's text and its previews are one change.** Each preview is in `DOCS_COMPONENTS`, named `<App><Page><Section>Demo`, with the sentence before it saying what to try (§12).
+- **A component page follows §10's layout,** like shadcn/ui's: the top example with its code, Usage (the imports and the least JSX, no prose), Composition, one `##` per example with its preview and code, Accessibility, API reference, Related. A sentence or two per section, since readers skim.
+- **With a docs site, a page's text and its previews are one change.** Each preview is in `DOCS_COMPONENTS`, named `<App><Page><Section>Demo`, with its code in a `PreviewCode` and the sentence before it saying what to try (§12).
 - **With a docs site, code is included, never typed into a page**: a `// #region <section-slug>` in `docs-examples/src` or the example app's files, included with `<include cwd>` (§13). Write the code itself with `write-code`, and `unslop`'s rules for examples.
 
 ## 4. Check it
@@ -76,7 +77,7 @@ When the docs site is already running (`bun run --cwd landing dev`), open the ch
 
 ## 5. Read it cold
 
-Reread the changed section, page or doc as its reader would: a designer down to Guidelines, a developer from Usage or Get started on, an operator from a task's first line to its check. Walk §14, "Before it ships", then:
+Reread the changed section, page or doc as its reader would: a developer skimming a component page for the example they need, or reading from Get started on, an operator from a task's first line to its check. Walk §14, "Before it ships", then:
 
 - Can the reader do the task from this page alone?
 - Is every sentence true of the code you read in step 2?

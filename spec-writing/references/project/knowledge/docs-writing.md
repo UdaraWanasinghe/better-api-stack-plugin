@@ -41,7 +41,7 @@ The docs have three kinds of readers:
 ## Standards
 
 - **[GNOME's Developer Documentation Style Guidelines](https://developer.gnome.org/documentation/guidelines/devel-docs.html)** for the writing and the API reference: the voice and tone, writing inclusively, the formatting, and how a type, a callable or a property is described.
-- **The pattern pages of the [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/)** (HIG) for what designers read: when to use a component, and the guidelines for using it.
+- **[shadcn/ui](https://ui.shadcn.com/docs/components/base/accordion)'s component pages** for a component page's layout: the code first, a sentence or two of prose.
 - **[The ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/)** (APG) for the keyboard tables.
 - **[OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html)** for what an endpoint's description holds, since the endpoints tables are generated from the plugin's OpenAPI metadata ([§4](#4-the-api-reference-and-tsdoc)).
 
@@ -55,7 +55,7 @@ Write like a colleague helping someone out: friendly, direct and respectful.
 - **Talk like a person.** Use everyday words and contractions. Explain a term instead of relying on jargon, and spell out an acronym the first time a page uses it, unless it's one every reader knows, such as API, URL, HTTP, HTML, CSS, JSON, SVG, SQL, JWT, OAuth, CLI, MDX, TSDoc, ARIA or WCAG.
 - **Keep it simple.** Write short sentences that are easy to scan. Layer the information, so a reader can stop once they've found what they need.
 
-Assume the reader knows TypeScript, React and HTTP, at varying levels. Don't assume they know the product's internals: a page names the endpoint, the option, the component or the command, never the file that implements it. A designer reads the top of a component page ([§10](#10-a-component-page)), so keep When to use and Guidelines readable without the code, and name a component there in words ("the orders list") before its code name.
+Assume the reader knows TypeScript, React and HTTP, at varying levels. Don't assume they know the product's internals: a page names the endpoint, the option, the component or the command, never the file that implements it. A component page's readers skim ([§10](#10-a-component-page)): they look at the top example and its code, then jump to the example or the reference they need.
 
 ### "You" and "users"
 
@@ -374,114 +374,34 @@ Two to five links: the modules it reads, its components and pages, and the conce
 
 ## 10. A component page
 
-Only when the project has a docs site. Every component group and every component that stands alone has a page, and every page follows this template, in this order. Leave out a section that doesn't apply; never keep one that says "None".
+Only when the project has a docs site. Every component group and every component that stands alone has a page, laid out like [shadcn/ui](https://ui.shadcn.com/docs/components/base/accordion)'s, in this order. Leave out a section that doesn't apply; never keep one that says "None".
 
 ```
-title, description, default preview, previews note
-## When to use
-## Guidelines        (ends with the anatomy, when there's no Component parts)
+title, description
+top example         (a preview with its code)
 ## Usage
-## Component parts   (the parts, and the root's default tree)
-## <Tasks>           (one section per task)
-## States
+## Composition
+## <Example>        (one ## per example: what users do, then states)
 ## Accessibility
 ## API reference
 ## Related
 ```
 
-Designers read down to Guidelines, and developers start at Usage. Open every section with its key point, so a reader can stop once they have what they need.
+Readers skim. Say the least that lets them use the component, a sentence or two per section, and leave out what the props' descriptions already say.
 
-A ready-made page has a page of its own in the Pages group, on the same template. Its Component parts give the page's tree down to its content part, and link to the group's page for the rest.
-
-### The top of the page
+A ready-made page has a page of its own in the Pages group, on the same template. Its Composition gives the page's tree down to its content part, and links to the group's page for the rest.
 
 - **Title.** The component's name in words, in title case: "Orders", "Create Order", "Orders Page". A provider's page is named the same way: "<App> Provider".
-- **Description.** One sentence of 10 to 12 words that states the component's purpose. Start with a verb in the present tense, and don't repeat the component's name. It's the same sentence as the component's TSDoc summary ([§4](#4-the-api-reference-and-tsdoc)). It shows under the title, in search results and in link previews: "Lists an organization's orders and lets its staff create, edit and delete them."
-- **Default preview.** The component as most apps render it, right under the description, with no paragraph before it. It runs the same code as the Usage example.
-- **Previews note.** When the previews read or change data, a callout under the default preview says, once, that a demo server answers them from memory. It names only the demo data this page's previews use: who the signed-in user is, and what they may do.
-
-### When to use
-
-Two to four sentences for a designer choosing between components. Say which task the component serves and where in an app it appears. Then name the alternatives and link to them, as the HIG's [Toasts](https://developer.gnome.org/hig/patterns/feedback/toasts.html) page does:
-
-> Use Orders on an organization's orders page, where its staff manage the orders. To edit one order somewhere else, use Update Order. To show customers their own orders, use Customer Orders.
-
-### Guidelines
-
-Three to seven bullets that say what the app should do, as the HIG's do. Each one covers a decision the component leaves to the app, such as where to place it, what to rename, which actions to offer or what to do after a success. Link each to the prop or part that makes it possible. What the component does on its own, such as confirming a deletion, belongs in a task section instead.
-
-> - Open the order's page once it's created, through `getOrderHref` on the page. Staff usually add items next.
-
-A component whose parts aren't exported, such as a field's label and input, ends the section with the **anatomy**: the parts as a numbered list, in reading order, each named in words with a short phrase. A component made of exported parts gives its anatomy under Component parts instead.
-
-### Usage
-
-Start with one sentence on what the component needs. Link to Get started, and name anything beyond it. Then show the 25-to-50-line example, included from a real file ([§13](#13-code-examples)), and end with one sentence on what it does.
-
-### Component parts
-
-A component made of exported parts, whose root renders a tree of them given no children, has this section after Usage. Its two subsections are `###`s, so the page's "On this page" lists them:
-
-1. **Parts.** The **anatomy**: the parts as a numbered list, in reading order, each with its code name and a short phrase, or, for one that isn't exported, its name in words. A part that another page describes, such as a sheet's or a row's, is linked to that page instead of listed again.
-
-   > 1. `OrdersToolbar`: the search, the total and **New order**
-   > 2. `OrdersContent`: the orders, as a list
-   > 3. `OrdersPagination`: the pages, when there are more orders than fit
-
-2. **Default tree.** What the root renders given no children, as code only, from a region named `default-parts`: the whole tree, each part's own defaults written out. Say before it which parts render only sometimes, and when.
-
-### Tasks
-
-Give each task the user does a `##` section of its own. Name it with an imperative in sentence case: "Create an order", "Delete orders". Order the sections as users meet the tasks, the most common first.
-
-In each one:
-
-1. Say what the user does and what they see.
-2. Name the callback the component calls, and what it calls it with.
-3. Name the props that change it.
-4. Add a preview only when the behavior can be seen, and an example only when there's code to write.
-
-A component with parts ends its tasks with "Rearrange the parts": a line linking to its default tree under Component parts, then one customized version, with its preview.
-
-### States
-
-Give each state the component has a `###` of its own, in this order: loading, empty, busy, refused, can't load, no permission, signed out. Busy is while a request runs, refused is the API saying no, and can't load is a read that failed. Say when the state happens and what the user sees, and show it in a preview. A state's preview shows no code, unless the app has code to write for it.
-
-Under no permission, name the permission each action needs, and link to Roles and Permissions for the rest.
-
-### Accessibility
-
-1. Name the [APG](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern the component follows, and link to it.
-2. Give its keys in a table:
-
-   | Key | Action |
-   | --- | --- |
-   | <kbd>Space</kbd> | Selects the focused row |
-
-3. List what a screen reader announces: the names and roles, and what's read out and when.
-4. Say how the component lays out in a right-to-left language.
-
-Behavior that comes from a ui-kit component links to that component's page in ui-kit's docs instead of repeating it.
-
-### API reference
-
-These subsections, in this order, each a `###`:
-
-1. **Props.** One generated table per part ([§4](#4-the-api-reference-and-tsdoc)), under the part's name as a `####` in code style: the root first, then the other parts in reading order. Put a one-line purpose above each table. Say once, before the first table, that a part outside the root throws.
-2. **Hooks.** The hooks the component is built on, one line each, linked to their entries on the Hooks page.
-3. **Query keys.** The keys to prefetch for server rendering, linked to the Server Rendering page under Concepts.
-4. **Data slots.** A table of Element and `data-slot`, with any other data attribute the component sets.
-5. **Translation keys.** The generated table of Key, English and Shown. Then a line linking to the Translations page under Concepts.
-6. **Error codes.** Code and Message, for only the codes this component can receive. End with an "Anything else" row, whose message is the server's own, else the package's "Something went wrong" text. Then link to the Errors page under Concepts.
-
-### Related
-
-Two to five links: the components used beside it, the alternatives from When to use, the ui-kit component it's built on, the module it shows, and the concepts it relies on.
-
-### Throughout the page
-
-- The template's sections and the tasks are `##`. The subsections of Component parts, of States and of the API reference are `###`.
-- A page for something with nothing to see, such as a provider, keeps the template but leaves out Guidelines, the anatomy, Component parts, States and Accessibility. Its default preview shows what its hooks return.
+- **Description.** One sentence of 12 words or fewer that states the component's purpose, starting with a verb in the present tense, without the component's name. It's the same sentence as the component's TSDoc summary ([§4](#4-the-api-reference-and-tsdoc)): "Lists an organization's orders and lets its staff manage them."
+- **Top example.** The component as most apps render it, right under the description, as a preview with its code ([§12](#12-previews), [§13](#13-code-examples)).
+- **Previews note.** When the previews read or change data, one short callout under the top example says that a demo server answers them from memory, and who the signed-in user is.
+- **Usage.** No prose. Two code blocks: the imports, then the least JSX that renders the component.
+- **Composition.** For a component made of exported parts. "Use the following composition to build `Orders`:" then a `text` tree of every part, root first, drawn with `├──`, `│` and `└──`. One more sentence only for a part that also works alone.
+- **Examples.** A `##` each, named for what it shows, in sentence case: "Create an order", "Loading". The most common first, the states last, in this order: loading, empty, busy, refused, can't load, no permission, signed out. One or two sentences: the prop or part that does it, and what to try. Then its preview with its code. A behavior with nothing to show gets no section, since its prop's description covers it. Under no permission, name the permission each action needs, and link to Roles and Permissions.
+- **Accessibility.** One line naming the [APG](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern or the ui-kit component the behavior comes from, linked, then a Key/Action table of the keys the component adds. A sentence on what a screen reader announces only where users couldn't guess it.
+- **API reference,** with no prose above the tables, each a `###`: **Props** (one generated table per part that has props of its own ([§4](#4-the-api-reference-and-tsdoc)), under the part's name as a `####` in code style, the root first, then one line saying the other parts take the props of what they render), **Hooks** (one line each, linked to the Hooks page), **Query keys** (linked to the Server Rendering page), **Translation keys** (the generated table), **Error codes** (only this component's, ending with an "Anything else" row, whose message is the server's own, else the package's "Something went wrong" text).
+- **Related.** Two to five links, each the page's name alone.
+- **A provider's page** has the top example, showing what its hooks return, Usage, its examples, the API reference and Related.
 
 ## 11. Other page templates
 
@@ -497,14 +417,14 @@ Only when the project has a docs site. A preview is a live example in a page's `
 
 ### What gets a preview
 
-- **Each behavior a reader can see:** the default, each task whose result shows, and each state. Nothing gets a preview only to show code.
+- **Each behavior a reader can see:** the top example and each example section ([§10](#10-a-component-page)). Every preview has its code: a `PreviewCode` child, holding the code's `<include>`, adds Preview and Code tabs above the frame.
 - **What it renders:** the example component whose region the page includes, inside the product's demo provider, `<App>Demo`, and nothing else.
 - **A state's preview** sets the demo server's option for that state, such as `loading` or a list of refusals. It never mocks anything inside the component.
-- **The sentence before it** says what to try, "Select two orders, then delete both.", or, for a state, how the preview is set up to show it.
+- **The sentence before it** names the prop or part that does it and says what to try: "Select two orders, then delete both."
 
 ### Names and files
 
-- Name a preview `<App><Page><Section>Demo`: the product's name, then the page's and the section's names, in Pascal case, each word capitalized and joined: `CreateAnOrder`. The Orders page's "Create an order" section is shown by `<App>OrdersCreateAnOrderDemo`, its "Can't load" state by `<App>OrdersCantLoadDemo`, and its default preview by `<App>OrdersDemo`.
+- Name a preview `<App><Page><Section>Demo`: the product's name, then the page's and the section's names, in Pascal case, each word capitalized and joined: `CreateAnOrder`. The Orders page's "Create an order" section is shown by `<App>OrdersCreateAnOrderDemo`, its "Can't load" state by `<App>OrdersCantLoadDemo`, and its top example by `<App>OrdersDemo`.
 - Export it from `docs-examples/src/<app>-ui/<page>.tsx`, where `<page>` is the page's file name, and list it in `DOCS_COMPONENTS`. The smoke test renders every preview on that list.
 
 ### Behavior
@@ -535,12 +455,12 @@ Only when the project has a docs site. Every code example is real code that comp
 - **`docs-examples/`**, a private workspace that holds the examples the pages include:
   - `src/<app>/<page>.ts` holds the plugin's examples for one page, each a region, with its test beside it, which runs it against an API on the memory adapter and checks what it returns. A page with many tasks has a folder, `src/<app>/<page>/`, with a file per part of the page.
   - `src/<app>-ui/<page>.tsx` holds a component page's previews and the regions they render.
-  - `src/usage/<page>.tsx` holds a component page's Usage example, whole.
-  - `src/demo/` holds the demo provider and its cast.
+  - `src/usage/<page>.tsx` holds a component page's Usage code: an `import` region around its imports, and a `usage` region around the JSX it returns.
+  - `src/demo/` holds the demo provider and its cast, and `src/demo/<page>.tsx` a component page's top example, whole.
   - `src/test/` holds the harness: a client signed in to the sample API, and helpers that compare what a call returns whole.
   - `lib/` holds the sample API, with the plugin registered as Get started does, and its generated client, which a test generates again and compares.
 - **The example app's files.** Code that can't run in a preview, such as the server's configuration, the generated client or a route loader, is included from the example app's files, which run against a real server.
-- **Typed into the page.** Only what no file can hold: a shell command, an environment variable's line in `.env`, or a single prop or option mentioned in a sentence (`` `pageSize={10}` ``). Never a code block that a file could hold.
+- **Typed into the page.** Only what no file can hold: a shell command, an environment variable's line in `.env`, a single prop or option mentioned in a sentence (`` `pageSize={10}` ``), or a Composition tree. Never a code block that a file could hold.
 
 Mark a region with `// #region <name>` and `// #endregion` comments. Name it after the section that shows it, in kebab case, without punctuation: "Create an order" is `create-an-order`, "Can't load" is `cant-load`. A Reference entry's example is the region named after its export, such as `// #region useOrders`: wrap a page's region in one when it shows the same thing, rather than writing the example twice, since regions nest. A state whose preview shows no code needs no region.
 
@@ -561,8 +481,9 @@ Always pass `cwd`, so the path starts from `landing/` and doesn't change when a 
 
 ### What a snippet shows
 
-- **The Usage example** is ready to copy: its imports and the whole component, 25 to 50 lines. It's a file of its own, with nothing else in it, included whole and titled with its name: `<include cwd lang="tsx" meta='title="orders.tsx"'>../docs-examples/src/usage/orders.tsx</include>`. Its JSDoc is written for the reader, and its preview wraps it in the demo provider.
-- **A task's snippet** shows only the call, the option, the element or the props the task changes, in five to 15 lines, without imports.
+- **The top example** is ready to copy: its imports and the whole component. It's a file of its own, included whole in the top preview's `PreviewCode` and titled with its name: `<include cwd lang="tsx" meta='title="orders.tsx"'>../docs-examples/src/demo/orders.tsx</include>`. Its JSDoc is written for the reader, and its preview wraps it in the demo provider.
+- **The Usage code** is the least that renders the component, 15 lines or fewer: its `import` region, then its `usage` region, which may sit inside the `return (` around the JSX alone, since the include dedents it. Each is included on its own, with no prose.
+- **An example's snippet** shows only the call, the option, the element or the props the example changes, in five to 25 lines, without imports.
 - **One sentence comes first.** Say what the example does and what it needs. When a snippet is part of a larger file, say what's around it.
 - **The preview comes first, then its code.** The reader sees the result, then how to get it. A plugin example's result comes after its code: what the call returns, as its test checks it, in a `json` block or a sentence.
 - **The shown part is contiguous.** A region can't skip lines, so write the example with the part to show in one piece. Wiring that exists only for the test or the preview, such as the harness, `<App>Demo` or a demo organization's id, stays outside the region.
