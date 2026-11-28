@@ -53,7 +53,7 @@ Write like a colleague helping someone out: friendly, direct and respectful.
 
 - **Get to the point.** Put the key information first, where it's seen first. Make steps and choices obvious, and give everything needed up front.
 - **Talk like a person.** Use everyday words and contractions. Explain a term instead of relying on jargon, and spell out an acronym the first time a page uses it, unless it's one every reader knows, such as API, URL, HTTP, HTML, CSS, JSON, SVG, SQL, JWT, OAuth, CLI, MDX, TSDoc, ARIA or WCAG.
-- **Keep it simple.** Write short sentences that are easy to scan. Layer the information, so a reader can stop once they've found what they need.
+- **Keep it simple.** Say the least that lets the reader do the task, on every page: a module or component page, a concept page, Get started, the host app's docs and a Reference page's intro alike. Open each section with its point, in a sentence or two of short sentences, so a reader can stop once they've found what they need. Leave out what the code beside it, that code's comments, a generated table or a linked page already says, and never say a thing twice in other words.
 
 Assume the reader knows TypeScript, React and HTTP, at varying levels. Don't assume they know the product's internals: a page names the endpoint, the option, the component or the command, never the file that implements it. A component page's readers skim ([§10](#10-a-component-page)): they look at the top example and its code, then jump to the example or the reference they need.
 
@@ -383,7 +383,7 @@ The plugin's options are one table, on the Reference group's Plugin options page
 
 ### Related
 
-Two to five links: the modules it reads, its components and pages, and the concepts it relies on.
+Two to five links: the modules it reads, its components and pages, and the concepts it relies on. Each link is the page's name alone.
 
 ## 10. A component page
 
@@ -420,7 +420,7 @@ A ready-made page has a page of its own in the Pages group, on the same template
 
 Only when the project has a docs site.
 
-- **A concept page:** the description, one sentence of 10 to 12 words, then a `##` per topic, each opening with its key point. It explains once what several pages share, so they link to it instead of repeating it, and it links back to them.
+- **A concept page:** the description, one sentence of 10 to 12 words, then a `##` per topic, each its key point in a sentence or two, then its code. It explains once what several pages share, so they link to it instead of repeating it, and it links back to them.
 - **A Reference page:** generated entries ([§4](#4-the-api-reference-and-tsdoc)), grouped under `##` headings, with one paragraph at the top on what the page covers.
 - **An Operations page:** the description, then the host app's doc of the same subject, included whole ([§7](#7-the-host-apps-docs)).
 
@@ -523,7 +523,7 @@ Always pass `cwd`, so the path starts from `landing/` and doesn't change when a 
 
 Always:
 
-- [ ] **Writing.** Short sentences, "you" for the reader and "users" for theirs, sentence-case headings, and the words of the word list ([§1](#1-voice-and-tone) to [§3](#3-formatting-and-typography)).
+- [ ] **Writing.** A sentence or two per section, with nothing its code or a linked page already says, short sentences, "you" for the reader and "users" for theirs, sentence-case headings, and the words of the word list ([§1](#1-voice-and-tone) to [§3](#3-formatting-and-typography)).
 - [ ] **TSDoc.** Every export, prop, option and endpoint documented to [§4](#4-the-api-reference-and-tsdoc)'s rules, defaults in `@defaultValue`, error codes in the description, each locale key with its comment, and anything exported that apps don't use tagged `@internal`.
 - [ ] **Deprecations.** Each names its replacement and its version ([§5](#5-deprecations)).
 - [ ] **Commands.** Each labeled with who runs it, and checked against the `package.json` or the CLI's help ([§6](#6-commands)).
