@@ -320,6 +320,19 @@ Each step's code comes from the example app's files ([§13](#13-code-examples)).
 - The first mention of another component, module or page links to its page.
 - A component, a page or an endpoint of better-api or of a UI kit links to that project's docs, with an absolute URL, since `/docs/<page>` leads to this site's own page. Never copy their pages here: a component the product reuses from a kit gets no page of its own.
 
+### Shared parts
+
+`landing/` builds on `@betterapi/docs`, which the better-api docs sites share, and never keeps a copy of what it holds. A fix to one of them goes to better-api's `packages/docs`, so every site gets it.
+
+| Entry | What `landing/` takes from it |
+| --- | --- |
+| `@betterapi/docs/mdx` | The remark plugins `docs.config.ts` runs: `remarkApiReference` for the Reference pages, with `entries` naming the plugin's and the UI package's modules (an `<api-reference>` names one with `package`) and `previews` the UI package's preview prefix ([§12](#12-previews)); `remarkPluginTables` for the endpoints, errors and schema tables; `remarkLocaleTables` for the translation keys and error codes tables; `remarkReferenceTypeTable` with `FIELDS_TABLE`; and the type-table generators |
+| `@betterapi/docs/search` | `createDocsSearch(source)`, which `/api/search` answers with: the index is built once, and a page whose title is the query comes first |
+| `@betterapi/docs/source` | `createDocPageReader(source)`, the docs route's page data |
+| `@betterapi/docs/type-table` | `TypeTable`, what an `<auto-type-table>` compiles to |
+
+What stays in `landing/` is the project's own: the layout and its links, the MDX components with `Preview` and the previews, the routes, the styles, and the Vite config.
+
 ## 9. A module page
 
 Only when the project has a docs site. Every module of the plugin has a page, and every module page follows this template, in this order. Leave out a section that doesn't apply; never keep one that says "None".
