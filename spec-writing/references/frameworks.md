@@ -31,11 +31,12 @@ Record the choice and its reason in the spec's Decisions table.
 
 ## What changes in the spec with the framework
 
-For a framework that renders the kits, only the host app and the example app change; the plugin, the UI package, the docs site and the rules don't. The options above say what the other frameworks change. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
+For a framework that renders the kits, only the host app, and the example app *(if example app)*, change; the plugin, the UI package, the docs site and the rules don't. The options above say what the other frameworks change. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
 - the host app's composition file, and where the API handler mounts;
 - the route table, page guards, and how server rendering reads data in-process;
-- the example app;
-- e2e, which runs against the example.
+- the host app's e2e mode: how the dev server serves the e2e API in place of the deployment's;
+- the example app *(if example app)*;
+- e2e, which starts and drives the host app in its e2e mode.
 
 ## Mounting the API
 

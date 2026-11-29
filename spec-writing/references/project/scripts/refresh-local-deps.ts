@@ -24,9 +24,9 @@
  *
  * `--root` names the directory whose `bun.lock` and `node_modules` to
  * refresh, resolved from the working directory; it defaults to the
- * repository's root. An example app outside the workspace keeps a lockfile of
- * its own, and refreshes it with `bun ../../scripts/refresh-local-deps.ts
- * --root .`.
+ * repository's root. An app outside the workspace, such as the example app
+ * when there is one, keeps a lockfile of its own, and refreshes it with
+ * `bun ../../scripts/refresh-local-deps.ts --root .`.
  */
 
 import { lstat, readdir, rm } from "node:fs/promises";

@@ -1,6 +1,6 @@
 # Code standard
 
-How every file is written: the plugin, the UI package, the host app, tests, the example and the scripts. Readable first, then fast, never clever. [architecture.md](architecture.md) says where code goes. Each kind of file has its own rules on top of these: [plugin-writing.md](plugin-writing.md) for the plugin; [ui-writing.md](ui-writing.md) for components, with accessibility, usability, styling, locales, server rendering, React, re-renders and performance; [testing.md](testing.md) for tests; [docs-writing.md](docs-writing.md) for TSDoc and the docs; and [security-practices.md](security-practices.md) for code that guards a boundary.
+How every file is written: the plugin, the UI package, the host app, tests, the example app when the spec has one, and the scripts. Readable first, then fast, never clever. [architecture.md](architecture.md) says where code goes. Each kind of file has its own rules on top of these: [plugin-writing.md](plugin-writing.md) for the plugin; [ui-writing.md](ui-writing.md) for components, with accessibility, usability, styling, locales, server rendering, React, re-renders and performance; [testing.md](testing.md) for tests; [docs-writing.md](docs-writing.md) for TSDoc and the docs; and [security-practices.md](security-practices.md) for code that guards a boundary.
 
 ## Contents
 - [1. Style](#1-style)

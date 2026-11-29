@@ -9,7 +9,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 - Drop an element only when its tangle can't happen in this product, and record why in the spec's Decisions table.
 - Rename to fit the domain. `domain/` can take the domain's own name, for example.
 
-**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), the landing page (which the interview asks about too), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
+**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), the landing page or the example app (which the interview asks about too), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
 
 ## Words used here
 
@@ -39,7 +39,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 7. [Plugin internal design (spec §9.5 and §9.6)](#7-plugin-internal-design-spec-95-and-96)
 8. [Files, activity and notifications (spec §9)](#8-files-activity-and-notifications-spec-9)
 9. [UI architecture (spec §9)](#9-ui-architecture-spec-9)
-10. [Host app, example, docs, e2e (spec §9)](#10-host-app-example-docs-e2e-spec-9)
+10. [Host app, e2e, example, docs (spec §9)](#10-host-app-e2e-example-docs-spec-9)
 
 ## 1. Principles (spec §9.1)
 
@@ -76,26 +76,33 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 ├── apps/
 │   └── <app>-app/                      @<scope>/<app>-app: the <framework> host
 │       ├── docs/                       the app's own docs: deploy, configure, operate, support
-│       ├── src/…                       the API instance (plugins in fold order), the API mount, the typed
-│       │                               client, kit screens on routes, layouts, page guards
+│       ├── src/…                       the API mount, the typed client, kit screens on routes, layouts,
+│       │                               page guards
+│       ├── src/server/                 compose<App>API: the plugins in fold order, over the dependencies
+│       │                               a deployment passes
+│       ├── src/lib/api.server.ts       the deployment's API: compose<App>API over the environment's
+│       ├── src/e2e/                    the e2e mode's API: compose<App>API over memory and fakes, seeded
 │       ├── src/landing/                the landing page at / (if landing page)
 │       └── scripts/                    migrate, scheduled sweep, seed, bootstrap, and screenshots
 │                                       (if landing page)
 ├── packages/
 │   ├── <app>-plugin/                   @<scope>/<app>-plugin: every rule, model, operation, error code
 │   └── <app>-ui/                       @<scope>/<app>-ui: every screen and component of the product
+├── e2e/                                Playwright tests of the host app, in its e2e mode
 ├── examples/
-│   └── <app>-ui-example/               standalone app installing both packages from the registry
-├── e2e/                                Playwright tests of <app>-ui on the example
+│   └── <app>-ui-example/               a showcase installing both packages from the registry
+│                                       (if example app)
 ├── docs/, docs-examples/, landing/     the docs site (if docs site)
 └── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
-- **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `knowledge/docs-writing.md` doesn't add it back. `knowledge/docs-writing.md` still governs TSDoc and the host app's own docs.
-- **The landing page** (`apps/<app>-app/src/landing/`, [§10](#10-host-app-example-docs-e2e-spec-9)) is the product's own marketing, so it's the host app's, not `<app>-ui`'s, and `knowledge/landing-page.md` says how it's built. When the user chose no landing page, the Decisions table records it as off. It's a different thing from the docs site's `landing/` folder.
+- **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-e2e-example-docs-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `knowledge/docs-writing.md` doesn't add it back. `knowledge/docs-writing.md` still governs TSDoc and the host app's own docs.
+- **The example app** (`examples/<app>-ui-example`, [§10](#10-host-app-e2e-example-docs-spec-9)) is in the layout only when the user asked for it in the interview. Without it, the spec's Decisions table records it as off, as it does the docs site, and nothing exists only for it: no `examples/`, no mention in the root's workspaces, scripts or typecheck, no `bunfig.toml` with `linkWorkspacePackages = false`, and no catalog entries for the project's own packages. The browser tests drive the host app either way.
+- **The landing page** (`apps/<app>-app/src/landing/`, [§10](#10-host-app-e2e-example-docs-spec-9)) is the product's own marketing, so it's the host app's, not `<app>-ui`'s, and `knowledge/landing-page.md` says how it's built. When the user chose no landing page, the Decisions table records it as off. It's a different thing from the docs site's `landing/` folder.
 - Versions live in the root `catalog`, and are referenced as `catalog:`.
 - The plugin uses the `zod`, `better-call` and `@better-fetch/fetch` versions that better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
-- Importing another package by name loads its built `dist`, in tests and the typecheck just as in an app. So a package is built before the packages that import it are tested.
+- Importing another package by name loads its built `dist` in tests and the typecheck. So a package is built before the packages that import it are tested.
+- The host app is the exception. It links the packages as workspaces, and each package's `exports` leads with a `@<app>/source` condition pointing at its `src/`, which the host app's Vite resolves on the client and the server. So its dev server, and e2e on it, run the packages' source, and a package change needs no build or republish. `scripts/local-registry.ts` strips the condition from what it publishes.
 - Packages install from a local Verdaccio registry (`http://localhost:4873`). `scripts/local-registry.ts` publishes to it, and `scripts/refresh-local-deps.ts` picks up a republish.
 
 ## 3. Dependency rules (spec §9.3)
@@ -108,6 +115,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 | The plugin's browser subpaths: `/domain`, `/constants`, `/policies`, `/errors`, `/validators`, `/access`, `/types`, `/client` | What the folder table below allows | Server code, a database adapter package, a driver, Node built-ins: these subpaths ship to browsers |
 | `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter package, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
+| `e2e/` | Playwright, and the host app's `src/e2e/seeded-accounts.ts`, which imports nothing | The rest of the host app, the packages' internals |
 
 **Inside the plugin.** The plugin is laid out like better-api's own plugins (`knowledge/plugin-writing.md`), with the product's own folders, and `knowledge/architecture.md`'s "Inside the plugin" says what each holds. Every import must pass two checks, and the check also fails on any cycle:
 1. **Folder order.** A folder imports only what its row in the table below allows. The rows run from what changes least to the composition root, so "everything above" means every earlier row. Each row also names the building blocks the folder may reach ([A6](#1-principles-spec-91)).
@@ -215,6 +223,7 @@ export const api = betterAPI({
 });
 ```
 
+- **One composition.** The instance is the body of one function, `compose<App>API(dependencies)` in `apps/<app>-app/src/server/`, whose dependencies are what varies by deployment: the database, the storage driver *(if files)*, the payment provider adapter *(if billing)*, the mailer, the vendor callbacks and the rate limits. `src/lib/api.server.ts` calls it with the deployment's, read from the environment, and the e2e mode with memory and fakes ([§10](#10-host-app-e2e-example-docs-spec-9)). So the deployment and the browser tests run the same plugins in the same order, and a plugin added for one reaches the other.
 - **Order.** The product plugin comes after every plugin whose options its `init` reads or extends. activity comes last.
 - **The host contract** is one numbered list in the spec, and nothing outside it is required ([A8](#1-principles-spec-91)):
   1. register the plugins in order;
@@ -297,7 +306,7 @@ Everything else is a constant or a tenant setting.
 - **Mobile and print** requirements, per screen.
 - **Labels for organization-ui's `PermissionsSelector`** need a public labels API, which building-blocks.md lists as a [known gap](building-blocks.md#known-gaps). Until it lands, it's an upstream dependency in §13.3, and the product never writes the kit's translation keys.
 
-## 10. Host app, example, docs, e2e (spec §9)
+## 10. Host app, e2e, example, docs (spec §9)
 
 - **Routes.** Each page passes its tenant's id to every operation. The session's active organization is never used.
   - *(if landing page)* `/`, the landing page of the spec's §5, public and server-rendered or prerendered, whose primary action leads where that subsection says, and becomes "Open `<App>`" for a signed-in visitor. Without a landing page, `/` sends a visitor to sign in;
@@ -313,7 +322,11 @@ Everything else is a constant or a tenant setting.
   - `migrate`: better-api's migrations, activity's indexes *(if audit)*, `get<App>Migrations()`;
   - `scheduled`: the sweeps;
   - `seed`: a demo tenant with an account per role, whose records are the domain demo data the landing page shows *(if landing page)*;
-  - *(if landing page)* `screenshots`: captures the product frames the landing page shows from the example app with Playwright, so a changed screen reaches the page in one command;
+  - *(if landing page)* `screenshots`: captures the product frames the landing page shows from the host app in its e2e mode with Playwright, so a changed screen reaches the page in one command;
   - `bootstrap <email>`: the first platform admin *(if platform admin)*, the operator organization, the billing project *(if billing)*.
-- **`examples/<app>-ui-example`:** a standalone app installing the published packages, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. `e2e/` drives it with Playwright, including keyboard and 320 px checks.
+- **The e2e mode.** `apps/<app>-app/src/e2e/api.server.ts` calls `compose<App>API` ([§6](#6-server-composition-and-the-host-contract-spec-94)) over the memory adapter, memory storage *(if files)*, billing's fake payment provider *(if billing)* and fake vendor callbacks, and seeds the fresh database when the server starts, reusing the steps of the host's own `seed` and `bootstrap` scripts. `vite dev --mode e2e` serves it wherever the app imports `src/lib/api.server.ts`, through a small pre-resolve plugin in `vite.config.ts` that's active only in that mode, so the production build never holds the fakes.
+  - The seeded accounts live in `src/e2e/seeded-accounts.ts`, which imports nothing. `e2e/` imports it, the one import of the host app allowed, and only from `e2e/`.
+  - *(if billing)* The fake provider's hosted pages, such as checkout and the portal, are plain HTML that the e2e API's handler serves under the API mount, not routes in the app's route tree.
+- **`e2e/`** drives the host app in its e2e mode with Playwright, including keyboard and 320 px checks. Playwright's `webServer` starts it (`cwd: ../apps/<app>-app`, `vite dev --mode e2e`) on a port of its own, apart from the dev server's. The host app runs the packages from source ([§2](#2-monorepo-layout-spec-92)), so a package change reaches e2e with no build or republish.
+- *(if example app)* **`examples/<app>-ui-example`:** a standalone showcase installing the published packages from the local registry, as an outside app would, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. It's for trying the packages by hand; `e2e/` never drives it.
 - *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `knowledge/docs-writing.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

@@ -113,7 +113,7 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
 - **9.5** the plugin's internal design;
 - **9.6** the operation catalog.
 
-Each holds what the architecture.md section naming it says. Then, numbered on, one subsection each for: file storage *(if files)*, the activity declaration *(if audit)*, notifications, UI architecture, the host app, the example app and e2e, and the docs site *(if docs site)*, from the architecture.md sections headed "(spec §9)". A subsection whose part is out of scope is left out.
+Each holds what the architecture.md section naming it says. Then, numbered on, one subsection each for: file storage *(if files)*, the activity declaration *(if audit)*, notifications, UI architecture, the host app and its e2e mode, e2e, the example app *(if example app)*, and the docs site *(if docs site)*, from the architecture.md sections headed "(spec §9)". A subsection whose part is out of scope is left out.
 
 **10. Non-functional requirements**
 - Security, privacy, safety (if the domain has any), performance (a table of targets), scalability, retention and deletion, availability and recovery, devices, accessibility and internationalization, auditability, quality and testing, observability (metrics, logs, alerts, debugging).
@@ -125,7 +125,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 
 **12. Phased roadmap**
 - Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations themselves are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
-- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the example and e2e, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
+- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the host app's e2e mode and e2e, the example app *(if example app)*, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
 - Later phases.
 - A one-paragraph "not in v1" summary.
 

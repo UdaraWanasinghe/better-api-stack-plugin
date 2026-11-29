@@ -95,7 +95,7 @@ Write the words before designing anything. A beautiful page with a weak message 
 
 The product is the best argument for itself. Show it, real and working, more than you describe it.
 
-- **Real screens, not mockups of screens.** Render the product's own components from `<app>-ui` with seeded demo data, or use screenshots captured from the example app with Playwright. A hand-drawn imitation of the UI drifts from the product and looks like every other.
+- **Real screens, not mockups of screens.** Render the product's own components from `<app>-ui` with seeded demo data, or use screenshots captured with Playwright from the host app in its e2e mode, over its seeded data. A hand-drawn imitation of the UI drifts from the product and looks like every other.
 - **Real demo data.** Names, amounts and records a buyer in the domain would recognize, written for the page, never lorem ipsum or "John Doe". It's the seed script's demo tenant, or a fixture beside it.
 - **Show the moment that matters.** Crop and frame each visual on the one thing its section claims: the conflict caught, the invoice sent, the chart that answers the question. A full screen at thumbnail size shows nothing.
 - **Interactive where it convinces.** With the product-in-the-hero pattern, the demo runs the real components against the fake API `<app>-ui` tests with, in the browser, so it needs no account and writes nothing.

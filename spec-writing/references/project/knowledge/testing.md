@@ -29,7 +29,7 @@ A test earns its place by failing on a real regression, and only then.
 - `bun:test`, never another runner. Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
 - A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
 - Tests run with `bun test --isolate`, which each package's `test` script runs: each file gets a fresh global object, so a module mock, a stubbed global or a singleton one file leaves behind can't change another's result.
-- An import of another package by name loads its built `dist`, as an app's would. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
+- An import of another package by name loads its built `dist`. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
 - Split a file past about 600 lines, by subject.
 
 ## 3. Assertions
@@ -112,7 +112,9 @@ When the project has a docs site, `docs-examples/` tests every example the pages
 
 ## 7. Browser tests
 
-`e2e/` drives the example app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the journeys of SPEC §6, as §12's acceptance walkthrough runs them, each with the keyboard alone, and at 320 CSS pixels wide.
+`e2e/` drives the host app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the journeys of SPEC §6, as §12's acceptance walkthrough runs them, each with the keyboard alone, and at 320 CSS pixels wide.
+
+Playwright's `webServer` starts the host app in its e2e mode, `vite dev --mode e2e` from `apps/<app>-app`, on a port of its own apart from the dev server's. That mode composes the deployment's plugins over the memory adapter and fakes for the vendors, and for the payment provider when the spec has billing, and seeds a fresh database at startup, so a test signs in an account from `src/e2e/seeded-accounts.ts` and builds the rest through the UI. The host app runs the packages from source, so a package change needs no build or republish before e2e. The example app, when the spec has one, is never what e2e drives.
 
 The landing page, when the spec has one, is the host app's, so its browser test drives the host app: `/` renders without a session, its primary action reaches the target SPEC §5 names, a signed-in visitor sees "Open" instead, and the keyboard and 320 px checks pass. Its look is checked by the screenshot passes of `knowledge/landing-page.md` §8, not by pixel comparisons.
 

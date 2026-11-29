@@ -8,7 +8,7 @@ The product is built on better-api, and on the UI packages built on it: ui-kit, 
 | --- | --- | --- |
 | `packages/<app>-plugin/`, `packages/<app>-ui/` | The TSDoc of every export, and each endpoint's OpenAPI metadata ([§4](#4-the-api-reference-and-tsdoc)) | Always |
 | `apps/<app>-app/docs/` | The host app's docs: deploy, configure, operate, support ([§7](#7-the-host-apps-docs)) | Always |
-| `examples/<app>-ui-example/` | The example app, which runs against a real server | Always |
+| `examples/<app>-ui-example/` | The example app, a standalone showcase that installs the published packages | With an example app |
 | `docs/` | The site's pages, in MDX ([§8](#8-the-site)) | With a docs site |
 | `landing/` | The docs site: Fumadocs, on TanStack Start and Vite | With a docs site |
 | `docs-examples/` | Every code example and preview the pages show, compiled and tested ([§13](#13-code-examples)) | With a docs site |
@@ -305,7 +305,7 @@ Numbered steps, in Fumadocs' `Steps`, from nothing to a page on the screen:
 6. Import the stylesheet.
 7. Render a page, and check it works: what the reader should see.
 
-Each step's code comes from the example app's files ([§13](#13-code-examples)).
+Each step's code comes from the host app's files ([§13](#13-code-examples)).
 
 ### Order, file names and URLs
 
@@ -457,7 +457,7 @@ Every preview uses one cast, kept in the demo provider:
 - Invented organizations with neutral names. No names from films, books or television.
 - People with English names, women and men.
 - One signed-in user throughout.
-- The same cast in the example app's seed data, so the app and the docs tell one story.
+- The same cast in the host app's seed data, so the app and the docs tell one story.
 
 ## 13. Code examples
 
@@ -472,7 +472,7 @@ Only when the project has a docs site. Every code example is real code that comp
   - `src/demo/` holds the demo provider and its cast, and `src/demo/<page>.tsx` a component page's top example, whole.
   - `src/test/` holds the harness: a client signed in to the sample API, and helpers that compare what a call returns whole.
   - `lib/` holds the sample API, with the plugin registered as Get started does, and its generated client, which a test generates again and compares.
-- **The example app's files.** Code that can't run in a preview, such as the server's configuration, the generated client or a route loader, is included from the example app's files, which run against a real server.
+- **The host app's files.** Code that can't run in a preview, such as the server's configuration, the generated client or a route loader, is included from the host app's files, which run against a real server.
 - **Typed into the page.** Only what no file can hold: a shell command, an environment variable's line in `.env`, a single prop or option mentioned in a sentence (`` `pageSize={10}` ``), or a Composition tree. Never a code block that a file could hold.
 
 Mark a region with `// #region <name>` and `// #endregion` comments. Name it after the section that shows it, in kebab case, without punctuation: "Create an order" is `create-an-order`, "Can't load" is `cant-load`. A Reference entry's example is the region named after its export, such as `// #region useOrders`: wrap a page's region in one when it shows the same thing, rather than writing the example twice, since regions nest. A state whose preview shows no code needs no region.
@@ -515,7 +515,7 @@ Always pass `cwd`, so the path starts from `landing/` and doesn't change when a 
 
 ### Checks
 
-- **Compiled.** `bun run typecheck` checks every example: `docs-examples`' through its own typecheck, the example app's through its own.
+- **Compiled.** `bun run typecheck` checks every example: `docs-examples`' through its own typecheck, the host app's through its own.
 - **Tested.** `docs-examples`' tests run every plugin example that can run on the memory adapter, and check the `data` or the `error` it returns. An example that needs a real database or a browser is compiled only, and says so in its file. A smoke test, `docs-examples/src/demos.test.tsx`, renders every preview in happy-dom and fails on an error thrown or logged to the console.
 - **Pages build.** `bun run --cwd landing build` fails on an `<include>` of a region that doesn't exist, and on a page with an element left unprocessed.
 

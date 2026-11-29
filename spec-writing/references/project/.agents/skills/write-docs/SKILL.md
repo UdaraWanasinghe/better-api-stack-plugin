@@ -53,7 +53,7 @@ Apply the guide to the requested scope. The parts that look wrong when missed:
 - **A change to deploying, configuring or running the app** reaches `apps/<app>-app/docs/` in the same commit (§7).
 - **A component page follows §10's layout,** like shadcn/ui's: the top example with its code, Usage (the imports and the least JSX, no prose), Composition, one `##` per example with its preview and code, Accessibility, API reference, Related. A sentence or two per section, since readers skim.
 - **With a docs site, a page's text and its previews are one change.** Each preview is in `DOCS_COMPONENTS`, named `<App><Page><Section>Demo`, with its code in a `PreviewCode` and the sentence before it saying what to try (§12).
-- **With a docs site, code is included, never typed into a page**: a `// #region <section-slug>` in `docs-examples/src` or the example app's files, included with `<include cwd>` (§13). Write the code itself with `write-code`, and `unslop`'s rules for examples.
+- **With a docs site, code is included, never typed into a page**: a `// #region <section-slug>` in `docs-examples/src` or the host app's files, included with `<include cwd>` (§13). Write the code itself with `write-code`, and `unslop`'s rules for examples.
 
 ## 4. Check it
 

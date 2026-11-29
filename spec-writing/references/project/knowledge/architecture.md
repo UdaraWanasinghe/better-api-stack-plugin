@@ -12,12 +12,13 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: lifecycles, transitions, what a status means. They import no package, and the browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
 | UI | `packages/<app>-ui` | Every screen and component of the product, reading the plugin through the typed client |
-| Host app | `apps/<app>-app` | The wiring: the API instance and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, and its scripts (migrate, scheduled, seed, bootstrap). No business rule, no database call outside better-api, no endpoint besides the mount |
-| Example and e2e | `examples/<app>-ui-example`, `e2e/` | A standalone app that installs the published packages, and the browser tests that drive it |
+| Host app | `apps/<app>-app` | The wiring: the API instance, composed in one function, and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, its scripts (migrate, scheduled, seed, bootstrap), and its e2e mode: the same composition over memory and fakes, seeded, which `vite dev --mode e2e` serves. No business rule, no database call outside better-api, no endpoint besides the mount |
+| Browser tests | `e2e/` | The Playwright tests, which start the host app in its e2e mode and drive it |
+| Example app, when the spec has one | `examples/<app>-ui-example` | A standalone showcase that installs the published packages from the local registry, with a route per page and a gallery of component states. The browser tests never drive it |
 | Docs site, when the spec has one | `docs/`, `docs-examples/`, `landing/` | The pages, and the samples and previews they include |
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
 
-Imports go downward only: building blocks, constants and domain, the plugin, the UI, the host app. The UI imports only the plugin's browser subpaths, never its server entry. Nothing imports the host app, the example or e2e. SPEC §9.3's package table is the exact rule, and Biome's `noRestrictedImports` and `deps:check` both enforce it.
+Imports go downward only: building blocks, constants and domain, the plugin, the UI, the host app. The UI imports only the plugin's browser subpaths, never its server entry. Nothing imports the host app, the example app or e2e, except that `e2e/` imports the host app's `src/e2e/seeded-accounts.ts`, which imports nothing. SPEC §9.3's package table is the exact rule, and Biome's `noRestrictedImports` and `deps:check` both enforce it.
 
 ## Where a piece goes
 
@@ -238,4 +239,4 @@ Imports go downward: `lib`, `hooks`, `components/shared/`, the component folders
 - **The plugin:** `.` for the server, and the browser subpaths `/client`, `/types`, `/errors`, `/constants`, `/domain`, `/policies`, `/validators` and `/access`, which ship to browsers and so import no server code, database adapter or Node built-in. `/testing` is for tests only. [plugin-writing.md](plugin-writing.md) §1 lists what a plugin's subpaths hold; `/domain` holds the pure domain logic, `/policies` the policies, and `/testing` the test instance.
 - **The UI package:** one entry, which re-exports every component folder's `index.ts`, the hooks, the provider and the public types.
 - **Every export is public API.** What an app doesn't use is tagged `@internal` ([docs-writing.md](docs-writing.md) §4), and a removed export is a breaking change.
-- **An import of another package by name loads its built `dist`,** in tests and the typecheck as in an app. Build a package after changing it, before testing the packages that import it.
+- **An import of another package by name loads its built `dist`,** in tests and the typecheck. Build a package after changing it, before testing the packages that import it. The host app is the exception: each package's `exports` leads with a `@<app>/source` condition pointing at its `src/`, which the host app's Vite resolves, so its dev server and e2e run the packages' source with no build.

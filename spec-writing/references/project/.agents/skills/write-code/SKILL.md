@@ -1,6 +1,6 @@
 ---
 name: write-code
-description: Writes and edits the product's code (the UI package's components, hooks, lib, locales and tests, the host app's wiring, routes, layouts, scripts and landing page, the example app, the browser tests and the workspace scripts) the way a React and TypeScript expert would, to knowledge/code-standard.md and the rules for its kind, handing plugin work to plugin-writing and docs to write-docs, then checks it with Biome, the typecheck, the tests, the checklists and a cold read. Use whenever you write or change code in this repository, before you call the change done.
+description: Writes and edits the product's code (the UI package's components, hooks, lib, locales and tests, the host app's wiring, routes, layouts, scripts, landing page and e2e mode, the example app when the spec has one, the browser tests and the workspace scripts) the way a React and TypeScript expert would, to knowledge/code-standard.md and the rules for its kind, handing plugin work to plugin-writing and docs to write-docs, then checks it with Biome, the typecheck, the tests, the checklists and a cold read. Use whenever you write or change code in this repository, before you call the change done.
 metadata:
   internal: true
 ---
@@ -28,7 +28,8 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 | A component's test | `components/teams-page/teams-page.test.tsx` and its `teams-page.cases.tsx`, on the harness in `test/` ([`knowledge/testing.md`](../../../knowledge/testing.md) §5) |
 | A server render's test | `components/members/members.server.test.tsx` |
 | A browser test | `e2e/tests/teams.e2e.ts` (testing.md §7) |
-| An example app page | `examples/organization-ui-example/src/routes/_console.$slug.teams.index.tsx`, listed in `src/lib/navigation.ts` |
+| The host app's e2e mode: its API, fakes and seed | SPEC §9's host app subsection for what it holds. It has no twin outside the repository |
+| An example app page, when the spec has one | `examples/organization-ui-example/src/routes/_console.$slug.teams.index.tsx`, listed in `src/lib/navigation.ts` |
 | The host app's mount, providers, routes and layouts | SPEC §9.4 and §10 for what it holds; the kit's example app for the shape, when it's on the same framework (organization-ui's is on TanStack Start) |
 | The landing page | [`knowledge/landing-page.md`](../../../knowledge/landing-page.md) §6 and SPEC §5. It has no twin outside the repository |
 | A workspace script | `scripts/refresh-local-deps.ts` in this repository |
@@ -83,7 +84,7 @@ bun run validate                                         # before each commit, d
 ```
 
 - Pass Biome exact paths, never a folder: it rewrites files you didn't touch. Fix what each check reports and run it again until all pass.
-- Run the browser tests when a flow `e2e/` drives changes, and any other check the root `package.json` names for what you changed.
+- Run the browser tests when a flow `e2e/` drives changes. They start the host app in its e2e mode, which runs the packages from source, so they need no build first. Run any other check the root `package.json` names for what you changed too.
 - Read a failing test's error with `rg -B30 '^\(fail\)' $log`, never through a bare `tail` (testing.md §8). Hand a long log to the `log-reader` agent.
 
 ## 5. Read it cold

@@ -470,7 +470,7 @@ ISO 9241-161 names the user-interface elements and when each fits. Choose the co
 
 ### Designed with its users
 
-ISO 9241-210 makes design a loop: understand who uses the component and for what, design for that, try it and change what fails. A component starts from the task it serves, not from the data it shows, and a change is tried in the example app before it ships: with a pointer, with the keyboard alone, with a screen reader, on a narrow screen and in right-to-left.
+ISO 9241-210 makes design a loop: understand who uses the component and for what, design for that, try it and change what fails. A component starts from the task it serves, not from the data it shows, and a change is tried in the running host app before it ships: with a pointer, with the keyboard alone, with a screen reader, on a narrow screen and in right-to-left.
 
 ## 11. Styling
 
@@ -676,7 +676,7 @@ A page is good by the Core Web Vitals when, for three loads in four, its Largest
 
 A component's tests follow [testing.md](testing.md)'s §5: its cases beside it, its controls found by role and name and driven through ui-kit's `actAndSettle`, against the fake API, with a case in its pattern's shared suite.
 
-Each page also has a route in the example app, and each component's cases show in the example app's gallery, so a change can be tried by hand before it ships ([§10](#10-usability)).
+Each page is tried by hand on its route in the host app before it ships ([§10](#10-usability)). When the spec has an example app, each page also has a route there, and each component's cases show in its gallery.
 
 ## 18. Before it ships
 
@@ -688,7 +688,7 @@ Each page also has a route in the example app, and each component's cases show i
 - [ ] **Tests.** Its cases cover what it does, keyboard included, and it has a case in its shared suite ([§17](#17-tests)).
 - [ ] **TSDoc.** On the component, and on each prop that isn't passed straight through, written to [docs-writing.md](docs-writing.md)'s §4.
 - [ ] **Exports.** Every part and its `…Props` type reaches the package's entry point.
-- [ ] **Example.** A page has a route in the example app, and each component's cases show in its gallery.
+- [ ] **Example.** If the project has an example app, a page has a route there, and each component's cases show in its gallery.
 - [ ] **Docs.** If the project has a docs site, a page written to [docs-writing.md](docs-writing.md)'s §10, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).

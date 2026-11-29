@@ -30,6 +30,7 @@ Don't report wording, style, obvious detail, open questions, later phases, the s
 Check in particular:
 - every requirement in the brief → module table against the modules and operations that cover it;
 - every journey in §6 against the operation catalog;
+- every journey in §6 against what the host app's e2e mode seeds and fakes, so e2e can walk it;
 - every operation against the layer of each module whose data it needs;
 - the parent table against the modules and the data shapes.
 

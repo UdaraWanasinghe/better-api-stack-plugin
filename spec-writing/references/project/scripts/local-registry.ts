@@ -1,8 +1,8 @@
 /**
  * Publishes workspace packages to a local registry (Verdaccio), so an app
- * outside this repository, such as the example app, can install one of
- * `packages/*` the way a real consumer would — `bun add @<scope>/<package>`
- * resolving to this checkout's build instead of 404ing.
+ * outside this repository, such as the example app when there is one, can
+ * install one of `packages/*` the way a real consumer would — `bun add
+ * @<scope>/<package>` resolving to this checkout's build instead of 404ing.
  *
  *   bun run local-registry [--package <name>] [--build] [--registry <url>] [--dry-run]
  *   bun run local-registry --build
