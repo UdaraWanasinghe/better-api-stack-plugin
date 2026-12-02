@@ -100,4 +100,4 @@ Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on
 
 ## 6. Unslop
 
-Run `unslop` on your diff. The change isn't done until it has. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.
+Run `unslop` on each change's diff as soon as that change is written and checked: after every component, hook, test, docs section or review fix, not once at the end of a task and not only before merging. A task of several changes runs it several times. The change isn't done until it has. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.

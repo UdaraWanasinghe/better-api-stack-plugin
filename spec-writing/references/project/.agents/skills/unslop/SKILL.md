@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Removes generated-looking code from a diff or files anywhere in the product (the plugin, the UI package, the host app, tests, the example app when there is one, and scripts), like comments that restate the code, filler TSDoc and JSDoc, defensive checks for impossible cases, one-caller helpers and vague names, without changing behavior. Use as the last step of any change, or when asked to clean up, trim comments or remove slop.
+description: Removes generated-looking code from a diff or files anywhere in the product (the plugin, the UI package, the host app, tests, the example app when there is one, and scripts), like comments that restate the code, filler TSDoc and JSDoc, defensive checks for impossible cases, one-caller helpers and vague names, without changing behavior. Use after each change, as soon as it's written and checked, not only at the end of a task or before merging, or when asked to clean up, trim comments or remove slop.
 metadata:
   internal: true
 ---

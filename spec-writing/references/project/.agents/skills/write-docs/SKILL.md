@@ -83,3 +83,7 @@ Reread the changed section, page or doc as its reader would: a developer skimmin
 - Is every sentence true of the code you read in step 2?
 - Is anything explained here that a linked page, or a building block's docs, already explains?
 - Does every heading still match the links that point at it?
+
+## 6. Unslop
+
+Run `unslop` on each change's diff as soon as that change is written and checked: after every page, section, preview, example or TSDoc change, not once at the end of a task and not only before merging. A task of several changes runs it several times. The change isn't done until it has.
