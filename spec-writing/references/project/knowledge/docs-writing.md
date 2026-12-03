@@ -128,7 +128,7 @@ The docs are read all over the world, often by people whose first language isn't
 | module | feature, area | A part of the plugin with records and endpoints of its own, such as orders. |
 | option | setting, config | A field of the plugin's options: `orders.draftExpiresIn`. |
 | plugin | extension, add-on | What `plugins: [...]` holds. A plugin's client plugin is its "client plugin". |
-| the client | the SDK | The generated client, `apiClient`, which better-api's CLI writes. |
+| the client | the SDK | The app's client, `apiClient`, built from the config the server sends (`getClientConfig`). |
 | call | method, function | A client's way to an endpoint, named by the endpoint's path: `apiClient.<app>.staff.createOrder()` is `POST /<app>/staff/create-order`. |
 | schema | models, tables | The models the plugin adds. A model's table or collection is the adapter's. |
 | prop | property, attribute | |
@@ -175,7 +175,7 @@ Describe every field of an exported object type, every option and prop above all
  *
  * Reads the orders a page at a time as the user scrolls, …
  *
- * @typeParam Options - the API's options, `ServerAPIOptions` from the generated client
+ * @typeParam Options - the API's options, `ServerAPIOptions`, `typeof api.options`
  */
 ```
 
@@ -245,7 +245,7 @@ When there's no direct replacement, say how to get the same result. Keep the ent
 
 ## 6. Commands
 
-- Run better-api's CLI as `bunx --bun @betterapi/cli <command>`, such as `bunx --bun @betterapi/cli generate-client`. `--bun` runs it with Bun rather than Node.js. Never `betterapi <command>` alone, which works only with the CLI installed.
+- Run better-api's CLI as `bunx --bun @betterapi/cli <command>`, such as `bunx --bun @betterapi/cli migrate`. `--bun` runs it with Bun rather than Node.js. Never `betterapi <command>` alone, which works only with the CLI installed.
 - Say who runs each command, in the sentence before it:
   - **the CLI**, a command of better-api's CLI;
   - **your app**, a script of a `package.json`, such as `bun run migrate`;
@@ -471,8 +471,8 @@ Only when the project has a docs site. Every code example is real code that comp
   - `src/usage/<page>.tsx` holds a component page's Usage code: an `import` region around its imports, and a `usage` region around the JSX it returns.
   - `src/demo/` holds the demo provider and its cast, and `src/demo/<page>.tsx` a component page's top example, whole.
   - `src/test/` holds the harness: a client signed in to the sample API, and helpers that compare what a call returns whole.
-  - `lib/` holds the sample API, with the plugin registered as Get started does, and its generated client, which a test generates again and compares.
-- **The host app's files.** Code that can't run in a preview, such as the server's configuration, the generated client or a route loader, is included from the host app's files, which run against a real server.
+  - `lib/` holds the sample API, with the plugin registered as Get started does, and its client, built from `getClientConfig(api)`.
+- **The host app's files.** Code that can't run in a preview, such as the server's configuration, the app's client or a route loader, is included from the host app's files, which run against a real server.
 - **Typed into the page.** Only what no file can hold: a shell command, an environment variable's line in `.env`, a single prop or option mentioned in a sentence (`` `pageSize={10}` ``), or a Composition tree. Never a code block that a file could hold.
 
 Mark a region with `// #region <name>` and `// #endregion` comments. Name it after the section that shows it, in kebab case, without punctuation: "Create an order" is `create-an-order`, "Can't load" is `cant-load`. A Reference entry's example is the region named after its export, such as `// #region useOrders`: wrap a page's region in one when it shows the same thing, rather than writing the example twice, since regions nest. A state whose preview shows no code needs no region.
@@ -501,7 +501,7 @@ Always pass `cwd`, so the path starts from `landing/` and doesn't change when a 
 - **The preview comes first, then its code.** The reader sees the result, then how to get it. A plugin example's result comes after its code: what the call returns, as its test checks it, in a `json` block or a sentence.
 - **The shown part is contiguous.** A region can't skip lines, so write the example with the part to show in one piece. Wiring that exists only for the test or the preview, such as the harness, `<App>Demo` or a demo organization's id, stays outside the region.
 - **Imports are public.** A snippet imports only from published entry points: better-api's packages, the UI kits', and the product's own `@<scope>/<app>-plugin` and `@<scope>/<app>-ui`. Never from another file of `docs-examples`. The one relative import is the generated client's stand-in, which an app has too.
-- **Types are an app's.** Where an app would write `OrderSavedHandler<ServerAPIOptions>`, so does the example, importing `ServerAPIOptions` from the generated client's stand-in: `import type { ServerAPIOptions } from "./factory.client"`.
+- **Types are an app's.** Where an app would write `OrderSavedHandler<ServerAPIOptions>`, so does the example, importing `ServerAPIOptions`, `typeof api.options`, from the app's client: `import type { ServerAPIOptions } from "./api-client"`.
 - **Values from the app are props or parameters.** An example takes what an app supplies, such as `organizationId` or what to do after a deletion, as a prop or a parameter, with a comment saying what to pass. Calling the router in a preview would move the docs site itself.
 
 ### Comments and style
