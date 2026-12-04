@@ -57,7 +57,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 - **A10. Secrets live in the vault.** Every credential the product holds is a vault-plugin secret: a vendor's API key, a webhook signing secret, a token for another service. A record keeps only the secret's id (`<name>SecretId`), never the value.
   - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([knowledge/architecture.md](project/knowledge/architecture.md#data), [knowledge/ui-writing.md](project/knowledge/ui-writing.md) §7).
   - An app-owned secret (owner `null`) holds only what no one types in, such as a value the server generates.
-  - The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server.
+  - The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server, the social providers' OAuth apps ([§6](#6-server-composition-and-the-host-contract-spec-94)).
 
   So no credential sits in a record, a form's request or a log, one rotation path covers them all, and users manage theirs in one place.
 
@@ -224,6 +224,9 @@ export const api = betterAPI({
 ```
 
 - **One composition.** The instance is the body of one function, `compose<App>API(dependencies)` in `apps/<app>-app/src/server/`, whose dependencies are what varies by deployment: the database, the storage driver *(if files)*, the payment provider adapter *(if billing)*, the mailer, the vendor callbacks and the rate limits. `src/lib/api.server.ts` calls it with the deployment's, read from the environment, and the e2e mode with memory and fakes ([§10](#10-host-app-e2e-example-docs-spec-9)). So the deployment and the browser tests run the same plugins in the same order, and a plugin added for one reaches the other.
+- *(if social sign-in)* **Social providers come from the environment through auth-plugin's readers,** never hand-written `env("<PROVIDER>_CLIENT_ID")` checks. Each provider's credentials are `<PROVIDER>_CLIENT_ID` and `<PROVIDER>_CLIENT_SECRET`, and a provider whose variables are unset or empty is left out, so a deployment without an OAuth app for it doesn't offer it. `src/lib/api.server.ts` reads them and hands them to `compose<App>API` as its `socialProviders` dependency, typed with `SocialProviderConfig<"<provider>">`, and the e2e mode passes `{}`:
+  - `readOAuthConfigsFromEnv("github", "google")` returns the `socialProviders` object directly, for providers that need nothing beyond their credentials;
+  - `readOAuthConfigFromEnv("<provider>", { … })` returns one provider's options, or `undefined`, with that provider's other options merged in, such as `scope`. Use it for a provider that needs options, such as Cognito's `domain`, `region` and `userPoolId`, which the types require, and spread it in: `...(cognito && { cognito })`.
 - **Order.** The product plugin comes after every plugin whose options its `init` reads or extends. activity comes last.
 - **The host contract** is one numbered list in the spec, and nothing outside it is required ([A8](#1-principles-spec-91)):
   1. register the plugins in order;
