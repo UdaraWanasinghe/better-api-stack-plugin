@@ -671,6 +671,7 @@ A page is good by the Core Web Vitals when, for three loads in four, its Largest
 - What loads takes its space before it arrives: skeleton rows the size of the rows, or a box of the image's or the chart's size.
 - Nothing pushes content aside unasked. What appears in answer to the user's own action may, since a shift within 500 ms of an input doesn't count; what appears on its own goes in an overlay, such as a toast, or in space kept for it.
 - Animate `transform` and `opacity`, which move nothing else, not `height`, `width`, `top` or `margin`.
+- The host app's stylesheet keeps the page's scrollbar room with `html { scrollbar-gutter: stable; }`, so a page that scrolls sits where a short one does instead of shifting sideways as its scrollbar appears. ui-kit's dialogs lock scrolling through that same gutter, so they need nothing more.
 
 ## 17. Tests
 
