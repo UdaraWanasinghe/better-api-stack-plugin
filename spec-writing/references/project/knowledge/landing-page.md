@@ -129,6 +129,7 @@ apps/<app>-app/src/landing/
 - The route at `/` renders `landing-page.tsx`. It's public, and needs no session; the only thing it reads is whether a visitor is signed in, to swap the primary action for "Open `<App>`".
 - **It's the host app's, not `<app>-ui`'s.** The UI package holds the screens other hosts install; the landing page is this product's own marketing. It imports `<app>-ui`'s components only to show them, never to change them.
 - **Built from ui-kit's primitives**, and from the theme's tokens, as `knowledge/ui-writing.md` §2 and §11 say. A color, gradient, font or shadow the page needs and the theme lacks is a new token in the host app's theme, named for its role and set in both themes, never a value written in a component.
+- **Links are core `PageLink`,** and one that looks like a button `PageLinkButton`, as `knowledge/ui-writing.md` §5 says: the nav, a section's link (`#pricing`) and the primary action alike. Never a plain `<a>`.
 - **Every word in `content.ts`**, so the copy is reviewed in one file and the sections hold only layout. With more than one language, it's the host app's locale files instead, as `knowledge/ui-writing.md` §12 says.
 - **The pricing section reads the plans** from the same source billing does *(if billing)*, so a price is never written twice.
 - **The primary action's target** is the one the spec names: auth-ui's sign-up page, a demo-booking link from an environment variable, or the email capture the spec designs. The page never stores an email or calls a vendor of its own.
@@ -158,6 +159,7 @@ A page isn't designed until it's been looked at. Code that compiles says nothing
 - [ ] **The product is shown**, from real components or regenerated screenshots, with domain demo data.
 - [ ] **Tokens only:** no color, font or shadow value in a component; light and dark both designed.
 - [ ] **Words** are all in `content.ts` (or the locale files).
+- [ ] **Links** are all `PageLink` or `PageLinkButton`, none a plain `<a>`.
 - [ ] **Core Web Vitals** meet [§7](#7-fast-accessible-and-found)'s targets on a throttled mobile run.
 - [ ] **Accessibility:** keyboard, focus, contrast, headings, alt text, 320 px, 200 % text, reduced motion.
 - [ ] **Search and sharing:** title, description, social images, canonical, sitemap, structured data.
