@@ -85,6 +85,7 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 - A component's DOM tests are its `x.cases.tsx`, run by `x.test.tsx` after `src/test/register-dom.ts`, which sets up happy-dom. Its server render is `x.server.test.tsx`, without a DOM.
 - A test that types into inputs keeps its cases in the `*.cases.tsx` file and loads them with `await import()`, once the DOM is registered.
 - Find a control by its role and accessible name, as a user does: `getByRole("button", { name: "New order" })`. Not by a class, a position or an id.
+- Where no role, name or text tells an element apart, such as a value every row repeats, give it `data-test="<part>"`, the part's name in kebab case (`data-test="price-list-item-status"`), and select it with `[data-test='price-list-item-status']`. Never an attribute of its own like `data-price-list-item-status`, which reads as the component's API.
 - Drive it with the pointer and with the keyboard: a component's keys are tested as its APG pattern lists them.
 - Fire every interaction through ui-kit's `actAndSettle`, so the renders it sets off land inside `act`.
 - Assert what the user sees and what the component calls: the text shown, the state attributes (`aria-busy`, `aria-invalid`, `aria-expanded`), a callback's argument. Never a component's state or props.
