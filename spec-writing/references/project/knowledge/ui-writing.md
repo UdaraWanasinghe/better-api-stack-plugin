@@ -492,6 +492,10 @@ So an app changes the look by setting tokens, not by overriding a component's cl
 
 The host app wears the ui-kit skin SPEC §13.5 names, or none, on `<body>` (or lets users choose one). A skin draws every kit's parts from the attributes they render, its `data-slot`, `data-variant` and `data-size`, so a component built from those parts wears it with no work of its own. Don't fight it: no class that redraws a part's border, shadow, radius or surface, and no hand-made button or card that the skin can't reach. Check every component in the product's skin and in none, in both themes, before it ships. A look the skin lacks is asked for in ui-kit, as a token is.
 
+### A person's picture is round
+
+A picture of a person, a user's image or their initials in its place, is round; a picture of anything else, a product, an organization's logo or a file, is a rounded square. It's the convention users already read at a glance ([Jakob's law](#laws-of-ux)), so they tell a person from a thing before reading the name beside it. The shape comes from the part's option the skin draws, such as core `Avatar`'s `shape` (`circle` by default, `square` for an organization), never from a radius class. A part with no such option asks ui-kit for one ([The skin](#the-skin)).
+
 ### No hand-set sizes, rem not px
 
 Height, padding and text size come from the core element being composed. A new input is an `Input` or an `InputGroup`, so it lines up with every other one. Don't set `h-*` or `text-*` on a control to make it fit.
@@ -695,7 +699,7 @@ Each page is tried by hand on its route in the host app before it ships ([§10](
 - [ ] **Docs.** If the project has a docs site, a page written to [docs-writing.md](docs-writing.md)'s §10, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
-- [ ] **Styling.** It looks right in the product's skin and in none, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
+- [ ] **Styling.** It looks right in the product's skin and in none, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
 - [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
 - [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
 - [ ] **React.** Render is pure, effects only sync with the outside, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).
