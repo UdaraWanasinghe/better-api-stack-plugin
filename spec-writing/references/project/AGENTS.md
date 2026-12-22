@@ -19,12 +19,13 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 - `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
 - `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
 
-Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writing or changing code outside `<app>-plugin`, use the `write-code` skill; for TSDoc, a host app doc or a docs page, the `write-docs` skill. Every change, each one as soon as it's written and checked rather than once at the end of a task, ends with the `unslop` skill on its diff. Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
+Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writing or changing code outside `<app>-plugin`, use the `write-code` skill; for TSDoc, a host app doc or a docs page, the `write-docs` skill. Write code unslopped from the start: the `unslop` skill's "What goes" list is a rule for writing, and running `unslop` before a commit is the check. Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
 
 ## Workflow
 
 - Use Bun, not Node.js: `bun <file>`, `bun test`, `bun install`, `bun run <script>`, `bunx <package> <command>`. Bun loads `.env` itself, so no dotenv.
 - Run `bun run validate` green before each commit.
+- Run the `unslop` skill on the diff being committed before every commit, and commit only once it finds nothing.
 - Commit on main. Never open a pull request. Never add `Co-Authored-By` or other attribution lines to commits.
 
 ## Untangled code

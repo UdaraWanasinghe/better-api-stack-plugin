@@ -86,4 +86,4 @@ Reread the changed section, page or doc as its reader would: a developer skimmin
 
 ## 6. Unslop
 
-Run `unslop` on each change's diff as soon as that change is written and checked: after every page, section, preview, example or TSDoc change, not once at the end of a task and not only before merging. A task of several changes runs it several times. The change isn't done until it has.
+Run `unslop` on the diff before every commit, and commit only once it finds nothing.

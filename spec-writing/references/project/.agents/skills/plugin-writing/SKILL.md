@@ -101,4 +101,4 @@ Walk §16 "Before it ships" on the whole diff, and [`knowledge/testing.md`](../.
 
 ## 6. Unslop
 
-Run `unslop` on each change's diff as soon as that change is written and checked: after every component, hook, test, docs section or review fix, not once at the end of a task and not only before merging. A task of several changes runs it several times. The change isn't done until it has.
+Run `unslop` on the diff before every commit. It should find nothing; if it finds something, fix it and write the next change without that pattern.

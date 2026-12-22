@@ -32,7 +32,7 @@ The shell is zsh: quote globs and patterns. Prefer `rg` over grep.
 
 ## What to report
 
-Keep it under about 30 lines:
+The caller keeps only this summary, so give it what it needs to act and no more:
 
 - **Result**: pass or fail, with the exit code and the counts (e.g. `1483 pass,
   0 fail`).

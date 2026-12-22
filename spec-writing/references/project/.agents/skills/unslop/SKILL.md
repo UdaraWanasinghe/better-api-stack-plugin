@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Removes generated-looking code from a diff or files anywhere in the product (the plugin, the UI package, the host app, tests, the example app when there is one, and scripts), like comments that restate the code, filler TSDoc and JSDoc, defensive checks for impossible cases, one-caller helpers and vague names, without changing behavior. Use after each change, as soon as it's written and checked, not only at the end of a task or before merging, or when asked to clean up, trim comments or remove slop.
+description: Removes generated-looking code from a diff or files anywhere in the product (the plugin, the UI package, the host app, tests, the example app when there is one, and scripts), like comments that restate the code, filler TSDoc and JSDoc, defensive checks for impossible cases, one-caller helpers and vague names, without changing behavior. Use on the diff before every commit, or when asked to clean up, trim comments or remove slop.
 metadata:
   internal: true
 ---
@@ -76,9 +76,7 @@ const DEFAULT_DRAFT_EXPIRES_IN = 604_800;
 
 ## Steps
 
-1. List what you'll change, by file, before touching anything.
-2. Make the changes.
-3. Run `bunx biome check --write --reporter=github <each changed file>`, `bun run typecheck`, and the tests of the files you touched ([`knowledge/testing.md`](../../../knowledge/testing.md) §8 has the commands). Build a package you changed before checking what imports it. Check exit codes.
-4. Delete each comment left in the diff, other than TSDoc and JSDoc, and reread the code. If it still reads right, leave it deleted.
-5. Read the diff once more. Revert any change that doesn't make the code easier to read.
-6. If one pattern showed up in three or more files, add a check for it to `BACKLOG.md` under Medium: where the pattern is, and the Biome rule or test that would catch it.
+1. Make the changes.
+2. Delete each comment left in the diff that "What stays" doesn't cover, and reread the code. If it still reads right, leave it deleted. Revert any change that doesn't make the code easier to read.
+3. If you changed anything, run `bunx biome check --write --reporter=github <each changed file>`, `bun run typecheck`, and the tests of the files you touched ([`knowledge/testing.md`](../../../knowledge/testing.md) §8 has the commands). Build a package you changed before checking what imports it. Check exit codes. If you changed nothing, the checks run before this skill still stand.
+4. If one pattern showed up in three or more files, add a check for it to `BACKLOG.md` under Medium: where the pattern is, and the Biome rule or test that would catch it.

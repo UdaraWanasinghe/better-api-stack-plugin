@@ -78,7 +78,7 @@ An import of another package by name loads its built `dist`, so build a package 
 ```bash
 bunx biome check --write --reporter=github <each changed file>
 bun run typecheck                                        # quiet when it passes
-cd packages/<app>-ui && bun test --isolate <each test the change reaches>
+(cd packages/<app>-ui && bun test --isolate <each test the change reaches>)
 bun run build --logLevel error 2>&1 | sd '\x1b\[[0-9;]*m' '' | rg -v '^\s+at '; echo "exit=${pipestatus[1]}"
 bun run validate                                         # before each commit, deps:check among it
 ```
@@ -89,7 +89,7 @@ bun run validate                                         # before each commit, d
 
 ## 5. Read it cold
 
-Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. Then read it as a React and TypeScript expert would, walking the "Review checklist" in `.agents/experts/react/knowledge.md` for React code, and as a teammate who has never seen it:
+Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. In the same read, take the view of a teammate who has never seen it. The React review is the `react-expert` agent's (step 6).
 
 - Would an expert write it this way? If you can name a more idiomatic version, write that one.
 - Is every name clear without its comment?
@@ -100,4 +100,4 @@ Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on
 
 ## 6. Unslop
 
-Run `unslop` on each change's diff as soon as that change is written and checked: after every component, hook, test, docs section or review fix, not once at the end of a task and not only before merging. A task of several changes runs it several times. The change isn't done until it has. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.
+Run `unslop` on the diff before every commit. It should find nothing; if it finds something, fix it and write the next change without that pattern. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.
