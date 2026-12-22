@@ -33,7 +33,7 @@ Every structural choice answers one question: **should these pieces change toget
 
 ## Naming
 
-Follow SOLID. Code is open for extension and closed for modification: adding a model or a feature adds new names and never renames existing ones. So name each function, method and type after the model or thing it handles, even when it's the only one today: `findOrderById`, not `findById`; `listOrders`, not `list`.
+Follow SOLID. Code is open for extension and closed for modification: adding a model or a feature adds new names and never renames existing ones. So name each function, method and type after the model or thing it handles, even when it's the only one today: `findOrderById`, not `findById`; `listOrders`, not `list`. When what a name stands for changes, rename it and update every use in the same change.
 
 ## Dependencies
 

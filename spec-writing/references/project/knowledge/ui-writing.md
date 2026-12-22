@@ -4,10 +4,10 @@ How to write a component in this product's UI package. Read it before adding or 
 
 The package is built on six others, and the rules name them:
 
-- **ui-kit**: the primitives. Its core is shadcn/ui on Base UI, plus what shadcn lacks: inputs such as `NumberInput`, `ObjectSelect` and `MoneyInput`, and layouts such as `AdaptivePanel` and `PageLayout`. Built from that core are `QueryPaginator`, the form fields, the data list and the data table. Core is the only place that imports Base UI, and the only place that decides what a button, an input or a menu looks like.
+- **ui-kit**: the primitives. Its core is built on ui-sdk, plus what ui-sdk lacks: inputs such as `ImageInput`, and layouts such as `AdaptivePanel` and `PageLayout`. Built from that core are `QueryPaginator`, the form fields, the data list and the data table. Core is the only place that imports ui-sdk, and the only place that decides what a button, an input or a menu looks like.
 - **auth-ui, admin-ui, organization-ui, vault-ui and billing-ui**: ready-made components and pages for accounts, platform administration, organizations and teams, secrets, and billing. Each is built from ui-kit by these same rules.
 
-Atomic Design gives the levels names. It is a way of structuring components, not a set of rules. ui-kit's core elements, such as `Button` and `Input`, are the atoms. Its composites, such as `InputGroup` and `ObjectSelect`, and its form fields are the molecules. The kits' ready-made components and this package's component groups, such as organization-ui's `Members` and an `Orders`, are the organisms. Pages are the kits' and this package's, and the app puts them on routes inside its layouts, the templates. A component composes only the levels below its own.
+Atomic Design gives the levels names. It is a way of structuring components, not a set of rules. ui-kit's core elements, such as `Button` and `Input`, are the atoms. Its composites, such as `InputGroup` and `Select`, and its form fields are the molecules. The kits' ready-made components and this package's component groups, such as organization-ui's `Members` and an `Orders`, are the organisms. Pages are the kits' and this package's, and the app puts them on routes inside its layouts, the templates. A component composes only the levels below its own.
 
 ## Contents
 - [Standards](#standards)
@@ -78,7 +78,7 @@ What one of the six packages already does is rendered from that package, never b
 
 ## 2. Build from ui-kit's primitives
 
-What the kits don't have is built from ui-kit. A component never styles a bare `<button>` or `<input>`, and never imports Base UI itself.
+What the kits don't have is built from ui-kit. A component never styles a bare `<button>` or `<input>`, and never imports ui-sdk itself.
 
 | For | Use |
 | --- | --- |
@@ -87,13 +87,13 @@ What the kits don't have is built from ui-kit. A component never styles a bare `
 | Creating or editing a record | `AdaptivePanel`, as a sheet ([§6](#6-sheets-and-dialogs)) |
 | Asking the user to confirm | core `AlertDialog` ([Dialogs confirm](#dialogs-confirm)) |
 | A page | core `PageLayout`, with `PageLayoutColumns` and `PageLayoutSection` for a record's page ([§5](#5-pages)) |
-| A form | ui-kit's `Form`, `FormFields`, `FormError` and `FormSubmit`, its fields (`TextInputField`, `NumberInputField`, `MoneyInputField`…) and `buildFormFields` |
-| Picking a record a list endpoint returns | `PaginatedSelectField`, or `PaginatedSelect` outside a form |
-| Picking from a short, fixed list | `Select`, or `ObjectSelect` for objects, with `enableSearch` when the list is long |
+| A form | ui-kit's `Form`, `FormFields`, `FormError` and `FormSubmit`, its fields (`TextInputField`, `NumberInputField`, with a currency `format` for money, `SelectField`…) and `buildFormFields` |
+| Picking a record a list endpoint returns | `SelectField`, or `Select` outside a form, with a `SelectInput` for search, `filter={false}`, `query` and `onQueryChange` for the endpoint's search, and `onLoadMore` for its next page |
+| Picking from a short, fixed list | `SelectField`, or `Select` outside a form, with a `SelectInput` when the list is long |
 | A link to one of the app's pages | core `PageLink`, and `useOpenPage()` in code ([§5](#5-pages)) |
 | Nothing to show, still loading, a status | core `Empty`, `Skeleton` and `Badge` |
 
-When a component must look like a core one without being it, it takes the look from core rather than copying classes: core exports class names for that, such as `selectTriggerClassName` and `pageLayoutTitleClassName`.
+When a component must look like a core one without being it, it takes the look from core rather than copying classes: core exports class names for that, such as `pageLayoutTitleClassName`.
 
 ### What ui-kit lacks
 
@@ -455,7 +455,7 @@ ISO 9241-110 states the same ground as seven principles: suitability for the use
 ### Laws of UX
 
 - **Fitts's law**: the time to reach a target grows with its distance and shrinks with its size. The main action is the largest and sits where the task ends: a form's submit after its last field, a sheet's or a dialog's action at the end of its footer. A destructive action is kept apart from the frequent one, not beside it at the same size. A popup opens at its trigger, and a menu's items are as wide as the menu.
-- **Hick's law**: the time to choose grows with the number of choices. Offer fewer at once: a long list gets a search (`enableSearch` on `Select` and `ObjectSelect`), choices fall into labeled groups, options few people need sit behind a disclosure, and the common choice is already chosen.
+- **Hick's law**: the time to choose grows with the number of choices. Offer fewer at once: a long list gets a search (a `SelectInput` in the `Select`), choices fall into labeled groups, options few people need sit behind a disclosure, and the common choice is already chosen.
 - **Jakob's law**: users expect a component to work like the ones they already know. Follow the APG pattern's keys, shadcn's look and the platform's habits: Enter submits a form, Escape closes, a link looks like a link, and a footer holds Cancel then the action, at the end of the row. Something new is worth learning only where nothing familiar fits.
 
 ### Choosing the control
@@ -463,8 +463,8 @@ ISO 9241-110 states the same ground as seven principles: suitability for the use
 ISO 9241-161 names the user-interface elements and when each fits. Choose the control by the choice it offers:
 
 - A yes or no sent with a form is a `Checkbox`; one that takes effect at once is a `Switch`.
-- One of a few options, all worth seeing, is a `RadioGroup`; one of many is a `Select` or an `ObjectSelect`, or a `PaginatedSelect` when an endpoint pages them.
-- Several of a list is a `MultipleSelect` or a `MultipleObjectSelect`; several values the user types is a `TagsInput`.
+- One of a few options, all worth seeing, is a `RadioGroup`; one of many is a `Select`, with `onLoadMore` when an endpoint pages them.
+- Several of a list is a `Select` with `multiple`; several values the user types is a `TokenInput`.
 - A mode or a view the user switches between is a `ToggleGroup` or `Tabs`.
 - An action is a `Button`; going somewhere is a `PageLink`.
 - Creating or editing is a sheet; confirming is an `AlertDialog` ([§6](#6-sheets-and-dialogs)).

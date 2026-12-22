@@ -59,7 +59,7 @@ The rules in `knowledge/code-standard.md` hold everywhere. The ones that make co
 
 - **Reuse the kits.** What a kit ships is rendered from it, set up through its props, callbacks and parts. A need none of them meets goes upstream, as one of SPEC §13.3's dependencies (ui-writing.md §1).
 - **One shape.** A component group is `<Name>` and a `<Name><Part>` per part, with ui-kit's names where ui-kit has the part, and `render` to change the element, never `as` or `asChild` (ui-writing.md §4, §8).
-- **Behavior is ui-kit's.** Nothing imports Base UI. A part that grows a listener, a focus call or an `aria-*` attribute for something ui-kit's component does is in the wrong layer: use ui-kit's, or list the gap upstream (ui-writing.md §2, §9).
+- **Behavior is ui-kit's.** Nothing imports ui-sdk. A part that grows a listener, a focus call or an `aria-*` attribute for something ui-kit's component does is in the wrong layer: use ui-kit's, or list the gap upstream (ui-writing.md §2, §9).
 - **A look is the skin's.** Theme tokens only, sizes from core or in rem, variants through `cva`, logical properties, and nothing that fights the product's skin (ui-writing.md §11).
 - **Every word is a locale key,** in every language (ui-writing.md §12).
 - **Rules come from the plugin.** The UI reads `can(operation)`, the plugin's constants, domain and validator builders through its browser subpaths, and never works a rule out again (code-standard.md §5, Hidden links).
