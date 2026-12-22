@@ -7,7 +7,7 @@ This is what each library in the better-api stack offers, and what it was known 
 The libraries and the npm packages they publish:
 - `better-api`: `@betterapi/betterapi` (the API's `betterAPI()`, and its framework handlers such as `toNextJsHandler` and `toNodeHandler`), `@betterapi/core`, `@betterapi/client` and the `@betterapi/<name>-plugin` packages;
 - `better-billing`: `@aureusapps/billing-plugin`, `@aureusapps/billing-ui`;
-- `ui-kit`, `auth-ui`, `admin-ui`, `organization-ui`, `vault-ui`: `@aureusapps/ui-kit`, `@aureusapps/auth-ui`, `@aureusapps/admin-ui`, `@aureusapps/organization-ui`, `@aureusapps/vault-ui`.
+- `ui-kit`, `auth-ui`, `admin-ui`, `organization-ui`, `activity-ui`, `vault-ui`: `@aureusapps/ui-kit`, `@aureusapps/auth-ui`, `@aureusapps/admin-ui`, `@aureusapps/organization-ui`, `@aureusapps/activity-ui`, `@aureusapps/vault-ui`.
 
 These scopes belong to the libraries. The new project publishes under its own scope.
 
@@ -42,25 +42,30 @@ All are React 19, built on ui-kit's core, with compound components, WCAG 2.2 AA 
 | **ui-kit** | Core components on ui-sdk, a form field for each input, and what ui-sdk lacks: `image-input`, `image-preview`, `window`, `chart`, `page-layout`, `page-link`, `adaptive-panel`, `scoped-panel`, `query-paginator`, the data table and list. Its own `knowledge/code-standard.md` and `knowledge/architecture.md` hold the rules every library follows. The product follows this skill's [project/knowledge/code-standard.md](project/knowledge/code-standard.md), [project/knowledge/architecture.md](project/knowledge/architecture.md) and, in `<app>-ui`, [project/knowledge/ui-writing.md](project/knowledge/ui-writing.md) instead, written for a product. |
 | **auth-ui** | Sign in and up, password reset, change email and password, delete account, linked accounts, profile, sessions, `UserAccountPage`. |
 | **admin-ui** | `AdminUsersPage`, `AdminUserPage`, create and update user, roles selector, user sessions, impersonation |
-| **organization-ui** | `CreateOrganization`, `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `AcceptInvitationPage`, `OrganizationRolesPage` (with `PermissionsSelector`), teams pages, organization switcher |
+| **organization-ui** | `CreateOrganization`, `OrganizationsPage`, `OrganizationPage` (one organization, a tab each for its details, members, invitations, teams and activity), `MembersPage`, `MemberPage`, `CreateInvitation`, `AcceptInvitationPage`, `OrganizationRolesPage` (with `PermissionsSelector`), teams pages, organization switcher, `OrganizationActivityPage` (activity-ui's page over one organization) |
+| **activity-ui** | Checked 2026-12-23. `ActivityPage` and `Activity`: who did what, and when, from activity-plugin. Given a `scope`, such as `{ type: "organization", id }` or a scope type the product declares, they list that record's entries; without one, the platform's, to the users a plugin lets read them all. `ActivityProvider`, below auth-ui's `AuthProvider`. For an organization's log, use organization-ui's `OrganizationActivityPage`, which is built on it. |
 | **vault-ui** | `SecretsPage`, `SecretPage`, create and update secret, `SecretSelect` and `SecretSelectField` (a user's own secrets, ending in "New secret"), `useSecret`. A browser lists only the signed-in user's secrets: app-owned ones are server-only. |
 | **billing-ui** | Buyer: `PricingTable`, `CheckoutButton`, `CheckoutStatus`, `CurrentPlan`, `ChangePlan`, `ManageBillingButton`, `UserInvoices`, `CancelSubscriptionDialog`, `ResumeSubscriptionButton`, `RequestRefundDialog`. Seller: `SalesOverviewPage`, `ProjectSubscriptionsPage`, `CustomersPage`, `ProjectInvoicesPage`, `ProjectRefundRequestsPage`, `ProductsPage`, `FeaturesPage`, `PricingTablePage` |
 
 ### Skins
 
-ui-kit's skins (checked 2026-11-23 in ui-kit's `docs/(guides)/skins.mdx` and `src/lib/theme.ts`) restyle every kit's parts by the attributes they render, with no class of the product's own: one stylesheet per skin, `@aureusapps/ui-kit/styles/skins/<name>.css`, or all eight as `styles/skins.css`, imported after ui-kit's, and the skin's name in `data-skin` on an element, usually `<body>`, so the dialogs portalled into it wear it too. A skin paints that element's background, draws in colours of its own, and takes the theme's `--primary`, `--destructive`, `--radius` and fonts. To let users choose, `ThemeProvider` takes `skins` (`BUILT_IN_SKINS` is none plus all eight) and ui-kit's `SkinSelector` remembers the choice in a cookie, on `<html>`.
+ui-kit's skins (checked 2026-12-23 in ui-kit's `src/lib/theme.ts`, `src/providers/theme-provider.tsx` and `src/styles/skins/`) restyle every kit's parts by the attributes they render, `data-slot`, `data-variant` and `data-size`, with no class of the product's own. Each is one stylesheet, `@aureusapps/ui-kit/styles/skins/<name>.css`, imported after ui-kit's `styles.css`, which draws no look by itself. So **an app always loads a skin**, `ui-sdk` included, and a page loads only one, since a skin's rules apply to the whole page. `ThemeProvider` takes the `skins` the app offers and a `defaultSkin`, and names the one shown in `data-skin` on `<html>`. Each skin's entry in `BUILT_IN_SKINS` brings its color palette and corner radius. To let users choose, ui-kit's `SkinRadioGroup` remembers the choice in a cookie, and `SkinStylesheet` and `SkinStylesheets` link the chosen skin's stylesheet. [architecture.md](architecture.md#10-host-app-e2e-example-docs-spec-9) wires both.
 
-| `data-skin` | Look |
+| Skin | Look |
 | --- | --- |
-| none | ui-kit's own look, the default skin, which `styles.css` always loads |
+| `ui-sdk` | ui-sdk's own look, the default: plain and square-cornered |
+| `shadcn-vega` | The classic shadcn/ui look: medium corners and light shadows |
+| `shadcn-luma` | Pill-shaped controls and rounded panels |
+| `shadcn-nova` | Compact controls with rounded corners |
+| `shadcn-maia` | Pill-shaped controls and soft panels without shadows |
+| `shadcn-lyra` | Square corners, small text and thin focus rings |
+| `shadcn-mira` | The densest controls and text |
+| `shadcn-rhea` | Compact controls with large corners |
+| `shadcn-sera` | Square corners and tall, uppercase buttons |
 | `glass` | Translucent panes that blur what's behind them |
 | `mechanical` | Keycaps with a hard edge that press down |
-| `brutalist` | Thick ink borders and hard offset shadows |
-| `clay` | Puffy, molded pastel shapes that squash when pressed |
-| `soft` | Raised out of the surface by light and shade |
-| `terminal` | Glowing text in brackets on a scanlined screen |
+| `brutalist` | Ink lines on hard offset shadows over a cream page, in cake colors |
 | `pixel` | 8-bit blocks with notched corners and a bevel |
-| `crisp` | Flat fills cut by hairlines, with tight corners |
 
 ## Known gaps
 

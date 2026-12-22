@@ -78,8 +78,8 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 `knowledge/ui-writing.md` holds the rules in full; this is what a React review leans on.
 
-- **Levels.** ui-kit's core, built on ui-sdk, is the atoms, and the only code that imports ui-sdk. The kits (auth-ui, admin-ui, organization-ui, vault-ui, billing-ui) are built from it, and `<app>-ui`'s component groups and pages are built from both. A component composes only the levels below its own.
-- **Providers.** `APIProvider`, then each kit's provider (`AuthProvider`, `OrganizationProvider`, and the others the product uses), then `<App>Provider`, all over one query client. The host app renders them.
+- **Levels.** ui-kit's core, built on ui-sdk, is the atoms, and the only code that imports ui-sdk. The kits (auth-ui, admin-ui, organization-ui, activity-ui, vault-ui, billing-ui) are built from it, and `<app>-ui`'s component groups and pages are built from both. A component composes only the levels below its own.
+- **Providers.** `APIClientProvider`, then each kit's provider (`AuthProvider`, `OrganizationProvider`, and the others the product uses), then `<App>Provider`, all over one query client. The host app renders them.
 - **Component groups.** A root, `<Name>`, holds the data and shares it through its context; each part, `<Name><Part>`, reads it, renders its defaults when given no children, and throws outside its root. A list's root is ui-kit's `QueryPaginator`, which holds the query, search, filters, sorting, page and selection; parts read them with `useQueryPaginatorData` and `useQueryPaginatorItem`. A create or update is a sheet on `AdaptivePanel`, and a dialog only confirms.
 - **Data.** TanStack Query through the typed client from `useAPI()`: a hook per endpoint family in `src/hooks`, a key function per endpoint in `src/lib`, and one table, `src/lib/reads-again.ts`, naming what each write makes stale. The server's settings come from the client (`$options`, `$schema`), never from props.
 - **Hooks.** What a component works out before it renders is a custom hook, beside its one caller or in `src/hooks`; logic worth testing without React is in `src/lib`.

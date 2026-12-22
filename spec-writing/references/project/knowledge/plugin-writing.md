@@ -38,7 +38,7 @@ A plugin is a package of its own, `<name>-plugin` under its owner's npm scope, a
 | `./access` | The statements and the roles, when the plugin has roles | Both |
 | `./constants` | The fixed values, when the browser needs them | Both |
 
-- Each subpath points only at the build in `dist/`, so a test, the typecheck or another package that imports it by name reads the build: build it after a change. The plugin's own code and tests import its files by relative path.
+- Each subpath leads with the repository's source condition, `@<name>/source`, pointing at its file in `src/`, as better-api's packages lead with `@betterapi/source`. Then come `types` and `default`, pointing at the build in `dist/`. An importer that turns the condition on, such as an app's dev server, loads the source. One that doesn't, such as a test, the typecheck or an installed copy, loads the build: build it after a change. The plugin's own code and tests import its files by relative path.
 - A subpath the browser loads imports no server code, no database adapter and no Node built-in at runtime. `import type` from anywhere is fine, since it's erased.
 - `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` and its fetch stack into every server bundle. A comment at its top says so.
 

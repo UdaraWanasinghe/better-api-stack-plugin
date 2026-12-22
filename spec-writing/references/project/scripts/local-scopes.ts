@@ -9,7 +9,8 @@ import { join } from "node:path";
 /**
  * The scopes better-api and the UI kits and plugins built on it publish
  * under: `@betterapi` for better-api's packages, `@aureusapps` for ui-kit,
- * auth-ui, admin-ui, organization-ui, vault-ui and better-billing's.
+ * auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and
+ * better-billing's.
  */
 export const UPSTREAM_SCOPES = ["@betterapi", "@aureusapps"] as const;
 
@@ -17,9 +18,9 @@ export const UPSTREAM_SCOPES = ["@betterapi", "@aureusapps"] as const;
  * Reads the scopes this repository's own packages publish under, from each
  * `packages/*\/package.json`'s `name`.
  *
- * An app outside the workspace, such as the example app when there is one,
- * installs those packages from the registry, as an app would, so its lockfile
- * holds them beside the upstream ones. A package without a scope, or a folder without a manifest, adds none.
+ * An app in another repository installs those packages from the registry, so
+ * its lockfile holds them beside the upstream ones. A package without a scope,
+ * or a folder without a manifest, adds none.
  *
  * @param repositoryRoot - the repository's root, which holds `packages/`
  * @returns The scopes, each once, such as `["@acme"]`.

@@ -9,7 +9,7 @@ This is the default design for a better-api product, with `<app>` standing for t
 - Drop an element only when its tangle can't happen in this product, and record why in the spec's Decisions table.
 - Rename to fit the domain. `domain/` can take the domain's own name, for example.
 
-**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), the landing page or the example app (which the interview asks about too), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
+**Optional parts.** An element tagged *(if <part>)* belongs to an optional part: billing, portal, files, platform admin or audit (SKILL.md's interview asks about each, by these names), social sign-in, user secrets, the landing page or the example app (which the interview asks about too), or the docs site ([§2](#2-monorepo-layout-spec-92)). When a part is out of scope, drop its tagged elements, and every mention elsewhere of what it brings: billing's allowances, read-only mode and plugin options; audit's activity actions; platform admin's impersonation; the portal's customers.
 
 ## Words used here
 
@@ -56,6 +56,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 - **A9. Compose, don't fork.** A gap in a building block is fixed upstream, and listed as a dependency in spec §13.3 ([building-blocks.md](building-blocks.md) tells a gap from a deliberate scope). The product never carries a workaround copy of another library's internals.
 - **A10. Secrets live in the vault.** Every credential the product holds is a vault-plugin secret: a vendor's API key, a webhook signing secret, a token for another service. A record keeps only the secret's id (`<name>SecretId`), never the value.
   - Whoever sets a credential picks one of their own secrets, or stores a new one, with vault-ui's secret select. The plugin checks the secret is theirs when it's chosen, and reads it by id from then on, as billing-plugin does with its payment-provider keys ([knowledge/architecture.md](project/knowledge/architecture.md#data), [knowledge/ui-writing.md](project/knowledge/ui-writing.md) §7).
+  - Whoever may store a secret has a page to manage theirs: platform admins in the admin area, users among their account's pages ([§10](#10-host-app-e2e-example-docs-spec-9)).
   - An app-owned secret (owner `null`) holds only what no one types in, such as a value the server generates.
   - The host's own configuration stays in environment variables: `API_SECRET(S)`, the database URL, the mail server, the social providers' OAuth apps ([§6](#6-server-composition-and-the-host-contract-spec-94)).
 
@@ -67,8 +68,8 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 <app>/                                  Bun workspaces monorepo, its own git repository
 ├── SPEC.md · TODO.md · BACKLOG.md      the design, the build plan by phase, open issues
 ├── AGENTS.md · CLAUDE.md               the agent notes' entry point; CLAUDE.md points to AGENTS.md
-├── knowledge/                          the architecture, code standard, plugin, component, documentation,
-│                                       test and security rules, one subject per file
+├── knowledge/                          the architecture, code standard, plugin, component, landing page,
+│                                       documentation, test and security rules, one subject per file
 ├── .agents/skills/                     the skills: plugin-writing, write-code, write-docs, unslop,
 │                                       local-registry, security-auditing; .claude/skills is a link to it
 ├── .agents/experts/react/              the React expert's instructions, knowledge and decisions
@@ -90,20 +91,21 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 │   └── <app>-ui/                       @<scope>/<app>-ui: every screen and component of the product
 ├── e2e/                                Playwright tests of the host app, in its e2e mode
 ├── examples/
-│   └── <app>-ui-example/               a showcase installing both packages from the registry
+│   └── <app>-ui-example/               a showcase, a workspace depending on both packages
 │                                       (if example app)
 ├── docs/, docs-examples/, landing/     the docs site (if docs site)
 └── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
 - **The docs site** (`docs/`, `docs-examples/`, `landing/`, [§10](#10-host-app-e2e-example-docs-spec-9)) is in the layout only when the user asked for it (SKILL.md's interview says when). Without it, the spec's Decisions table records it as off, so an agent reading `knowledge/docs-writing.md` doesn't add it back. `knowledge/docs-writing.md` still governs TSDoc and the host app's own docs.
-- **The example app** (`examples/<app>-ui-example`, [§10](#10-host-app-e2e-example-docs-spec-9)) is in the layout only when the user asked for it in the interview. Without it, the spec's Decisions table records it as off, as it does the docs site, and nothing exists only for it: no `examples/`, no mention in the root's workspaces, scripts or typecheck, no `bunfig.toml` with `linkWorkspacePackages = false`, and no catalog entries for the project's own packages. The browser tests drive the host app either way.
+- **The example app** (`examples/<app>-ui-example`, [§10](#10-host-app-e2e-example-docs-spec-9)) is in the layout only when the user asked for it in the interview. It's a workspace: the root's `workspaces` lists `examples/*`, and it shares the root's lockfile. Without it, the spec's Decisions table records it as off, as it does the docs site, and nothing exists only for it: no `examples/`, and no mention in the root's `workspaces`, scripts or typecheck. The browser tests drive the host app either way.
 - **The landing page** (`apps/<app>-app/src/landing/`, [§10](#10-host-app-e2e-example-docs-spec-9)) is the product's own marketing, so it's the host app's, not `<app>-ui`'s, and `knowledge/landing-page.md` says how it's built. When the user chose no landing page, the Decisions table records it as off. It's a different thing from the docs site's `landing/` folder.
 - Versions live in the root `catalog`, and are referenced as `catalog:`.
 - The plugin uses the `zod`, `better-call` and `@better-fetch/fetch` versions that better-api pins. The UI takes the UI kits' `zod` from a named `ui` catalog.
 - Importing another package by name loads its built `dist` in tests and the typecheck. So a package is built before the packages that import it are tested.
-- The host app is the exception. It links the packages as workspaces, and each package's `exports` leads with a `@<app>/source` condition pointing at its `src/`, which the host app's Vite resolves on the client and the server. So its dev server, and e2e on it, run the packages' source, and a package change needs no build or republish. `scripts/local-registry.ts` strips the condition from what it publishes.
-- Packages install from a local Verdaccio registry (`http://localhost:4873`). `scripts/local-registry.ts` publishes to it, and `scripts/refresh-local-deps.ts` picks up a republish.
+- **Between workspaces, a dependency is `workspace:*`:** the host app's, the example app's and `docs-examples/`' on the packages, and `<app>-ui`'s on `<app>-plugin`. None of them installs the project's own packages from a registry.
+- Each package's `exports` leads every subpath with a `@<app>/source` condition pointing at its `src/`, and falls back to `dist/`. The host app and the example app turn the condition on, on the client and the server, as [frameworks.md](frameworks.md#running-the-packages-from-source-and-the-e2e-mode) says for each framework. So their dev servers, and e2e on the host app, run the packages' source, and a package change needs no build or republish. `scripts/local-registry.ts` strips the condition from what it publishes.
+- better-api's packages and the UI kits install from a local Verdaccio registry (`http://localhost:4873`). `scripts/local-registry.ts` publishes this project's packages to it, for apps in other repositories, and `scripts/refresh-local-deps.ts` picks up a republish.
 
 ## 3. Dependency rules (spec §9.3)
 
@@ -294,6 +296,7 @@ Everything else is a constant or a tenant setting.
   - Actions are named `<entity>.<past-tense verb>`, and declared from policies and commands.
   - Metadata holds field names and statuses, never content or old values. The record history holds the versions.
   - Declare the product's own scope types, with `canRead` assembled by the composition root.
+  - The log is shown with the kits: organization-ui's `OrganizationActivityPage` for a tenant's, and activity-ui's `ActivityPage` for a scope of the product's own or, *(if platform admin)*, the whole platform's.
   - *(if platform admin)* If tenants must see support's impersonation, `createOperation` records a tenant-scoped `<tenant>.support_accessed` entry the first time an impersonated session reaches a tenant, because admin-plugin's own entries don't reach a tenant's log ([building-blocks.md](building-blocks.md)).
 - **Notifications.** One `notify` callback with a typed union. A new kind joins the union, never a new option.
 
@@ -302,7 +305,7 @@ Everything else is a constant or a tenant setting.
 `<app>-ui` follows `knowledge/ui-writing.md`, which the spec cites rather than repeats: reusing the kits, ui-kit's primitives, a folder per component group and per page, lists, sheets and dialogs, data, links, accessibility and text. The spec adds only what's the product's own:
 
 - **The inventory**, by folder: molecules (fields, selects, badges, including one `RecordStateBadge` for the lifecycle), component groups with their sheets and dialogs, and pages. Each names the kit component it reuses, or the ui-kit primitive it's built on. Kit components the product renders unchanged are listed too, with where they render.
-- **The look:** the theme, as ui-kit's tokens in both themes, and the skin the interview chose ([building-blocks.md's skins](building-blocks.md#skins)), or none, each a row in Decisions. A component never restyles around the skin: the skin draws the kits' parts from their attributes, and the product's own parts are built from those parts, so they wear it too. When users may choose, the account page adds ui-kit's `SkinSelector`.
+- **The look:** the theme, as ui-kit's tokens in both themes, and the skin the interview chose ([building-blocks.md's skins](building-blocks.md#skins)), each a row in Decisions. A component never restyles around the skin: the skin draws the kits' parts from their attributes, and the product's own parts are built from those parts, so they wear it too. When users may choose, the account page adds ui-kit's `SkinRadioGroup`.
 - **The key screens:** the nested composition of the two or three most important screens, as JSX with comments.
 - **What a member may do** comes from `useAccess()`, which reads `get-<app>-access`. Hide what can't be used, and explain used-up allowances. The server still refuses on its own.
 - **A table layout or a dialog form,** where the product needs one, since `knowledge/ui-writing.md` defaults to the list layout and to sheets.
@@ -317,8 +320,11 @@ Everything else is a constant or a tenant setting.
   - *(if portal)* a customer portal under `/portal`;
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);
   - `/onboarding`, the auth routes, and the API mount;
-  - *(if platform admin)* `/admin/secrets`, vault-ui's `SecretsPage`, where the admins who choose keys manage the secrets they've stored. It's guarded like the pages that choose them ([A10](#1-principles-spec-91)). Secrets show only in the admin area, never among a tenant's pages.
-- **The skin's wiring.** One skin for everyone: the app's stylesheet imports `@aureusapps/ui-kit/styles/skins/<skin>.css` after ui-kit's, and `<body>` carries `data-skin="<skin>"`, below `<html>`'s `dark` class, which the skin's dark rules read, and over the portalled dialogs. Users choose: the stylesheet imports `styles/skins.css`, `ThemeProvider` takes `skins={BUILT_IN_SKINS}` and the chosen skin as its default, and `<body>` carries no `data-skin`. No skin: neither.
+  - *(if platform admin)* `/admin/secrets`, vault-ui's `SecretsPage`, where the admins who choose keys manage the secrets they've stored. It's guarded like the pages that choose them ([A10](#1-principles-spec-91));
+  - *(if user secrets)* `/account/secrets`, the same `SecretsPage` for a signed-in user's own secrets, linked from the account's navigation and needing only a session. Secrets belong to a user, not to a tenant, so neither page sits under `/<tenants>/$slug`, and neither shows another user's.
+- **The skin's wiring.** Every app loads a skin, ui-kit's default `ui-sdk` included ([building-blocks.md](building-blocks.md#skins)).
+  - **One skin for everyone:** the app's stylesheet imports `@aureusapps/ui-kit/styles/skins/<skin>.css` after ui-kit's `styles.css` (`ui-sdk`'s with `layer(components)`). `ThemeProvider` and `getThemeScript` both take that skin's entry of `BUILT_IN_SKINS` as their only one, and its name as `defaultSkin`.
+  - **Users choose:** each skin gets a stylesheet of its own in the host app, `src/skins/<skin>.css`, importing ui-kit's, and the app's own stylesheet imports none. `ThemeProvider` takes `skins={BUILT_IN_SKINS}` and the chosen skin as `defaultSkin`; the server reads the skin cookie with `parseSkin`, sets `<html data-skin>` and links the skin's stylesheet with `SkinStylesheet`; and one `SkinStylesheets` at the root swaps it when users choose another.
 - **The router's wiring.** The layout's ui-kit `NavigationProvider` hands the router each path a `PageLink` or `useOpenPage()` opens (`({ url }) => router.navigate({ href: url })`), so the host's links are `PageLink`s as well as the packages' ([ui-writing.md](project/knowledge/ui-writing.md) §5). A path the router doesn't serve, such as another app's under the same origin, loads in full (`reloadDocument`).
 - **Page guards** are for routing only. Endpoints refuse on their own.
 - **`apps/<app>-app/docs/`:** deployment, configuration (every environment variable), operations (backups, secret rotation, the scheduled sweep, migrations), support (impersonation policy *(if platform admin)*, read-only handling *(if billing)*, closing a tenant), seed and demo data, and the release checklist.
@@ -328,9 +334,9 @@ Everything else is a constant or a tenant setting.
   - `seed`: a demo tenant with an account per role, whose records are the domain demo data the landing page shows *(if landing page)*;
   - *(if landing page)* `screenshots`: captures the product frames the landing page shows from the host app in its e2e mode with Playwright, so a changed screen reaches the page in one command;
   - `bootstrap <email>`: the first platform admin *(if platform admin)*, the operator organization, the billing project *(if billing)*.
-- **The e2e mode.** `apps/<app>-app/src/e2e/api.server.ts` calls `compose<App>API` ([§6](#6-server-composition-and-the-host-contract-spec-94)) over the memory adapter, memory storage *(if files)*, billing's fake payment provider *(if billing)* and fake vendor callbacks, and seeds the fresh database when the server starts, reusing the steps of the host's own `seed` and `bootstrap` scripts. `vite dev --mode e2e` serves it wherever the app imports `src/lib/api.server.ts`, through a small pre-resolve plugin in `vite.config.ts` that's active only in that mode, so the production build never holds the fakes.
+- **The e2e mode.** `apps/<app>-app/src/e2e/api.server.ts` calls `compose<App>API` ([§6](#6-server-composition-and-the-host-contract-spec-94)) over the memory adapter, memory storage *(if files)*, billing's fake payment provider *(if billing)* and fake vendor callbacks, and seeds the fresh database when the server starts, reusing the steps of the host's own `seed` and `bootstrap` scripts. The host app's `dev:e2e` script serves it wherever the app imports `src/lib/api.server.ts`, through a swap that's active only there, so the production build never holds the fakes. [frameworks.md](frameworks.md#running-the-packages-from-source-and-the-e2e-mode) gives the command and the swap for each framework.
   - The seeded accounts live in `src/e2e/seeded-accounts.ts`, which imports nothing. `e2e/` imports it, the one import of the host app allowed, and only from `e2e/`.
   - *(if billing)* The fake provider's hosted pages, such as checkout and the portal, are plain HTML that the e2e API's handler serves under the API mount, not routes in the app's route tree.
-- **`e2e/`** drives the host app in its e2e mode with Playwright, including keyboard and 320 px checks. Playwright's `webServer` starts it (`cwd: ../apps/<app>-app`, `vite dev --mode e2e`) on a port of its own, apart from the dev server's. The host app runs the packages from source ([§2](#2-monorepo-layout-spec-92)), so a package change reaches e2e with no build or republish.
-- *(if example app)* **`examples/<app>-ui-example`:** a standalone showcase installing the published packages from the local registry, as an outside app would, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. It's for trying the packages by hand; `e2e/` never drives it.
+- **`e2e/`** drives the host app in its e2e mode with Playwright, including keyboard and 320 px checks. Playwright's `webServer` starts it (`cwd: ../apps/<app>-app`, `bun run dev:e2e`) on a port of its own, apart from the dev server's. The host app runs the packages from source ([§2](#2-monorepo-layout-spec-92)), so a package change reaches e2e with no build or republish.
+- *(if example app)* **`examples/<app>-ui-example`:** a showcase in the workspace, depending on both packages as `workspace:*` and running their source, with a memory adapter and `billing: false` *(if billing)*, a route per page, and a gallery of each component's `*.cases.tsx` states. It's for trying the packages by hand; `e2e/` never drives it.
 - *(if docs site)* **The docs site:** `landing/` (Fumadocs, on TanStack Start and Vite) renders `docs/`, the MDX for both packages, written to `knowledge/docs-writing.md`. Its pages are grouped into Get started, Concepts, Modules, Components, Pages, Reference (generated from policies, TSDoc and the schema) and Operations. `docs-examples/` compiles and tests every sample and preview the pages include, and a coverage test fails on any undocumented export.

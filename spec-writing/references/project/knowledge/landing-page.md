@@ -131,7 +131,7 @@ apps/<app>-app/src/landing/
 - **Built from ui-kit's primitives**, and from the theme's tokens, as `knowledge/ui-writing.md` §2 and §11 say. A color, gradient, font or shadow the page needs and the theme lacks is a new token in the host app's theme, named for its role and set in both themes, never a value written in a component.
 - **Links are core `PageLink`,** and one that looks like a button `PageLinkButton`, as `knowledge/ui-writing.md` §5 says: the nav, a section's link (`#pricing`) and the primary action alike. Never a plain `<a>`.
 - **Every word in `content.ts`**, so the copy is reviewed in one file and the sections hold only layout. With more than one language, it's the host app's locale files instead, as `knowledge/ui-writing.md` §12 says.
-- **The pricing section reads the plans** from the same source billing does *(if billing)*, so a price is never written twice.
+- **The pricing section reads the plans** from the same source billing does, when the spec has billing, so a price is never written twice.
 - **The primary action's target** is the one the spec names: auth-ui's sign-up page, a demo-booking link from an environment variable, or the email capture the spec designs. The page never stores an email or calls a vendor of its own.
 
 ## 7. Fast, accessible and found

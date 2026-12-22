@@ -44,7 +44,7 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 
 ## Backlog
 
-`BACKLOG.md` lists open issues, most severe first: High (broken behavior or a failing check), Medium (costs time or tokens on every run), Low (the rest). When you find an issue along the way that the current task won't fix, add it under its severity, keeping that order: where it is, how you saw it, and a suggested fix. Remove an item in the change that fixes it.
+`BACKLOG.md` lists open issues, most severe first: High (broken behavior, a failing check or anything a security review records), Medium (costs time or tokens on every run), Low (the rest). When you find an issue along the way that the current task won't fix, add it under its severity, keeping that order: where it is, how you saw it, and a suggested fix. Remove an item in the change that fixes it.
 
 ## Keeping output small
 

@@ -2,10 +2,10 @@
 
 How to write a component in this product's UI package. Read it before adding or changing one. Paths are relative to the package (`src/components`, `src/hooks`…). `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place.
 
-The package is built on six others, and the rules name them:
+The package is built on seven others, and the rules name them:
 
 - **ui-kit**: the primitives. Its core is built on ui-sdk, plus what ui-sdk lacks: inputs such as `ImageInput`, and layouts such as `AdaptivePanel` and `PageLayout`. Built from that core are `QueryPaginator`, the form fields, the data list and the data table. Core is the only place that imports ui-sdk, and the only place that decides what a button, an input or a menu looks like.
-- **auth-ui, admin-ui, organization-ui, vault-ui and billing-ui**: ready-made components and pages for accounts, platform administration, organizations and teams, secrets, and billing. Each is built from ui-kit by these same rules.
+- **auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and billing-ui**: ready-made components and pages for accounts, platform administration, organizations and teams, the activity log, secrets, and billing. Each is built from ui-kit by these same rules.
 
 Atomic Design gives the levels names. It is a way of structuring components, not a set of rules. ui-kit's core elements, such as `Button` and `Input`, are the atoms. Its composites, such as `InputGroup` and `Select`, and its form fields are the molecules. The kits' ready-made components and this package's component groups, such as organization-ui's `Members` and an `Orders`, are the organisms. Pages are the kits' and this package's, and the app puts them on routes inside its layouts, the templates. A component composes only the levels below its own.
 
@@ -58,13 +58,14 @@ Widely used, not formal standards ([§10](#10-usability)).
 
 ## 1. Reuse before you build
 
-What one of the six packages already does is rendered from that package, never built again. Before writing a component, look for it in their exports: each package has a folder per component in its `src/components/`, and its docs list them.
+What one of the seven packages already does is rendered from that package, never built again. Before writing a component, look for it in their exports: each package has a folder per component in its `src/components/`, and its docs list them.
 
 | The product needs | Use |
 | --- | --- |
 | Signing in and up, password reset, email and password changes, linked accounts, the profile, sessions, deleting the account | auth-ui: `SignIn`, `SignUp`, `SignOutButton`, `UserAccountPage` and their parts |
-| Platform users, their roles and sessions, impersonation | admin-ui: `AdminUsersPage`, `AdminUserPage`, `AdminUsers`, `AdminRolesSelector`, `AdminStopImpersonatingButton` |
-| Organizations, members, invitations, roles and permissions, teams, the switchers, the activity log | organization-ui: `OrganizationsPage`, `OrganizationSettingsPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `OrganizationRolesPage`, `PermissionsSelector`, `TeamsPage`, `OrganizationSwitcher`, `TeamSwitcher`, `OrganizationActivityPage` |
+| Platform users, their roles and sessions, impersonation | admin-ui: `AdminUsersPage`, `AdminUserPage`, `AdminUsers`, `AdminRolesSelect`, `AdminStopImpersonatingButton` |
+| Organizations, members, invitations, roles and permissions, teams, the switchers, an organization's activity log | organization-ui: `OrganizationsPage`, `OrganizationPage`, `MembersPage`, `MemberPage`, `CreateInvitation`, `OrganizationRolesPage`, `PermissionsSelector`, `TeamsPage`, `OrganizationSwitcher`, `TeamSwitcher`, `OrganizationActivityPage` |
+| The activity log of the platform, or of a record of the product's own | activity-ui: `ActivityPage`, `Activity`, each over a `scope` |
 | Secrets, and a field that picks one | vault-ui: `SecretsPage`, `SecretPage`, `Secrets`, `SecretSelect`, `SecretSelectField` ([§7](#7-data)) |
 | Pricing, checkout, the buyer's plan and invoices; the seller's catalog, customers and sales | billing-ui: `PricingTable`, `CheckoutButton`, `CurrentPlan`, `ChangePlan`, `UserInvoices`, `ProductsPage`, `CustomersPage`, `SalesOverviewPage` |
 | Anything else | ui-kit's primitives ([§2](#2-build-from-ui-kits-primitives)) |
@@ -74,7 +75,7 @@ What one of the six packages already does is rendered from that package, never b
 - **What it can't do is asked for upstream.** A need that none of its props, parts or callbacks meets is a change to that package, listed among the spec's upstream dependencies (SPEC §13.3). Until it lands, the spec says what the product does without it.
 - **Its words are its own.** Change them through its props and children, never by writing keys into its translation namespace.
 - **Its data is its own.** Sessions, the active organization and members are read through the kits' hooks, such as organization-ui's `useOrganizationSession`, never copied under a query key of this package's. A hook of this package's over theirs only narrows what it returns, so a sign-in, a switch of organization or a role change made anywhere reaches this package at once.
-- **Its provider wraps this package's.** The tree is `APIProvider`, auth-ui's `AuthProvider`, organization-ui's `OrganizationProvider` and the provider of each other kit the product uses, such as vault-ui's `VaultProvider`, then this package's `<App>Provider`, all over one query client.
+- **Its provider wraps this package's.** The tree is `APIClientProvider`, auth-ui's `AuthProvider`, organization-ui's `OrganizationProvider` and the provider of each other kit the product uses, such as activity-ui's `ActivityProvider` and vault-ui's `VaultProvider`, then this package's `<App>Provider`, all over one query client.
 
 ## 2. Build from ui-kit's primitives
 
@@ -299,7 +300,7 @@ By default, a dialog asks the user to confirm, and does nothing else.
 - **A secret is picked, never typed.** A field that holds a credential, a `<name>SecretId`, is vault-ui's `SecretSelectField`, given as the field's `render` in `buildFormFields`' overrides (vault-ui's `SecretSelect` outside a form). It lists the user's own secrets and ends in "New secret", which stores one and chooses it, so the form sends an id, never the value: no password input carries a credential to this package's endpoints.
   - An edit form starts on the record's secret, named through vault-ui's `useSecret` as the field's `initialSelectedItem`, since the pages the select reads may lack it.
   - A secret the user can't read, another user's, is said to be so in the trigger's placeholder, rather than leaving the field looking empty.
-  - The host renders `VaultProvider` among the kits' providers, and vault-ui's `SecretsPage` in the admin area, where the admins who choose keys manage what they've stored. Secrets never show among a tenant's pages: no workspace navigation links to them. This package's tests render `VaultProvider` over fake vault routes, as they do the other kits'.
+  - The host renders `VaultProvider` among the kits' providers, and vault-ui's `SecretsPage` where whoever stores the secrets reaches it: in the admin area for platform admins' keys, and among the account's pages for users' own. Everyone a form asks for a secret has such a page. A secret belongs to a user, so none shows among a tenant's pages, and no workspace navigation links to one. This package's tests render `VaultProvider` over fake vault routes, as they do the other kits'.
 - **What the user may do** comes from `useAccess()`, which reads the plugin's `get-<app>-access`: `can(operation)` for each operation, and the allowances and the access mode. A part the role can't use renders nothing, a used-up allowance is explained, and the server still refuses on its own.
 
 ## 8. Composition and API
@@ -443,7 +444,7 @@ Accessibility makes a component usable by everyone; these principles make it eas
 2. **Match between the system and the real world.** The words are the user's, not the API's: an error code becomes a sentence from the locale files, and a field is called by its label, never its key.
 3. **User control and freedom.** Every overlay closes, with Escape and with a button, and leaves things as they were. A view the user changed can go back to its defaults, as a list's filters and sorting have Reset.
 4. **Consistency and standards.** The same thing looks and works the same everywhere, which is why a component reuses the kits and composes ui-kit ([§1](#1-reuse-before-you-build), [§2](#2-build-from-ui-kits-primitives)), and a convention wins over an invention ([Laws of UX](#laws-of-ux)).
-5. **Error prevention.** A control takes only what's valid where it can: `NumberInput`'s `min` and `max`, `DateTimePicker`'s `minDate`, a select in place of free text. A destructive action is confirmed ([Errors](#errors)).
+5. **Error prevention.** A control takes only what's valid where it can: `NumberInput`'s `min` and `max`, `DatePicker`'s `min` and `max`, a select in place of free text. A destructive action is confirmed ([Errors](#errors)).
 6. **Recognition rather than recall.** Choices are shown, not typed from memory, and the current value is in view: a select's trigger shows what's chosen, and a confirmation lists what it acts on.
 7. **Flexibility and efficiency of use.** Defaults fit the common case, and frequent users get shortcuts: keys for what's done often, and one action for many rows at once.
 8. **Aesthetic and minimalist design.** Show what the task needs and keep the rest a step away. A field few users need starts hidden. A toolbar button's text is a `QueryPaginatorToolbarLabel`, which folds away when the toolbar itself has no room, not by the screen's width, since a list in a sidebar layout or a card is narrow on a wide screen.
@@ -490,7 +491,7 @@ So an app changes the look by setting tokens, not by overriding a component's cl
 
 ### The skin
 
-The host app wears the ui-kit skin SPEC §13.5 names, or none, on `<body>` (or lets users choose one). A skin draws every kit's parts from the attributes they render, its `data-slot`, `data-variant` and `data-size`, so a component built from those parts wears it with no work of its own. Don't fight it: no class that redraws a part's border, shadow, radius or surface, and no hand-made button or card that the skin can't reach. Check every component in the product's skin and in none, in both themes, before it ships. A look the skin lacks is asked for in ui-kit, as a token is.
+The host app wears the ui-kit skin SPEC §13.5 names, in `data-skin` on `<html>` (or lets users choose one). A skin draws every kit's parts from the attributes they render, its `data-slot`, `data-variant` and `data-size`, so a component built from those parts wears it with no work of its own. Don't fight it: no class that redraws a part's border, shadow, radius or surface, and no hand-made button or card that the skin can't reach. Check every component in the product's skin and in `ui-sdk`, ui-kit's default, in both themes, before it ships. A look the skin lacks is asked for in ui-kit, as a token is.
 
 ### A person's picture is round
 
@@ -504,7 +505,7 @@ Where a size is needed, write it in rem (Tailwind's scale, or `text-[0.8rem]`), 
 
 ### Variants through cva
 
-Visual options are `cva` variants, not class strings joined by conditions. Name them as core does (`variant` and `size`, with `default`, `sm`, `lg`…) and export the variants function beside the component, as core's `button.tsx` exports `buttonVariants`, so another component can take the look.
+Visual options are `cva` variants, not class strings joined by conditions. Name them as core does (`variant` and `size`, with `default`, `sm`, `lg`…), set them as `data-variant` and `data-size` too, as core's `Button` does, and export the variants function beside the component, so another component can take the look. Core's own variants aren't `cva`: the skin draws them, so a component takes a core part's look by rendering that part with its `variant` and `size`.
 
 ### Logical properties
 
@@ -667,7 +668,7 @@ A page is good by the Core Web Vitals when, for three loads in four, its Largest
 ### Answering fast (INP)
 
 - An event handler does the least it can before the next paint: an update that re-renders much goes in `startTransition`, and a value that drives heavy work is read through `useDeferredValue`.
-- Work on each keystroke waits for a pause: a search box is a `DebounceInput`, as `QueryPaginator`'s is.
+- Work on each keystroke waits for a pause: a list's search box is `QueryPaginatorSearchInput`, which waits by itself, and any other input takes ui-kit's `useDebouncedState`.
 - A long list renders only the rows in view, as `QueryPaginator`'s list layout does. Don't map a whole endpoint's rows into the page.
 - The rules of [§15](#15-re-renders) keep each render small.
 
@@ -699,7 +700,7 @@ Each page is tried by hand on its route in the host app before it ships ([§10](
 - [ ] **Docs.** If the project has a docs site, a page written to [docs-writing.md](docs-writing.md)'s §10, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
-- [ ] **Styling.** It looks right in the product's skin and in none, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
+- [ ] **Styling.** It looks right in the product's skin and in `ui-sdk`, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
 - [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
 - [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
 - [ ] **React.** Render is pure, effects only sync with the outside, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).

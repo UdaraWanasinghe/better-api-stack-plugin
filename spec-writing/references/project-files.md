@@ -1,6 +1,6 @@
 # The other project files
 
-Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `AGENTS.md`, the rules in `knowledge/` and the skills in `.agents/skills/` and the agent in `.claude/agents/`, with `CLAUDE.md` and `.claude/skills` created beside them. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
+Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as they are: `AGENTS.md`, the rules in `knowledge/` and the skills in `.agents/skills/` and the agents in `.claude/agents/`, with `CLAUDE.md` and `.claude/skills` created beside them. In a template, replace every `<placeholder>`. For a part that's out of scope, drop what names it, as [architecture.md](architecture.md)'s introduction says: a tagged line, or the tagged clause in a line. Remove the tags from what stays. The section numbers they cite are the ones [spec-template.md](spec-template.md) fixes.
 
 ## Contents
 - [TODO.md](#todomd)
@@ -28,7 +28,7 @@ Every phase follows `AGENTS.md`.
 
 - **Upstream dependencies** from SPEC §13.3 that block later phases, each with its repository and status.
 - **The folder tree** of SPEC §9.2.
-- **The workspace:** the root `package.json` (workspaces, catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`).
+- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`).
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
 - **The plugin shell**, laid out as `knowledge/architecture.md`'s "Inside the plugin" says, on top of `knowledge/plugin-writing.md`:
   - `plugin.ts`, `client.ts`, `init.ts` with the composition checks, and `resolve-options.ts` with the ports;
@@ -37,11 +37,13 @@ Every phase follows `AGENTS.md`.
   - `utils/entitlements.ts`, the entitlements service *(if billing)*;
   - the generated suites in `src/suites/` (SPEC §9.5).
 - **The host app** composed with the building blocks in one `compose<App>API` (SPEC §9.4), in `<framework>`. The kits' auth and organization pages, and admin's *(if platform admin)*, are on routes.
-- **The e2e mode and `e2e/`:** the host app's e2e API over memory and fakes, seeded at startup, and a Playwright config whose `webServer` starts it, with one journey signing in a seeded account.
+- **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
+- **The e2e mode and `e2e/`:** the host app's e2e API over memory and fakes, seeded at startup and served by its `dev:e2e` script, and a Playwright config whose `webServer` starts it, with one journey signing in a seeded account.
 
 **Done when:**
 - a tenant can be created, and staff invited with the product's roles;
 - *(if billing)* a plan is bought in the billing simulator and allowances are enforced;
+- a seeded account signs in under `dev:e2e`, and an edit in `packages/` reaches the host app with no build;
 - SPEC §12's Phase 0 exit criteria hold;
 - `bun run validate`, including `deps:check`, is green.
 
@@ -89,14 +91,14 @@ The agent notes are kept in this skill's [project/](project/) folder, laid out a
 - `.agents/skills/plugin-writing/`, kept as [project/.agents/skills/plugin-writing/](project/.agents/skills/plugin-writing/), is the skill that writes a better-api plugin: better-api's plugins as twins, `knowledge/plugin-writing.md` and the repository's own notes as the rules, then Biome, the tests, the typecheck, the build and a cold read. It names no product either.
 - `.agents/skills/security-auditing/`, kept as [project/.agents/skills/security-auditing/](project/.agents/skills/security-auditing/), is the security review and audit procedure, adapted to better-api from Cloudflare's security-audit skill. Its `SKILL.md` holds what counts as a finding, the modes, safety while reviewing, validation, severity, recording and the anti-patterns, and its `references/full-audit.md` a full audit.
 - `.agents/skills/write-code/`, kept as [project/.agents/skills/write-code/](project/.agents/skills/write-code/), is the skill that writes the code outside the plugin: the UI package's components, hooks, lib, locales and tests, the host app's wiring, e2e mode and landing page, the example app when the spec has one, the browser tests and the workspace scripts. Its twins are the repository's own files once they exist, and organization-ui's until then. It reads `knowledge/code-standard.md` and the rules for the change's kind, writes in React 19's idiom, runs Biome, the typecheck, the tests and the build, and walks the checklists. It hands plugin work to `plugin-writing` and docs to `write-docs`.
-- `.agents/skills/write-docs/`, kept as [project/.agents/skills/write-docs/](project/.agents/skills/write-docs/), is the skill that writes or reviews the docs to `knowledge/docs-writing.md`: the TSDoc and OpenAPI text the reference is generated from, the host app's docs and, only when the spec has a docs site, its pages, previews and examples, with better-api's and organization-ui's docs as twins until the repository has its own. It checks each claim against the code before it ships.
+- `.agents/skills/write-docs/`, kept as [project/.agents/skills/write-docs/](project/.agents/skills/write-docs/), is the skill that writes or reviews the docs to `knowledge/docs-writing.md`: the TSDoc and OpenAPI text the reference is generated from, the host app's docs and, only when the spec has a docs site, its pages, previews and examples, with better-api's, ui-kit's and organization-ui's docs as twins until the repository has its own. It checks each claim against the code before it ships.
 - `.agents/skills/unslop/`, kept as [project/.agents/skills/unslop/](project/.agents/skills/unslop/), is the skill `write-code`, `write-docs` and `plugin-writing` each end on, run on the diff before every commit: it removes comments that restate the code, filler TSDoc and JSDoc, defensive checks for impossible cases, one-caller helpers and vague names from a diff, by `knowledge/code-standard.md` §3 and `knowledge/docs-writing.md` §4, without changing behavior.
-- `.agents/skills/local-registry/`, kept as [project/.agents/skills/local-registry/](project/.agents/skills/local-registry/), is the skill for the workspace scripts below: publishing the project's packages to the local Verdaccio with `local-registry`, what it stages and needs (a built `dist`, a token), and picking up a republished package with `refresh-local-deps`, including in an app outside the workspace, such as the example app when the spec has one.
+- `.agents/skills/local-registry/`, kept as [project/.agents/skills/local-registry/](project/.agents/skills/local-registry/), is the skill for the workspace scripts below: publishing the project's packages to the local Verdaccio with `local-registry`, what it stages and needs (a built `dist`, a token), and picking up a republished package with `refresh-local-deps`, including in an app of another repository.
 - `.claude/agents/react-expert.md`, kept as [project/.claude/agents/react-expert.md](project/.claude/agents/react-expert.md), is the subagent `write-code` asks to review a change to React code: `<app>-ui`'s components, hooks and providers, the host app's React code, the example app when the spec has one, and docs-examples. It answers React questions too, and changes nothing unless told to fix. Its instructions, its knowledge and its settled decisions are in `.agents/experts/react/`, kept as [project/.agents/experts/react/](project/.agents/experts/react/): `expert.md`, `knowledge.md` (React 19 as the docs write it, how the product is built on it, and the review checklist) and `decisions.md`, which starts with what the rules settle and grows as reviews settle more.
 - `.claude/agents/log-reader.md`, kept as [project/.claude/agents/log-reader.md](project/.claude/agents/log-reader.md), is the subagent `AGENTS.md`'s "Keeping output small" hands noisy output to: a full test log, build, typecheck, lint or browser-test output. It runs on Haiku with only Read and Bash, knows the patterns of bun test, the typecheck, the build, Biome and Playwright, and reports the result, each failure with its `file:line` and exact error, and nothing else. It's kept here, unlike `.claude/skills`, because Claude Code reads subagents only from the `.claude/agents/` of the folder it starts in, never a nested one.
 
 So are the workspace scripts, kept in [project/scripts/](project/scripts/) and copied into the project's `scripts/`:
-- `local-registry.ts` publishes the project's packages to the local registry;
+- `local-registry.ts` publishes the project's packages to the local registry, from the staged copies `stage-package.ts` makes;
 - `refresh-local-deps.ts` picks up a package republished there, in the scopes `local-scopes.ts` names.
 
 They name no package of the project's: the project's own scopes are read from `packages/*/package.json`, and only `local-scopes.ts` names the scopes better-api and the UI kits publish under. Phase 0 wires them in ([TODO.md](#todomd)).

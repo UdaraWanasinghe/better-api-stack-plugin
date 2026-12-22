@@ -74,7 +74,7 @@ The rules that go wrong most when missed, each stated in full in its section:
 
 ## 4. Check it
 
-A named import of a package loads its built `dist` (§1), so build the plugin before testing or typechecking another package, or an app, against a change to it. In the plugin's package, run each and check the exit code (`$log` is a temporary file):
+A named import of a package loads its built `dist` unless the importer turns the source condition on (§1), so build the plugin before testing or typechecking another package, or an app, against a change to it. In the plugin's package, run each and check the exit code (`$log` is a temporary file):
 
 ```bash
 bun run test <each test the change reaches>

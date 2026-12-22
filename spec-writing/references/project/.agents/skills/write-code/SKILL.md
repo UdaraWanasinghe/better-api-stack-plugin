@@ -30,7 +30,7 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 | A browser test | `e2e/tests/teams.e2e.ts` (testing.md §7) |
 | The host app's e2e mode: its API, fakes and seed | SPEC §9's host app subsection for what it holds. It has no twin outside the repository |
 | An example app page, when the spec has one | `examples/organization-ui-example/src/routes/_console.$slug.teams.index.tsx`, listed in `src/lib/navigation.ts` |
-| The host app's mount, providers, routes and layouts | SPEC §9.4 and §10 for what it holds; the kit's example app for the shape, when it's on the same framework (organization-ui's is on TanStack Start) |
+| The host app's mount, providers, routes and layouts | SPEC §9.4 and §9's host app subsection for what they hold; the kit's example app for the shape, when it's on the same framework (organization-ui's is on TanStack Start) |
 | The landing page | [`knowledge/landing-page.md`](../../../knowledge/landing-page.md) §6 and SPEC §5. It has no twin outside the repository |
 | A workspace script | `scripts/refresh-local-deps.ts` in this repository |
 | Anything in `packages/<app>-plugin` | Hand it to `plugin-writing` |
@@ -73,7 +73,7 @@ The rules in `knowledge/code-standard.md` hold everywhere. The ones that make co
 
 ## 4. Check it
 
-An import of another package by name loads its built `dist`, so build a package after changing it, before testing or typechecking what imports it. Run each and check the exit code, not the output:
+In tests and the typecheck, an import of another package by name loads its built `dist`, so build a package after changing it, before testing or typechecking what imports it. Run each and check the exit code, not the output:
 
 ```bash
 bunx biome check --write --reporter=github <each changed file>

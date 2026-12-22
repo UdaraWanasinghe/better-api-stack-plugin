@@ -25,12 +25,12 @@ Read [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md): its intr
 | A command in any doc | §6 | The `package.json` or the CLI's help it comes from |
 | A host app doc | §7 | Another file in `apps/<app>-app/docs/`, and §7's table for what each file holds |
 | A module page | §8, §9 | Another module page; until there is one, better-api's `docs/plugins/organization.mdx`, with its examples in `docs-examples/src/plugins/organization/` |
-| A component or page's page | §8, §10 | A page in the same group; until there is one, ui-kit's `docs/(core-components)/pricing-table.mdx` |
+| A component or page's page | §8, §10 | A page in the same group; until there is one, ui-kit's `docs/(ready-made)/pricing-table.mdx` |
 | A concept, Reference or Operations page | §8, §11 | A page of the same kind; until there is one, organization-ui's `docs/(guides)/` |
 | A preview | §12 | The twin page's file in `docs-examples/src/<app>-ui/`; until there is one, ui-kit's `docs-examples/src/pricing-table.tsx` |
 | A code example | §13 | The twin page's region in `docs-examples/src/<app>/`, its `src/demo/<page>.tsx` or its `src/usage/<page>.tsx`; until there is one, ui-kit's `docs-examples/src/demo/pricing-table.tsx` and `src/usage/pricing-table.tsx` |
 
-better-api's and organization-ui's checkouts are normally beside this one, as `../better-api/` and `../organization-ui/`. A twin outside the repository shows the shape: copy its sections, order and phrasing, never its subject. A page that a kit's docs already hold is linked, never copied (§8, Links to other docs). With no twin of the kind anywhere, write from the guide's template, and say so in your report.
+better-api's, ui-kit's and organization-ui's checkouts are normally beside this one, as `../better-api/`, `../ui-kit/` and `../organization-ui/`. A twin outside the repository shows the shape: copy its sections, order and phrasing, never its subject. A page that a kit's docs already hold is linked, never copied (§8, Links to other docs). With no twin of the kind anywhere, write from the guide's template, and say so in your report.
 
 Then read the page or doc being changed, or for a new page its neighbors in the group's `meta.json`, so it continues what the reader already knows. Name what this page adds and which concepts can be linked instead of repeated.
 

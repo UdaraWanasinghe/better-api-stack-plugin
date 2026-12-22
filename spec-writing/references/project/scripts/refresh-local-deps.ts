@@ -8,10 +8,10 @@
  * A republish keeps the version, so a plain `bun install` goes on installing
  * the old copy: `bun.lock` still pins the old `sha512` and dependency lists,
  * and `node_modules` still holds the old files under the same version. For
- * every `bun.lock` entry downloaded from the registry under one of the
- * local scopes (`local-scopes.ts`), this rewrites the integrity and dependency lists from the
- * registry's packument, deletes the package's installed copies (the isolated
- * linker's `node_modules/.bun/<name>+*`, the hoisted one's
+ * every `bun.lock` entry downloaded from the registry under one of the local
+ * scopes (`local-scopes.ts`), this rewrites the integrity and dependency lists
+ * from the registry's packument, deletes the package's installed copies (the
+ * isolated linker's `node_modules/.bun/<scope>+<name>@*`, the hoisted one's
  * `node_modules/<name>`) and its copies in Bun's install cache, and runs
  * `bun install`.
  *
@@ -24,9 +24,8 @@
  *
  * `--root` names the directory whose `bun.lock` and `node_modules` to
  * refresh, resolved from the working directory; it defaults to the
- * repository's root. An app outside the workspace, such as the example app
- * when there is one, keeps a lockfile of its own, and refreshes it with
- * `bun ../../scripts/refresh-local-deps.ts --root .`.
+ * repository's root. Every workspace shares the root's lockfile, so only
+ * an app in another repository needs it.
  */
 
 import { lstat, readdir, rm } from "node:fs/promises";
@@ -71,6 +70,11 @@ type Version = {
 
 type Packument = { versions?: Record<string, Version> };
 
+/**
+ * Prints an error and ends the run with code 1.
+ *
+ * @param message - what went wrong
+ */
 function fail(message: string): never {
   console.error(`refresh-local-deps: ${message}`);
   process.exit(1);
@@ -81,7 +85,7 @@ function fail(message: string): never {
  * scoped name whole: `@scope/outer/@scope/inner` is `@scope/inner` nested
  * under `@scope/outer`.
  *
- * @param key - The entry's key in `packages`.
+ * @param key - the entry's key in `packages`
  * @returns The names, outermost first.
  */
 function namesOf(key: string): string[] {
@@ -99,9 +103,9 @@ function namesOf(key: string): string[] {
  * package at `key`: its own nested copy first, then each ancestor's, then the
  * hoisted one.
  *
- * @param entries - Every entry in `packages`, by key.
- * @param key - The key of the package declaring the dependency.
- * @param dependency - The dependency's name.
+ * @param entries - every entry in `packages`, by key
+ * @param key - the key of the package declaring the dependency
+ * @param dependency - the dependency's name
  * @returns The entry, or `undefined` when the lockfile has none.
  */
 function linkedEntry(
@@ -121,8 +125,8 @@ function linkedEntry(
  * The entry's metadata with its dependency lists taken from `version`,
  * keeping whatever else Bun recorded (`bin`, `os`, `cpu`) after them.
  *
- * @param meta - The metadata the lockfile holds now.
- * @param version - The packument's record of the same version.
+ * @param meta - the metadata the lockfile holds now
+ * @param version - the packument's record of the same version
  * @returns The metadata to write.
  */
 function refreshedMeta(meta: Meta, version: Version): Meta {
@@ -158,7 +162,7 @@ function refreshedMeta(meta: Meta, version: Version): Meta {
  * Formats a value the way `bun.lock` writes one on a single line:
  * `{ "a": "1", "b": ["c", "d"] }`.
  *
- * @param value - A string, array or plain object.
+ * @param value - a string, array or plain object
  * @returns Its inline JSON.
  */
 function inline(value: unknown): string {
@@ -172,6 +176,13 @@ function inline(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/**
+ * Runs a command with its output on this terminal.
+ *
+ * @param command - the command and its arguments
+ * @param cwd - the directory to run it in
+ * @throws When the command exits with a code other than 0.
+ */
 async function run(command: string[], cwd: string): Promise<void> {
   const exitCode = await Bun.spawn(command, {
     cwd,
@@ -253,6 +264,14 @@ if (local.length === 0) {
 }
 
 const packuments = new Map<string, Packument>();
+
+/**
+ * Fetches a package's packument, once per run, ending the run when the
+ * registry doesn't answer with one.
+ *
+ * @param name - the package's name, with its scope
+ * @returns The packument.
+ */
 async function packumentOf(name: string): Promise<Packument> {
   const cached = packuments.get(name);
   if (cached) return cached;
@@ -344,9 +363,7 @@ if (dryRun) {
 
 if (changed.length > 0) await Bun.write(lockfile, lines.join("\n"));
 
-// The isolated store names a copy after its version and peers, not its
-// checksum, so the old files would be relinked as they are; the hoisted
-// linker likewise keeps a `node_modules/<name>` whose version already matches.
+// Bun keeps an installed copy whose version matches, whatever its checksum.
 // Every local package goes, changed or not: a copy installed before an
 // earlier patch may be stale too.
 const store = join(SOURCE_ROOT, "node_modules", ".bun");

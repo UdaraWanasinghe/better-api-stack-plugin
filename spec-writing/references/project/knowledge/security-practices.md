@@ -36,7 +36,7 @@ How secure code is written in `<app>`: the practices a change must hold. Read it
 | Impersonation | admin-plugin's duration and `impersonationScopes`; each endpoint's scopes ([plugin-writing.md](plugin-writing.md) §10, [architecture.md](architecture.md#operations)); the special-capability rule in enforcement |
 | Allowances and read-only | The policy's effect and allowance; the entitlements service in `utils/`; the database hooks on organization's `member` model |
 | Secrets | The vault plugin; what any response, log, error or activity entry carries |
-| Files | The storage service in `utils/`; object keys `<tenantId>/<objectId>`; each presigned URL's object, operation and expiry |
+| Files | The storage service in `utils/`; object keys `<organizationId>/<objectId>`; each presigned URL's object, operation and expiry |
 | Webhooks | Each provider's signature check, before any handling |
 | Vendor callbacks | What the plugin sends a vendor, and what it does with the answer |
 | The UI | How `<app>-ui` renders user text, builds links and stores anything in the browser |

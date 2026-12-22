@@ -31,10 +31,10 @@ Record the choice and its reason in the spec's Decisions table.
 
 ## What changes in the spec with the framework
 
-For a framework that renders the kits, only the host app, and the example app *(if example app)*, change; the plugin, the UI package, the docs site and the rules don't. The options above say what the other frameworks change. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
+For a framework that renders the kits, only the host app, and the example app *(if example app)*, change; the plugin, the UI package, the docs site and the rules don't. The options above say what the other frameworks change. The copied rules name no framework's command: they start the e2e mode with the host app's `dev:e2e` script, which [Running the packages from source, and the e2e mode](#running-the-packages-from-source-and-the-e2e-mode) gives for each. Keep it that way: a framework detail that leaks into `<app>-plugin` or `<app>-ui` is a needless link. Framework-dependent sections:
 - the host app's composition file, and where the API handler mounts;
 - the route table, page guards, and how server rendering reads data in-process;
-- the host app's e2e mode: how the dev server serves the e2e API in place of the deployment's;
+- the host app's `dev:e2e` script and source condition ([their table](#running-the-packages-from-source-and-the-e2e-mode)), and its skin stylesheets when users choose a skin;
 - the example app *(if example app)*;
 - e2e, which starts and drives the host app in its e2e mode.
 
@@ -106,6 +106,23 @@ export const ALL: APIRoute = async (ctx) => api.handler(ctx.request);
 ```
 
 `astro dev` serves it as it is. `astro build` needs a server adapter, such as `@astrojs/node`.
+
+### Running the packages from source, and the e2e mode
+
+Whatever the framework, the host app does two things, which the spec's host-app subsection words for the one chosen:
+- **It turns on the `@<app>/source` condition,** on the client and the server, so it runs the packages' `src/` with no build ([architecture.md](architecture.md#2-monorepo-layout-spec-92)).
+- **Its `dev:e2e` script** serves the e2e API, `src/e2e/api.server.ts`, wherever the app imports `lib/api.server.ts`, on a port of its own. The swap is off in every other command, so the production build never holds the fakes.
+
+| Framework | The source condition | `dev:e2e` | The swap |
+| --- | --- | --- | --- |
+| TanStack Start | `vite.config.ts`: `resolve.conditions` and `ssr.resolve.conditions`, each ahead of Vite's defaults (`defaultClientConditions`, `defaultServerConditions`) | `vite dev --mode e2e --port <port>` | A small `enforce: "pre"` plugin in `vite.config.ts`, active only when `mode` is `e2e` |
+| React Router v7 | As TanStack Start | `react-router dev --mode e2e --port <port>` | As TanStack Start |
+| Astro | The same settings, under `vite` in `astro.config.mjs` | `astro dev --mode e2e --port <port>` | The same plugin, in `vite.plugins`. Astro's config isn't handed the mode, so the plugin reads it in its `config` hook |
+| Next.js | `next.config.ts`'s `webpack` function: `config.resolve.conditionNames = ["@<app>/source", "..."]`. Turbopack documents no setting for a custom condition (checked 2026-12-23), so `dev` and `build` both pass `--webpack` | `APP_MODE=e2e next dev --webpack --port <port>`. Next.js has no `--mode` | webpack's `NormalModuleReplacementPlugin` in the same function, added only when `APP_MODE` is `e2e`, with a `distDir` of its own so it can run beside the dev server |
+
+Phase 0 proves both for the chosen framework: an edit in `packages/` reaches the page with no build, and a seeded account signs in under `dev:e2e`.
+
+**Skin stylesheets, when users choose a skin.** ui-kit's example collects a stylesheet URL per skin with `import.meta.glob`, which is Vite's: TanStack Start, React Router and Astro use it as it is. Next.js has no such glob, so the host builds each skin's stylesheet with Tailwind's CLI into `public/skins/` and writes the map of names to URLs by hand.
 
 ### The frameworks not offered
 

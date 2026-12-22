@@ -1,6 +1,6 @@
 # better-api-stack
 
-Claude Code skills for building products on the better-api stack: better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui and better-billing. The plugin is named `betterapi`, so its skills are invoked as `/betterapi:<skill>`.
+Claude Code skills for building products on the better-api stack: better-api, ui-kit, auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and better-billing. The plugin is named `betterapi`, so its skills are invoked as `/betterapi:<skill>`.
 
 | Skill | What it does |
 | --- | --- |
@@ -11,22 +11,22 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 From Claude Code:
 
 ```text
-/plugin marketplace add <path-to>/better-api-stack
+/plugin marketplace add <path-to>/better-api-stack-plugin
 /plugin install betterapi@better-api-stack
 ```
 
 Or load it for one session without installing:
 
 ```bash
-claude --plugin-dir <path-to>/better-api-stack
+claude --plugin-dir <path-to>/better-api-stack-plugin
 ```
 
-After editing a skill, run `/plugin marketplace update better-api-stack` (or restart the session) to pick up the change.
+After editing a skill, raise `version` in `.claude-plugin/plugin.json`, then run `/plugin marketplace update better-api-stack` to pick up the change.
 
 ## Layout
 
 ```
-better-api-stack/
+better-api-stack-plugin/
 ├── .claude-plugin/
 │   ├── plugin.json         the betterapi plugin; lists its skills
 │   └── marketplace.json    a local marketplace offering it

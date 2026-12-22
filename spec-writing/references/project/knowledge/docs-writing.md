@@ -2,13 +2,13 @@
 
 How to write the product's docs: the TSDoc the API reference is generated from, the host app's docs and, when the project has one, the docs site with its pages, previews and code examples. Read it before you add or change any of them. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place.
 
-The product is built on better-api, and on the UI packages built on it: ui-kit, auth-ui, admin-ui, organization-ui, vault-ui and billing-ui. Each has docs of its own, and the product's docs link to theirs rather than repeat them.
+The product is built on better-api, and on the UI packages built on it: ui-kit, auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and billing-ui. Each has docs of its own, and the product's docs link to theirs rather than repeat them.
 
 | Path | Holds | Present |
 | --- | --- | --- |
 | `packages/<app>-plugin/`, `packages/<app>-ui/` | The TSDoc of every export, and each endpoint's OpenAPI metadata ([§4](#4-the-api-reference-and-tsdoc)) | Always |
 | `apps/<app>-app/docs/` | The host app's docs: deploy, configure, operate, support ([§7](#7-the-host-apps-docs)) | Always |
-| `examples/<app>-ui-example/` | The example app, a standalone showcase that installs the published packages | With an example app |
+| `examples/<app>-ui-example/` | The example app, a showcase in the workspace that depends on both packages | With an example app |
 | `docs/` | The site's pages, in MDX ([§8](#8-the-site)) | With a docs site |
 | `landing/` | The docs site: Fumadocs, on TanStack Start and Vite | With a docs site |
 | `docs-examples/` | Every code example and preview the pages show, compiled and tested ([§13](#13-code-examples)) | With a docs site |
@@ -171,7 +171,7 @@ Describe every field of an exported object type, every option and prop above all
 
 ```ts
 /**
- * Lists an organization's orders and lets its staff create, edit and delete them.
+ * Lists an organization's orders and lets its staff manage them.
  *
  * Reads the orders a page at a time as the user scrolls, …
  *
@@ -405,7 +405,7 @@ Readers skim. Say the least that lets them use the component, a sentence or two 
 A ready-made page has a page of its own in the Pages group, on the same template. Its Composition gives the page's tree down to its content part, and links to the group's page for the rest.
 
 - **Title.** The component's name in words, in title case: "Orders", "Create Order", "Orders Page". A provider's page is named the same way: "<App> Provider".
-- **Description.** One sentence of 12 words or fewer that states the component's purpose, starting with a verb in the present tense, without the component's name. It's the same sentence as the component's TSDoc summary ([§4](#4-the-api-reference-and-tsdoc)): "Lists an organization's orders and lets its staff manage them."
+- **Description.** One sentence of 10 to 12 words that states the component's purpose, starting with a verb in the present tense, without the component's name. It's the same sentence as the component's TSDoc summary ([§4](#4-the-api-reference-and-tsdoc)): "Lists an organization's orders and lets its staff manage them."
 - **Top example.** The component as most apps render it, right under the description, as a preview with its code ([§12](#12-previews), [§13](#13-code-examples)).
 - **Previews note.** When the previews read or change data, one short callout under the top example says that a demo server answers them from memory, and who the signed-in user is.
 - **Usage.** No prose. Two code blocks: the imports, then the least JSX that renders the component.

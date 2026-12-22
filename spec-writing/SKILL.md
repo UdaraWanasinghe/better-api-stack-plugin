@@ -1,6 +1,6 @@
 ---
 name: spec-writing
-description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready SPEC.md and the files that go with it (build plan, backlog, and the rules agents follow while building) for a new monorepo, commits them, and pushes them if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
+description: Starts a new product on the better-api stack (better-api, ui-kit, auth-ui, admin-ui, organization-ui, activity-ui, vault-ui, better-billing). It interviews the user about their requirements, then writes an implementation-ready SPEC.md and the files that go with it (build plan, backlog, and the rules agents follow while building) for a new monorepo, commits them, and pushes them if asked. Use it whenever the user wants to start, plan, spec or set up a new app, product, SaaS or platform on better-api or its UI kits and plugins, even if they only paste a product brief or say "new project".
 argument-hint: "[product brief or requirements]"
 ---
 
@@ -93,14 +93,19 @@ You need:
   - the project directory: by default `<app>` inside the current directory, or the current directory itself when it's empty.
 - **Framework.** Offer the options [references/frameworks.md](references/frameworks.md) lists. If the user picks a framework that can't render the UI kits, ask what that file says to ask.
 - **Optional parts in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
-- **Example app.** Whether the product gets `examples/<app>-ui-example`: a standalone showcase that installs the published packages from the local registry, as an outside app would, with a route per page and a gallery of each component's states. Ask it in the same questionnaire as the optional parts, with two options:
+- **Social sign-in.** Which providers users can sign in with beside email and password, with `multiSelect`: the three or four that suit the product's users (Google, GitHub, Microsoft, Apple…), and "None: email and password only". Any provider brings the parts references/architecture.md tags *(if social sign-in)*.
+- **Credentials.** Whether the product holds credentials for other services, such as a payment provider's keys or a vendor's token, and who stores them, with `multiSelect`. Skip it when the brief leaves no doubt.
+  - "Platform admins": the operator's own keys, managed in the admin area, which needs platform admin in scope;
+  - "Users": each user's own keys, such as a clinic owner's messaging account, managed on a page of their own. It brings the parts tagged *(if user secrets)*;
+  - "None": the product holds no one's credentials.
+- **Example app.** Whether the product gets `examples/<app>-ui-example`: a showcase in the workspace, which depends on both packages as `workspace:*`, with a route per page and a gallery of each component's states. Ask it in the same questionnaire as the optional parts, with two options:
   - "No example app (Recommended)": the host app's e2e mode already serves every page over seeded data, and the browser tests drive the host app either way;
-  - "An example app": worth it when others will build on the published packages, at the cost of a second app to keep in step with every page.
+  - "An example app": worth it when others will build on the packages and need to see them used outside the host app, at the cost of a second app to keep in step with every page.
   
   It's off unless the user chooses it. references/architecture.md tags what it brings *(if example app)*.
-- **Skin.** The look every screen wears: one of ui-kit's skins, which [references/building-blocks.md](references/building-blocks.md#skins) lists with what each looks like, or none, ui-kit's own look. Ask two questions in one questionnaire:
-  - **which skin:** offer the three or four that suit the product, its users and its mood best (a playful consumer app and a clinic's records want different looks), with "None: ui-kit's own look" among them when it fits; describe each option's look in the words of that table, and what it says about the product. The user names another skin through "Other";
-  - **whether users may switch:** "One skin for everyone (Recommended)", which keeps the product's look its own, or "Users choose", which adds ui-kit's `SkinSelector` with all eight skins to the account page and loads every skin's stylesheet.
+- **Skin.** The look every screen wears: one of ui-kit's skins, which [references/building-blocks.md](references/building-blocks.md#skins) lists with what each looks like. `ui-sdk`, ui-kit's default, is the plain choice. Ask two questions in one questionnaire:
+  - **which skin:** offer the three or four that suit the product, its users and its mood best (a playful consumer app and a clinic's records want different looks), with "ui-sdk: ui-kit's default look" among them when it fits; describe each option's look in the words of that table, and what it says about the product. The user names another skin through "Other";
+  - **whether users may switch:** "One skin for everyone (Recommended)", which keeps the product's look its own, or "Users choose", which adds ui-kit's `SkinRadioGroup` with all of ui-kit's skins to the account page and builds a stylesheet per skin, of which a page loads only the one it shows.
   
   Ask it before the landing page, whose style builds on it.
 - **Landing page.** The public page at `/` that sells the product to a buyer. [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) names the patterns (its §2) and says how the page is built. Ask one questionnaire of four questions, with the options taken from §2's tables and your recommendation from its rule of thumb, fitted to the product, its buyer and its business model:

@@ -124,8 +124,8 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations themselves are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
-- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, the host app's e2e mode and e2e, the example app *(if example app)*, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
+- Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations, the host app's e2e mode and the `e2e/` workspace among them, are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
+- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, each step adding its journeys to `e2e/` and its records to the e2e mode's seed, then the example app *(if example app)*, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
 - Later phases.
 - A one-paragraph "not in v1" summary.
 
