@@ -57,7 +57,7 @@ A client call resolves to `{ data, error }` and never throws. Assert on `data` a
 
 ### Types
 
-A route that takes `Options` ([plugin-writing.md](plugin-writing.md) §10), an operation's among them ([architecture.md](architecture.md#operations)), has a type test, `<route-file>.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. A route that leaves `Options` or its handler's return type out would lose the field without any test failing.
+A route that takes `Options` ([plugin-writing.md](plugin-writing.md) §10), an operation's among them ([architecture.md](architecture.md#operations)), has a type test, in its resource's `types/<resource>-endpoints.test-d.ts`, over a test app that adds a field to the plugin's model through `schema`'s `additionalFields`. It checks that the field reaches the endpoint's response type, on the server's API and on the typed client. A route that leaves `Options` or its handler's return type out would lose the field without any test failing.
 
 ### Schemas and documentation
 
@@ -66,7 +66,7 @@ A test that reads the schema or the OpenAPI block a route builds from the API's 
 ### The generated suites
 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations.ts`:
-- the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation that declares the wrong impersonation scopes fails it;
+- the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
 - the lifecycle matrix, over every entry type (SPEC §5.0);
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
 
@@ -96,7 +96,7 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 
 ### The fake API
 
-- `src/test/` holds a fake of the plugin's routes, which the tests and the docs' previews run. It loads no React or server code.
+- `src/test/` holds a fake of the plugin's routes, which the tests, the docs' previews and the landing page's demo run. The package exports it as `/testing`, without the test harness. It loads no React or server code.
 - A test sends the same requests to the fake and to the real plugin, and fails on any difference, so a fake route changes with the plugin's.
 - A fake route saves a change as a new row, never by changing a fixture in place, which would change it for the tests after.
 - The fake takes options for loading, refusals and slow answers, so a state is tested by setting it, never by mocking inside a component.

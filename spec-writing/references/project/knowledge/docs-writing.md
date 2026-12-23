@@ -442,7 +442,7 @@ Only when the project has a docs site. A preview is a live example in a page's `
 
 ### Behavior
 
-- **One server each.** Each preview has its own demo server, the UI package's fake of the plugin's routes, so what changes in one never reaches another.
+- **One server each.** Each preview has its own demo server, the UI package's fake of the plugin's routes (`@<scope>/<app>-ui/testing`), so what changes in one never reaches another.
 - **Changes wait.** Every change waits 600 ms, so its busy state can be seen.
 - **No network.** A preview never calls a real server or a third party. Pictures, such as logos, are inline SVG.
 - **Reset.** The frame's **Reset** button, in its corner, mounts the preview again with a fresh server.

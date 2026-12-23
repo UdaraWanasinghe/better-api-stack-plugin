@@ -25,7 +25,7 @@ It's not the docs site: the docs site's `landing/` folder, when the spec has one
 - **About this product, not any product.** Swap in another product's name and the page should stop making sense. Generic lines ("Supercharge your workflow", "All-in-one platform", "Built for teams") and generic art (an abstract dashboard, a stock photo, a blob) fail this.
 - **Designed, not assembled.** The page has a visual idea of its own, drawn from the domain, carried through every section ([§5](#5-the-design)). A row of identical cards under a centered headline, with a purple gradient and emoji icons, is a template, and a buyer has seen it a thousand times.
 - **Convincing, not decorated.** Every section moves the buyer one step: from "what is this" to "this is for me", to "this works", to "I trust it", to "I'll try it". A section that moves no one is cut, however good it looks.
-- **True.** Every claim is something the product does in v1 (SPEC §5), and every piece of proof is real ([§3](#3-the-message)).
+- **True.** Every claim is something the app does today, of what v1 holds (SPEC §5), and every piece of proof is real ([§3](#3-the-message)).
 
 ## 2. The patterns
 
@@ -86,7 +86,7 @@ Write the words before designing anything. A beautiful page with a weak message 
 - **The headline** says the outcome the buyer gets, in their own words: SPEC §2's quotes and pain points are where those words come from. Concrete beats clever: "Every prescription signed, sent and tracked in one place" over "Healthcare, reimagined".
 - **The subhead** says what the product is and how it gets that outcome, in one or two sentences.
 - **One primary action**, the same words and the same place it leads every time it appears: in the hero, after the strongest proof, and at the end. Everything else is a secondary action, styled as one. A signed-in visitor sees "Open `<App>`" in its place.
-- **Each feature section sells an outcome, then shows the feature.** The heading is what the buyer gets; the body and the visual are how. Each traces to a module of SPEC §5, so nothing is promised that v1 doesn't build.
+- **Each feature section sells an outcome, then shows the feature.** The heading is what the buyer gets; the body and the visual are how. Each traces to a module of SPEC §5, so nothing is promised that v1 doesn't build, and it goes on the page once that module works ([How it grows](#how-it-grows)).
 - **Answer the objections before they're raised:** what it costs, whether their data is safe, how long it takes to start, how they move from what they use now, what happens if they leave. A short FAQ catches the rest.
 - **Proof is real or absent.** Never invent a customer, a logo, a testimonial, a rating or a number. Use what's true today: the product itself shown working, what it replaces, the standards it meets, the founder's own story. Where real proof will come later (the first customers' quotes), the spec names the slot, and the page ships without it rather than with a fake. An empty slot is an item in `BACKLOG.md`, since only the user can supply the proof.
 - **Plain and short.** Short sentences, active voice, the buyer's words over the product's jargon. `knowledge/ui-copy.md` applies, its §3 and §5 above all.
@@ -98,7 +98,7 @@ The product is the best argument for itself. Show it, real and working, more tha
 - **Real screens, not mockups of screens.** Render the product's own components from `<app>-ui` with seeded demo data, or use screenshots captured with Playwright from the host app in its e2e mode, over its seeded data. A hand-drawn imitation of the UI drifts from the product and looks like every other.
 - **Real demo data.** Names, amounts and records a buyer in the domain would recognize, written for the page, never lorem ipsum or "John Doe". It's the seed script's demo tenant, or a fixture beside it.
 - **Show the moment that matters.** Crop and frame each visual on the one thing its section claims: the conflict caught, the invoice sent, the chart that answers the question. A full screen at thumbnail size shows nothing.
-- **Interactive where it convinces.** With the product-in-the-hero pattern, the demo runs the real components against the fake API `<app>-ui` tests with, in the browser, so it needs no account and writes nothing.
+- **Interactive where it convinces.** With the product-in-the-hero pattern, the demo runs the real components against the fake API `<app>-ui` tests with, from `@<scope>/<app>-ui/testing`, in the browser, so it needs no account and writes nothing.
 - **Kept current.** The host app's `screenshots` script regenerates the screenshots, so a change to a screen reaches the page in one command, not a redesign.
 
 ## 5. The design
@@ -134,6 +134,17 @@ apps/<app>-app/src/landing/
 - **The pricing section reads the plans** from the same source billing does, when the spec has billing, so a price is never written twice.
 - **The primary action's target** is the one the spec names: auth-ui's sign-up page, a demo-booking link from an environment variable, or the email capture the spec designs. The page never stores an email or calls a vendor of its own.
 
+### How it grows
+
+The page is designed in Phase 0 and changes with the app. After every round, it's a finished page for what the app is that day.
+
+- **Phase 0 designs it for real:** the direction, the hero and the sections that are already true. With no product screens yet, its visuals come from the domain and the page's motif, never from an imitation of the UI.
+- **Every later round updates it,** in the same worktree as the feature. A new feature adds its section or its place in one, a changed feature changes its words and visuals, and a removed one leaves the page. When a round changes nothing a buyer cares about, the page stays as it is, and the hand-over says so.
+- **Only what works is on it.** The headline may say the outcome the whole product is for. Every other claim, section and link waits for the round that makes it true, with no "Coming soon". The primary action is "Sign in" until its target in SPEC §5 exists.
+- **Real screens replace drawn visuals** as soon as there are screens worth showing.
+- **Fit the new section into the whole.** Read the headings in order, and look at the sections beside it. Reorder, merge or cut, so the page never becomes a list of features in the order they were built.
+- **The final polish,** a late slice of Phase 2, takes the page as one piece: its story, its rhythm, visuals retaken from the finished screens, and [§7](#7-fast-accessible-and-found)'s targets.
+
 ## 7. Fast, accessible and found
 
 - **Fast.** Server-rendered or prerendered, as the framework allows. On a mid-range phone over 4G: LCP under 2.5 s, INP under 200 ms, CLS under 0.1. Images in AVIF or WebP at their displayed size, lazily loaded below the fold; the hero's image preloaded; fonts subset and preloaded; no script that the first screen doesn't need. Videos are short, muted, compressed, and have a poster.
@@ -155,7 +166,8 @@ A page isn't designed until it's been looked at. Code that compiles says nothing
 - [ ] **This product only:** no line or visual would fit another product unchanged.
 - [ ] **The direction** in `README.md` shows in every section.
 - [ ] **One primary action**, the same words and target everywhere; "Open `<App>`" for a signed-in visitor.
-- [ ] **Every claim** is a v1 feature of SPEC §5, and **every proof** is real; empty proof slots are in `BACKLOG.md`.
+- [ ] **Up to date:** it shows what the app does today, nothing that isn't built, and nothing that has changed since ([How it grows](#how-it-grows)).
+- [ ] **Every claim** is a feature of SPEC §5 that works, and **every proof** is real; empty proof slots are in `BACKLOG.md`.
 - [ ] **The product is shown**, from real components or regenerated screenshots, with domain demo data.
 - [ ] **Tokens only:** no color, font or shadow value in a component; light and dark both designed.
 - [ ] **Words** are all in `content.ts` (or the locale files).

@@ -81,7 +81,7 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
   - **the buyer** it convinces, a persona of §3, and what they need to believe before they act;
   - **the promise:** the headline and subhead, drafted in the buyer's words from §2's quotes;
   - **the patterns** picked in the interview: the hero, the sections, the business model and the style, each linked to its row in Decisions;
-  - **the sections in order:** for each, the step it moves the buyer (what is this, is it for me, does it work, can I trust it, how do I start), what it says, what it shows, and the module of §5 it draws on. Nothing promised that v1 doesn't build;
+  - **the sections in order:** for each, the step it moves the buyer (what is this, is it for me, does it work, can I trust it, how do I start), what it says, what it shows, the module of §5 it draws on, and the round of §12 it arrives in, once what it claims is built. Nothing promised that v1 doesn't build;
   - **the primary action,** its words, and where it leads: auth-ui's sign-up, a demo-booking link from an environment variable (§10), or an email capture, whose storage is then designed like any feature;
   - **the proof:** what's real today, and the slots for proof that will come, which ship empty rather than invented;
   - **the visual direction:** §9's design direction taken further for this page: the concept in one sentence, drawn from the domain, with the mood, palette, type, motif and motion it implies. The builder refines it, but doesn't trade it for a generic look;
@@ -125,14 +125,14 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 
 **12. Phased roadmap**
 - The phases, each ending in a working app the user can try, merged into main and approved before the next starts. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
-- **Phase 0, structure:** the upstream dependencies, and any exit criteria beyond TODO.md's.
-- **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, and any exit criteria beyond TODO.md's.
+- **Phase 0, structure:** the upstream dependencies, what the landing page's first version holds *(if landing page)*, and any exit criteria beyond TODO.md's.
+- **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, what the landing page gains *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 2, the product:** the MVP, as numbered slices in order. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
   - The first slice is the smallest that shows what the product is for. It also brings the plugin's shell and the product's roles, so keep its feature small.
   - Order the rest by what the user most needs to judge early, then by dependency. A slice depends only on slices before it.
   - Keep a slice small enough to try in one sitting. Split one that has more than one journey, unless they make no sense apart.
-  - After the features come the example app *(if example app)*, the landing page *(if landing page)*, whose visuals need the finished screens, and the docs site *(if docs site)*, each a slice. The last slice is the acceptance walkthrough against §14.
-  - Give each slice what it delivers, the modules of §5 and operations of §9.6 it covers, what the user can try, and its exit criteria. Every v1 module and operation is in exactly one slice.
+  - After the features come the example app *(if example app)*, the landing page's final polish *(if landing page)*, and the docs site *(if docs site)*, each a slice. The polish builds nothing from scratch: it reviews the whole page's story and design, retakes its visuals from the finished screens, and checks its speed, search and accessibility. The last slice is the acceptance walkthrough against §14.
+  - Give each slice what it delivers, the modules of §5 and operations of §9.6 it covers, what the user can try, what it adds to or changes on the landing page *(if landing page)*, and its exit criteria. Every v1 module and operation is in exactly one slice.
 - **Later phases,** in slices too once they're planned.
 - A one-paragraph "not in v1" summary.
 

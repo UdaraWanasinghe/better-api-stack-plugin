@@ -18,7 +18,7 @@ Fill in `<backbone>`, the sections the design rests on.
 ```text
 Review a product spec for readiness to build. Do NOT edit any file. Read in full <project>/SPEC.md (read it in chunks if it's long).
 
-Context: no code exists yet. The design rests on <backbone: e.g. §5.0 record rules and parent table; §8's access modes and the policy effects each allows (read, start, continue); §9.3 folder table and module layers; §9.5 policy shape; §9.6 operation catalog>. Check everything else against it.
+Context: no code exists yet. The design rests on <backbone: e.g. §5.0 record rules and parent table; §8's access modes and the policy effects each allows (read, start, continue; read and write without billing); §9.3 folder table and module layers; §9.5 policy shape; §9.6 operation catalog>. Check everything else against it.
 
 Report only issues that would make a builder who reads carefully:
 - (a) build behavior that contradicts the spec elsewhere;
@@ -34,7 +34,7 @@ Check in particular:
 - every operation against the layer of each module whose data it needs;
 - the parent table against the modules and the data shapes;
 - every v1 module and operation against §12's slices: each is in exactly one, and no slice needs something a later one builds;
-- every phase and slice of §12 as a working app on its own: what a user can do at its end, with nothing on screen that isn't built yet.
+- every phase and slice of §12 as a working app on its own: what a user can do at its end, with nothing on screen that isn't built yet, the landing page's sections and claims among them.
 
 Format: a bullet list by severity, each `§section — (a)/(b)/(c) — problem — fix` in one or two sentences. End with exactly one line: "Ready to build" or "N issues to fix". Under 700 words.
 ```

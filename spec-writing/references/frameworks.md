@@ -40,7 +40,7 @@ For a framework that renders the kits, only the host app, and the example app *(
 
 ## Mounting the API
 
-The host app hands every request under the API's base path, `/api` by default, to `api.handler`, which takes a web `Request` and returns a `Response`. The route answers `GET`, `POST`, `PATCH`, `PUT` and `DELETE`. These are the route files `init` writes, with the API instance imported from the host's `lib/api.server.ts`.
+The host app hands every request under the API's base path, `/api` by default, to `api.handler`, which takes a web `Request` and returns a `Response`. The route answers `GET`, `POST`, `PATCH`, `PUT` and `DELETE`. These are the route files `init` writes, with the API instance imported from the host's `src/lib/api.server.ts`. In every framework the host app keeps its code in `src/`, since the copied rules name its folders there (`src/lib`, `src/server`, `src/e2e`, `src/landing`).
 
 ### TanStack Start
 
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/$")({
 
 ### Next.js
 
-`app/api/[...all]/route.ts`, or `src/app/api/[...all]/route.ts`, in the App Router. The Pages Router can't serve the route `init` writes for it, so the spec uses the App Router.
+`src/app/api/[...all]/route.ts`, in the App Router. The Pages Router can't serve the route `init` writes for it, so the spec uses the App Router.
 
 ```ts
 import { toNextJsHandler } from "@betterapi/betterapi/next-js";
@@ -74,10 +74,12 @@ export const { GET, POST, PATCH, PUT, DELETE } = toNextJsHandler(api.handler);
 
 ### React Router v7
 
-`app/routes/api.$.ts`, a resource route whose `loader` answers `GET` and whose `action` every other method:
+React Router's own default folder is `app/`, so `react-router.config.ts` sets `appDirectory: "src"`.
+
+`src/routes/api.$.ts`, a resource route whose `loader` answers `GET` and whose `action` every other method:
 
 ```ts
-import { api } from "~/lib/api.server";
+import { api } from "../lib/api.server";
 
 export function loader({ request }: { request: Request }) {
   return api.handler(request);
@@ -88,7 +90,7 @@ export function action({ request }: { request: Request }) {
 }
 ```
 
-React Router serves only the routes `app/routes.ts` lists, so the route is registered there, `route("api/*", "routes/api.$.ts")`, unless `app/routes.ts` lists the folder's routes with `flatRoutes()`.
+React Router serves only the routes `src/routes.ts` lists, so the route is registered there, `route("api/*", "routes/api.$.ts")`, unless `src/routes.ts` lists the folder's routes with `flatRoutes()`.
 
 ### Astro
 
@@ -111,7 +113,7 @@ export const ALL: APIRoute = async (ctx) => api.handler(ctx.request);
 
 Whatever the framework, the host app does two things, which the spec's host-app subsection words for the one chosen:
 - **It turns on the `@<app>/source` condition,** on the client and the server, so it runs the packages' `src/` with no build ([architecture.md](architecture.md#2-monorepo-layout-spec-92)).
-- **Its `dev:e2e` script** serves the e2e API, `src/e2e/api.server.ts`, wherever the app imports `lib/api.server.ts`, on a port of its own. The swap is off in every other command, so the production build never holds the fakes.
+- **Its `dev:e2e` script** serves the e2e API, `src/e2e/api.server.ts`, wherever the app imports `src/lib/api.server.ts`, on a port of its own. The swap is off in every other command, so the production build never holds the fakes.
 
 | Framework | The source condition | `dev:e2e` | The swap |
 | --- | --- | --- | --- |

@@ -123,6 +123,8 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 1. **Folder order.** A folder imports only what its row in the table below allows. The rows run from what changes least to the composition root, so "everything above" means every earlier row. Each row also names the building blocks the folder may reach ([A6](#1-principles-spec-91)).
 2. **Module layers.** An adapter file imports only the adapter files of modules in lower layers.
 
+Any folder may also `import type` from `types/`, whatever its row says. A type-only import is erased from the build, so the cycle check ignores it.
+
 | Folder | May import |
 | --- | --- |
 | `constants` | Nothing |
@@ -133,6 +135,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 | `schema.ts`, `create-schema.ts` | `constants`, core's `defineSchema` |
 | `types/` | Anything, type-only |
 | `access/` | `constants`, `policies/`, and the access control of each building block it extends, each named |
+| `record-activity.ts` *(if audit)* | `constants`, `policies/`, and core's `recordActivity` |
 | `adapter/` | Everything above, the **adapter files of lower-layer modules**, and the building blocks its rules involve, each named |
 | `utils/` | Everything above except `adapter/` (it reaches the records through ports), and the building blocks it wraps, each named |
 | `hooks/`, `database-hooks/` | Everything above |
@@ -244,7 +247,7 @@ export const api = betterAPI({
 
 The operation catalog goes in spec §9.6. Everything else here, including the generated test suites, goes in §9.5.
 
-**Subpaths:** `.`, and the browser subpaths [§3](#3-dependency-rules-spec-93) lists.
+**Subpaths:** `.`, the browser subpaths [§3](#3-dependency-rules-spec-93) lists, and `/testing`, the test instance, which only tests import.
 
 **The policy shape.** Each policy is keyed by surface and name:
 
@@ -255,7 +258,7 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 | `requires` | One fixed requirement:<br>- a list of permissions, all required;<br>- `anyOf`;<br>- `member`;<br>- `self`;<br>- `portal` (a linked customer who owns the record) *(if portal)*;<br>- `session`;<br>- `public`;<br>- `none`.<br>An operation whose requirement would depend on a record's state or type is **split** in two (`discard-` vs `void-`, `share-<type>`), because `can()` and the agreement tests can't answer "update if it's a draft, approve if it's final". |
 | `calls` | For a workflow, the commands it runs. `createOperation` **computes** the workflow's requirement from the commands' permissions, so a workflow never restates them. Calling a query adds nothing to the requirement. Instead, what a query returns is filtered by the calling member's read permission for that data. |
 | `capability` | `true` for an operation that uses the special capability |
-| `effect` *(if billing)* | `read`, `start` (refused in read-only) or `continue` |
+| `effect` | `read` or `write`. *(if billing)* A write is `start` (refused in read-only) or `continue` instead of `write`. It decides the endpoint's method and its impersonation scope. |
 | `writes` *(if audit)* | `records` (an action is required), `draft` (no action), `non-records` (no action), `access` (a read that releases data; recorded, fail-closed) |
 | `allowance` *(if billing)* | The allowance consumed, and how much. `createOperation` writes it to the ledger in the same transaction. |
 | `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
@@ -299,7 +302,7 @@ Everything else is a constant or a tenant setting.
   - Declare the product's own scope types, with `canRead` assembled by the composition root.
   - The log is shown with the kits: organization-ui's `OrganizationActivityPage` for a tenant's, and activity-ui's `ActivityPage` for a scope of the product's own or, *(if platform admin)*, the whole platform's.
   - *(if platform admin)* If tenants must see support's impersonation, `createOperation` records a tenant-scoped `<tenant>.support_accessed` entry the first time an impersonated session reaches a tenant, because admin-plugin's own entries don't reach a tenant's log ([building-blocks.md](building-blocks.md)).
-- **Notifications.** One `notify` callback with a typed union. A new kind joins the union, never a new option.
+- **Notifications.** One `notify` callback with a typed union. A new kind joins the union, never a new option. The service in `utils/` that calls it queues each notification until the transaction commits (`knowledge/architecture.md`, Operations).
 
 ## 9. UI architecture (spec §9)
 
@@ -319,7 +322,7 @@ Everything else is a constant or a tenant setting.
 ## 10. Host app, e2e, example, docs (spec §9)
 
 - **Routes.** Each page passes its tenant's id to every operation. The session's active organization is never used.
-  - *(if landing page)* `/`, the landing page of the spec's §5, public and server-rendered or prerendered, whose primary action leads where that subsection says, and becomes "Open `<App>`" for a signed-in visitor. Without a landing page, `/` sends a visitor to sign in;
+  - *(if landing page)* `/`, the landing page of the spec's §5, public and server-rendered or prerendered, designed in Phase 0 and updated in every round after, whose primary action leads where that subsection says once that exists, and becomes "Open `<App>`" for a signed-in visitor. Without a landing page, `/` sends a visitor to sign in;
   - Tenant pages under `/<tenants>/$slug/...`, so slugs never collide with app routes;
   - *(if portal)* a customer portal under `/portal`;
   - *(if platform admin)* the platform area under `/admin`, guarded by admin-plugin's `has-permission` (anyone else gets a 404);

@@ -35,7 +35,7 @@ A round is not started, in progress, waiting for the user's approval, or approve
 
 ### Phase 0: structure
 
-The directory structure and the tooling, with an app that starts.
+The directory structure and the tooling, with an app that starts and the first version of its landing page *(if landing page)*.
 
 - **Upstream dependencies** from SPEC §13.3 that block later rounds, each with its repository, its status and the round it blocks.
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
@@ -43,38 +43,51 @@ The directory structure and the tooling, with an app that starts.
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
-- **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has two screens: a home page at `/` with the product's name, one sentence on what it does, read from `<app>-ui`'s locales, and "Sign in"; and auth-ui's sign-in page.
+- **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
+  - auth-ui's sign-in page;
+  - *(if landing page)* the landing page at `/`, in its first version;
+  - *(if no landing page)* no home page: `/` sends a visitor to sign in;
+  - a signed-in page with the account's name and "Sign out", until Phase 1's shell replaces it.
+- **The landing page's first version** *(if landing page)*, designed and built to `knowledge/landing-page.md`, not a placeholder:
+  - the design direction of SPEC §9, set in the theme's tokens in light and dark, and written in `src/landing/README.md` with what the page adds to it;
+  - the hero, with SPEC §5's headline and subhead, a visual drawn from the domain rather than an imitation of screens that don't exist yet, and "Sign in" as its action until sign-up exists;
+  - only the sections that are already true, as `knowledge/landing-page.md` §6's "How it grows" says.
 - **The e2e mode and `e2e/`:** the host app's e2e API over memory and fakes, seeded at startup and served by its `dev:e2e` script, a Playwright config whose `webServer` starts it, one journey signing in a seeded account, and `bun run screens` (SPEC §9's e2e subsection).
 
-**Try it:** open the home page and sign in with a seeded account.
+**Try it:** open the app, say what you think of the landing page and its look *(if landing page)*, and sign in with a seeded account.
 
 **Done when:**
 - a seeded account signs in under `dev:e2e` and can sign out, and an edit in `packages/` reaches the host app with no build;
-- `bun run screens` captures both screens, in both themes and at both widths;
+- `bun run screens` captures every screen, in both themes and at both widths;
+- *(if landing page)* the landing page passes `knowledge/landing-page.md` §9, for what it holds so far;
 - SPEC §12's Phase 0 exit criteria hold;
 - `bun run validate`, including `deps:check`, and the browser tests are green.
+
+The user's approval of this round is a first look at the design direction *(if landing page)*. The final one comes with Phase 1, on the app's own screens.
 
 ### Phase 1: the basic UI
 
 Every screen the kits provide, set up and wired as one well-designed product, with no product feature yet. `knowledge/ui-design.md` §6 and `knowledge/ui-copy.md` §6 say what that takes.
 
-- **The design direction** of SPEC §9 in the host app: the theme's token values in light and dark, the type and the density.
+- **The design direction** of SPEC §9 across the host app: the theme's token values in light and dark, the type and the density, with what the user said of Phase 0's first look *(if landing page)*.
 - **The shell:** the navigation, the page header, the account menu, the organization switcher and the layout on a phone.
 - **auth-ui's pages:** sign-up, email verification, password reset, and the account page with its sessions, and linked accounts *(if social sign-in)*.
 - **organization-ui's pages:** onboarding that creates a <tenant>, the <tenant>'s details, members, invitations and roles, in the product's words.
-- **admin-ui's pages** *(if platform admin)*, guarded, and vault-ui's `SecretsPage` where SPEC §9 puts it.
-- **billing-ui's pages** *(if billing)*: the pricing table, checkout against the simulated provider, the current plan, changing and canceling it, and invoices.
+- **admin-ui's pages** *(if platform admin)*, guarded.
+- **vault-ui's `SecretsPage`**, on each route SPEC §9 gives it: `/admin/secrets` *(if platform admin)*, `/account/secrets` *(if user secrets)*.
+- **billing-ui's pages** *(if billing)*: the pricing table, checkout against billing's fake payment provider, the current plan, changing and canceling it, and invoices.
 - **The activity page** *(if audit)*, showing the building blocks' own entries.
 - **The emails** the building blocks send, such as the verification and the invitation, in the product's words and look.
 - **Every language** SPEC §3 names, across all of it.
 - **The kits' own default roles.** The product's roles and permissions, and `billing({ organizationRoles: false })` *(if billing)*, come with the plugin in Phase 2. Until then billing's plans can be bought and limit nothing, and the hand-over says so.
+- **The landing page, updated** *(if landing page)*: its primary action leads where SPEC §5 says, and it gains the sections this round makes true, such as pricing *(if billing)*.
 - **The seed and the journeys:** a <tenant> with an account per default role, and a browser test per flow above.
 
 **Try it:** sign up, create a <tenant>, invite someone, change the plan *(if billing)*, switch to dark mode, and do it again on a phone.
 
 **Done when:**
 - a new user can sign up, create a <tenant> and invite a member, who can accept;
-- *(if billing)* a plan is bought, changed and canceled against the simulated provider;
+- *(if billing)* a plan is bought, changed and canceled against billing's fake payment provider;
 - every page in the navigation works, and nothing in it leads nowhere;
 - every screen passes `knowledge/ui-design.md` §8 and `knowledge/ui-copy.md` §8;
 - `bun run validate` and the browser tests are green.
@@ -83,7 +96,7 @@ The user's approval of this round also approves the design direction, since ever
 
 ### Phase 2: the product
 
-The product's plugin, screens and business logic, one slice at a time. A slice is one thing a user can do from start to finish: its operations, its rules, its screens, its words in every language, its seed records and its tests.
+The product's plugin, screens and business logic, one slice at a time. A slice is one thing a user can do from start to finish: its operations, its rules, its screens, its words in every language, its seed records and its tests, and what it adds to or changes on the landing page *(if landing page)*.
 
 #### Phase 2, slice 1: <the first slice of SPEC §12>
 
@@ -96,6 +109,7 @@ The product's plugin, screens and business logic, one slice at a time. A slice i
 - **The plugin composed** into `compose<App>API`, in SPEC §9.4's order, with `billing({ organizationRoles: false })` *(if billing)*. The seed moves from the kits' default roles to the product's.
 - <the slice's files, plugin and UI>
 - <its tests, its journey and its seed records>
+- <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it, in a sentence>.
 
@@ -109,6 +123,7 @@ The product's plugin, screens and business logic, one slice at a time. A slice i
 #### Phase 2, slice 2: <the next slice of SPEC §12>
 - <files>
 - <tests, journey and seed records>
+- <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it>.
 

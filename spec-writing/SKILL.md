@@ -47,11 +47,12 @@ The spec and the plan are written for this order, so keep it in mind from the in
 
 | Phase | What it builds | What the user can try at its end |
 | --- | --- | --- |
-| **0: structure** | The directory structure, the tooling and an app that starts | The home page and signing in |
+| **0: structure** | The directory structure, the tooling, an app that starts and the first version of its landing page, designed | The landing page, with a first look at the design direction, and signing in |
 | **1: the basic UI** | The kits' screens, set up as one designed product: the navigation, accounts, organizations, and administration and billing where in scope | Everything the kits do, in the product's look and words |
 | **2: the product** | The product's plugin, screens and business logic, one slice at a time | One more thing the product does, after each slice |
 
 - **Every round ends in a working app.** A round is Phase 0, Phase 1 or one slice of Phase 2. It's built in a git worktree, merged into main, and handed to the user to try.
+- **The landing page grows with the app,** when the spec has one. It's designed in Phase 0, each later round updates it with what the app can now do, and a late slice polishes it as a whole.
 - **The next round waits for the user's approval.** Their feedback is built the same way first.
 - **The bar for the UI is a professional designer's work,** with words that read as a person would say them, in every language. `knowledge/ui-design.md` and `knowledge/ui-copy.md` make both checkable, and the spec gives each product its own design direction, voice and glossary.
 
@@ -110,7 +111,7 @@ You need:
   - the project directory: by default `<app>` inside the current directory, or the current directory itself when it's empty.
 - **Framework.** Offer the options [references/frameworks.md](references/frameworks.md) lists. If the user picks a framework that can't render the UI kits, ask what that file says to ask.
 - **Optional parts in scope.** Which of these the product needs: **billing** (subscriptions), **portal** (for end users), **files** (storage), **platform admin**, **audit**. Infer them from the brief, and confirm. references/architecture.md tags what each brings by these names. The docs site isn't a question: it's off unless the user brings it up.
-- **Social sign-in.** Which providers users can sign in with beside email and password, with `multiSelect`: the three or four that suit the product's users (Google, GitHub, Microsoft, Apple…), and "None: email and password only". Any provider brings the parts references/architecture.md tags *(if social sign-in)*.
+- **Social sign-in.** Which providers users can sign in with beside email and password, with `multiSelect`: the two or three that suit the product's users best (Google, GitHub, Microsoft, Apple…), and "None: email and password only". The user names another through "Other". Any provider brings the parts references/architecture.md tags *(if social sign-in)*.
 - **Credentials.** Whether the product holds credentials for other services, such as a payment provider's keys or a vendor's token, and who stores them, with `multiSelect`. Skip it when the brief leaves no doubt.
   - "Platform admins": the operator's own keys, managed in the admin area, which needs platform admin in scope;
   - "Users": each user's own keys, such as a clinic owner's messaging account, managed on a page of their own. It brings the parts tagged *(if user secrets)*;
@@ -203,7 +204,7 @@ Write the rest of the files in the table at the top, as [references/project-file
 
 ### 8. Commit, and push if asked
 
-1. **Initialize.** Run `git init -b main` unless the directory is already a repository. If it is, keep its branch and remote, and look before you change anything.
+1. **Initialize.** Run `git init -b main` unless the directory is already a repository. If it is, keep its remote, and look before you change anything. The build rules work from `main`, so when its branch has another name, ask with a questionnaire: "Rename it to main (Recommended)" or "Keep it, and create main from it".
 2. **Commit** the files with a message that says what they are. Follow the user's commit conventions.
 3. **Push** only if the user gave a remote:
    - set `origin` and run `git push -u origin main`;

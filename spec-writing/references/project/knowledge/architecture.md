@@ -56,6 +56,7 @@ src/
 ├── domain/                pure domain logic
 ├── policies/              every operation's policy, a file per resource
 ├── access/                the statements, the role table, hasPermission
+├── record-activity.ts     recordShopActivity, the activity wrapper, when the spec has audit
 ├── adapter/               getShopAdapter, a file per resource
 ├── database-hooks/        a file per rule a hook enforces
 ├── hooks/                 request-scoped accessors: useShopAdapter, useShopEndpointContext
@@ -69,7 +70,7 @@ src/
 │       └── helpers/         <route-file>-steps.ts, and reads several routes share
 ├── validators/            a builder per route file that takes a body
 ├── types/                 options, context, plugin, adapter, a file per resource and per resource's endpoints
-├── utils/                 asserts, guards, parsers, session, the activity recorder, the services
+├── utils/                 asserts, guards, parsers, session, the services
 ├── suites/                the generated suites (SPEC §9.5)
 └── test-utils/            getShopTestInstance, refused
 ```
@@ -85,6 +86,7 @@ The design's other pieces each have one home:
 | `createOperation` and its enforcement | `api/create-operation.ts` ([Operations](#operations)) |
 | A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it: `storage.ts`, `entitlements.ts`, `notify.ts` |
 | A port | `<App>Ports` in `types/options.ts`, filled in `resolve-options.ts` |
+| The activity wrapper (plugin-writing.md §7) | `record-activity.ts` at the root, not `utils/`: the commands in `adapter/` call it, and `adapter/` imports no `utils/` |
 | The lifecycle | Its transitions in `domain/`, its record history written by the adapter |
 
 ### Imports
@@ -93,6 +95,8 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
 
 1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything. A folder imports only what its row in SPEC §9.3's folder table allows, and reaches a building block only where that row names it.
 2. **Module layers.** A module reads only the modules in lower layers, as SPEC §9.3 ranks them. A reference points down: the record that holds it is the higher one. An operation that needs a higher layer is a composed read or a workflow.
+
+Any folder may also `import type` from `types/`: a type-only import is erased from the build, so the cycle check ignores it.
 
 `utils/` never imports `adapter/`. A service that needs an answer only a module has declares a port, a function in `<App>Ports`, and `resolve-options.ts` fills it from that module's adapter reads. So the services never depend on the domain's tables.
 
@@ -156,7 +160,7 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
 ### Policies and access
 
 - **`policies/<resource>.ts`** holds one resource's policies and commands, in SPEC §9.5's shape, which lists every field a policy has. Each policy is keyed by surface and name. `policies/index.ts` spreads them into `POLICIES` and exports `getPolicy(surface, name)`. The activity actions are in `policies/actions.ts`, and `activity.ts` declares them.
-- **A command** is one resource's write that an operation across resources calls. It's declared in `policies/` with its permission and its activity action, implemented in the resource's file in `adapter/`, and records its action when it runs, inside the operation's transaction. The operation's policy lists its commands in `calls`, and `createOperation` computes its requirement from theirs. A **query** is one resource's read, in the same file, and needs no declaration.
+- **A command** is one resource's write that an operation across resources calls. It's declared in `policies/` with its permission and its activity action, implemented in the resource's file in `adapter/`, and records its action through `record-activity.ts` when it runs, inside the operation's transaction. The operation's policy lists its commands in `calls`, and `createOperation` computes its requirement from theirs. A **query** is one resource's read, in the same file, and needs no declaration.
 - **`get-<app>-access`** is generated from the policies, as the operation catalog is. It answers the operations the caller may perform right now, with the allowances and the access mode when the spec has billing. The UI's `can(operation)` reads it, so the UI never works a rule out again.
 - **`access/`** holds plugin-writing.md §8's files, and the role table `init` installs.
 
@@ -172,17 +176,18 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
 
 ### Operations
 
-- **`api/create-operation.ts`** exports **`createOperation(policy, { description, input, response, handler, activity })`**, built on `createShopEndpoint`, the only way an operation is made. `input` is the endpoint's validator. `response` names the model the answer holds, `{ model: "order", key: "order" }`, with `shape: "page"` for a list's. `activity`, when the spec has audit, maps the result to the entry of the policy's action. It:
-  1. takes the path from the policy's surface and name, and the method from what it does: a read is GET, with its input as the query, and a write is POST, with its input as the body;
+- **`api/create-operation.ts`** exports **`createOperation(policy, { description, input, response, handler, activity, method })`**, built on `createShopEndpoint`, the only way an operation is made. `input` is the endpoint's validator. `response` names the model the answer holds, `{ model: "order", key: "order" }`, with `shape: "page"` for a list's. `activity`, when the spec has audit, maps the result to the entry of the policy's action. It:
+  1. takes the path from the policy's surface and name, and the method from the policy's `effect`: a `read` is GET, with its input as the query, and any other is POST, with its input as the body. `method: "POST"` sends a read as a POST;
   2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
   3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
   4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
   5. builds the OpenAPI metadata from `description`, the policy's endpoint key and `response`.
 
   So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself. An operation that writes several resources declares no activity action of its own: each command it calls records its own, so every changed record gets exactly one entry.
+- **After the commit.** The handler runs inside the transaction, so it never sends anything directly. `utils/notify.ts` queues each notification with core's `queueAfterTransactionHook` (`@betterapi/core/context`), which runs it once the transaction commits and drops it on a rollback, so a handler just calls it. Anything else that must wait for the commit, such as a cookie, is queued the same way. A queued hook that throws is logged and doesn't fail the request.
 - **Values or functions.** An operation's `input` and `response` are values, or functions of the API's options, `(apiOptions) => …`, when they're built from the API's models. `createOperation` passes `input` on as the endpoint's `body` or `query` and reads `response` as it builds `metadata.openapi`, so each API calls them once, as it starts (plugin-writing.md §10).
 - **`Options`.** An operation whose input or response depends on the API's options takes the type parameter plugin-writing.md §10 describes, declares its handler's return type with it, and passes `<Options>` to its parsers. Any other operation has none.
-- **Impersonation scopes.** An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, declares `impersonationScopes: impersonationScopesFor("shop", "read")` in its definition, which `createOperation` passes on as the endpoint's metadata.
+- **Impersonation scopes.** An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, passes `method: "POST"`. Its policy's `effect` stays `read`, so `createOperation` gives the endpoint `impersonationScopesFor("shop", "read")` in its metadata, and the route declares no scopes itself.
 - **Route files** sit in their surface's folder, `api/routes/<surface>/<entity>-<action>.ts`, when there's more than one surface, and the endpoint key starts with the surface: `staffCancelOrder`. Its types are named from the key less its surface: `CancelOrderInput` and `CancelOrderResponse`.
 - **A route's shape:**
 
@@ -271,7 +276,7 @@ Imports go downward: `lib`, `hooks`, `components/shared/`, the component folders
 ## Package entries
 
 - **The plugin:** `.` for the server, and the browser subpaths `/client`, `/types`, `/errors`, `/constants`, `/domain`, `/policies`, `/validators` and `/access`, which ship to browsers and so import no server code, database adapter or Node built-in. `/testing` is for tests only. [plugin-writing.md](plugin-writing.md) §1 lists what a plugin's subpaths hold; `/domain` holds the pure domain logic, `/policies` the policies, and `/testing` the test instance.
-- **The UI package:** one entry, which re-exports every component folder's `index.ts`, the hooks, the provider and the public types.
+- **The UI package:** `.`, which re-exports every component folder's `index.ts`, the hooks, the provider and the public types, and `/testing`, the fake API of `src/test/`, which the landing page's demo and the docs' previews run. The test harness isn't in it.
 - **Every export is public API.** What an app doesn't use is tagged `@internal` ([docs-writing.md](docs-writing.md) §4), and a removed export is a breaking change.
 - **What an import of another package by name loads.** Each package's `exports` lead every subpath with a `@<app>/source` condition pointing at its `src/`, then its built `dist`. The host app and the example app turn the condition on, so their dev servers and e2e run the packages' source with no build. Tests and the typecheck don't, so they load `dist`: build a package after changing it, before testing the packages that import it.
 - **Between workspaces, a dependency is `workspace:*`,** never a version from the registry.

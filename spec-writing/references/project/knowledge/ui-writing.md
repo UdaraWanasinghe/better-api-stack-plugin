@@ -1,6 +1,6 @@
 # Composing components
 
-How to write a component in this product's UI package. Read it before adding or changing one. Paths are relative to the package (`src/components`, `src/hooks`…). `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place.
+How to write a component in this product's UI package. Read it before adding or changing one. Paths are relative to the package (`src/components`, `src/hooks`…). `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and in camelCase in code (`<app>Plugin`); `<App>` is the same name in PascalCase, `<APP>` in SCREAMING_SNAKE_CASE, and `<scope>` is the product's npm scope, as `SPEC.md`'s header gives them. The examples use an `Order` record, which `Orders` lists. Put the product's own records in their place, and its own ending actions too: where the examples delete an order, a product whose records are never deleted (SPEC §5.0) discards, voids or retires it, with that verb in the names, the keys and the words (`OrdersVoidDialog`, `useVoidOrders`).
 
 The package is built on seven others, and the rules name them:
 
@@ -120,7 +120,7 @@ src/
 ├── providers/            <App>Provider
 ├── locales/              the <app> namespace, a file per language
 ├── types/                the public types
-└── test/                 the harness and the fake API
+└── test/                 the harness, and the fake API, exported as /testing
 ```
 
 ### A file per component
@@ -370,7 +370,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
 - `data-slot` is the part's name in kebab case. Other components style by it (`in-data-[slot=button-group]:rounded-lg`), so every part has one.
 - A part that is a core part as it stands keeps that part's slot, so what styles core's styles it: `OrderSummaryHeader` is `card-header`. A part with no core counterpart sets its own: `orders-create-button`.
 - `ref` is an ordinary prop in React 19 and arrives with the rest. Don't use `forwardRef`.
-- A handler the component needs for itself calls the caller's first: `onClick?.(event)`, then its own work.
+- A handler the component needs for itself calls the caller's first, `onClick?.(event)`, then does its own work unless the caller's called `event.preventDefault()` (`if (event.defaultPrevented) return`), as ui-kit's do.
 
 ### Controlled and uncontrolled
 
