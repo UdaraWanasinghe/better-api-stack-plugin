@@ -1,6 +1,6 @@
 ---
 name: plugin-writing
-description: Writes and changes a better-api plugin's package (the plugin factory, an endpoint and its route file, its options, schema, error codes, activity, validators, access control, adapter, types, client plugin and tests) to knowledge/plugin-writing.md, then checks it with Biome, the tests, the typecheck, the build and a cold read. Use for any work inside a better-api plugin's package, from its first file on.
+description: Writes and changes a better-api plugin's package (the plugin function, an endpoint and its route file, its options, schema, error codes, activity, validators, access control, adapter, types, client plugin and tests) to knowledge/plugin-writing.md, then checks it with Biome, the tests, the typecheck, the build and a cold read. Use for any work inside a better-api plugin's package, from its first file on.
 metadata:
   internal: true
 ---
@@ -49,7 +49,7 @@ Every part of a plugin has a twin that already follows the rules. Open it before
 
 Then the neighbours:
 
-- The repository's own notes on its plugin: `AGENTS.md` and what it points to, such as `knowledge/architecture.md` or a spec. They say what the plugin adds to these rules, such as folders or factories of its own design, and where they differ from `knowledge/plugin-writing.md`, they hold.
+- The repository's own notes on its plugin: `AGENTS.md` and what it points to, such as `knowledge/architecture.md` or a spec. They say what the plugin adds to these rules, such as folders of its own or `createOperation`, and where they differ from `knowledge/plugin-writing.md`, they hold.
 - [`knowledge/testing.md`](../../../knowledge/testing.md) before writing or changing a test, §4 for a plugin's.
 - [`knowledge/security-practices.md`](../../../knowledge/security-practices.md) before changing a path that guards a boundary; a security review is the `security-auditing` skill.
 - [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md) §4 for an export's TSDoc, a route's doc comment and an endpoint's OpenAPI text. A docs page or example is the `write-docs` skill.
@@ -59,7 +59,7 @@ Then the neighbours:
 The rules that go wrong most when missed, each stated in full in its section:
 
 - **One endpoint per route file**, named from its registered path, entity first (§10, Route files).
-- **The `Fn` factory** for an endpoint whose input or response depends on the API's options, with its type test (§10).
+- **`Options` as a type parameter**, a declared handler return type and `<Options>` on each parser, for an endpoint whose input or response depends on the API's options, with its type test; its `body`, `query` or `openapi` built from the API's models is a function of `apiOptions` (§10).
 - **Defaults applied once**, in `resolve<Name>Options`; every builder takes the resolved options (§3, §4).
 - **Fail at startup**: options checked in `utils/asserts.ts`, the composition in `init` (§3, §5).
 - **Refusals carry the plugin's code**: `APIError.from(status, <NAME>_ERROR_CODES.Y)`, never a message string (§6).
@@ -70,7 +70,7 @@ The rules that go wrong most when missed, each stated in full in its section:
 - **Responses through `utils/parsers.ts`**, so a `returned: false` field never leaves the API (§10).
 - **`createEndpoints` returns an unannotated object literal**, each route imported by name (§10, The route index).
 - **Browser subpaths import no server code**, and `src/index.ts` never re-exports `client.ts` (§1).
-- **One plugin id** in `definePlugin`, `defineClientPlugin`, `withImpersonationScopes` and every `ctx.getPlugin` (§3).
+- **One plugin id** in `definePlugin`, `defineClientPlugin`, `defineEndpointCreator` and every `ctx.getPlugin` (§3).
 
 ## 4. Check it
 

@@ -47,7 +47,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 
 - **A1. Where things go.** Rules live in `<app>-plugin`, screens in `<app>-ui`, and the wiring in `apps/<app>-app`. The app has no endpoint except the API mount, no database call and no business rule ([spec §9.3](#3-dependency-rules-spec-93)).
 - **A2. One plugin, split into modules, in layers.** A module reads only the modules in lower layers. A read across modules is a composed read, and a write across modules is a workflow. So modules never form a cycle, and a low module never asks a high one for derived data ([spec §9.3](#3-dependency-rules-spec-93)).
-- **A3. Each operation is declared once, as a policy.** The operation factory (`createOperation`) and its enforcement, the UI's `can()` and the activity actions all read it, and so does the docs site's reference *(if docs site)*. So permissions aren't written in four places, no endpoint can forget its middleware, and the UI can't disagree with the server ([spec §9.5](#7-plugin-internal-design-spec-95-and-96)).
+- **A3. Each operation is declared once, as a policy.** `createOperation` and its enforcement, the UI's `can()` and the activity actions all read it, and so does the docs site's reference *(if docs site)*. So permissions aren't written in four places, no endpoint can forget its middleware, and the UI can't disagree with the server ([spec §9.5](#7-plugin-internal-design-spec-95-and-96)).
 - **A4. Fixed values live in `constants`, pure domain logic in `domain/`.** Neither imports any package, and the browser and the server share both, so the two can't drift ([spec §5.0](#4-shared-record-rules-spec-50)).
 - **A5. Separate surfaces.** Staff, end customers *(if portal)*, the platform *(if platform admin)* and the server each have their own policies. *(if portal)* A customer response holds only the fields declared for customers ([spec §4](#5-access-allowances-and-audience-spec-4-and-8)).
 - **A6. Depend on what changes less.** The plugin's folders run from `constants`, which changes least, to the composition root, and the app sits above them all. A building block is reached only from the folder whose rule involves it, and the folder table names which ([spec §9.3](#3-dependency-rules-spec-93)).
@@ -252,14 +252,14 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 | `surface` | `staff`, `customer` (or `portal`) *(if portal)*, `platform` *(if platform admin)* or `server` |
 | `name` | The endpoint path under its surface |
 | `requires` | One fixed requirement:<br>- a list of permissions, all required;<br>- `anyOf`;<br>- `member`;<br>- `self`;<br>- `portal` (a linked customer who owns the record) *(if portal)*;<br>- `session`;<br>- `public`;<br>- `none`.<br>An operation whose requirement would depend on a record's state or type is **split** in two (`discard-` vs `void-`, `share-<type>`), because `can()` and the agreement tests can't answer "update if it's a draft, approve if it's final". |
-| `calls` | For a workflow, the commands it runs. The factory **computes** the workflow's requirement from the commands' permissions, so a workflow never restates them. Calling a query adds nothing to the requirement. Instead, what a query returns is filtered by the calling member's read permission for that data. |
+| `calls` | For a workflow, the commands it runs. `createOperation` **computes** the workflow's requirement from the commands' permissions, so a workflow never restates them. Calling a query adds nothing to the requirement. Instead, what a query returns is filtered by the calling member's read permission for that data. |
 | `capability` | `true` for an operation that uses the special capability |
 | `effect` *(if billing)* | `read`, `start` (refused in read-only) or `continue` |
 | `writes` *(if audit)* | `records` (an action is required), `draft` (no action), `non-records` (no action), `access` (a read that releases data; recorded, fail-closed) |
-| `allowance` *(if billing)* | The allowance consumed, and how much. The factory writes it to the ledger in the same transaction. |
+| `allowance` *(if billing)* | The allowance consumed, and how much. `createOperation` writes it to the ledger in the same transaction. |
 | `activity` *(if audit)* | The action for a module operation's own record. Workflows declare none: their commands record their own, so every changed record gets exactly one entry. |
 
-**The factory** is the only way to register an operation: `createOperation`, or `createOperationFn` for an operation whose types depend on the API's options, both in `api/create-operation.ts` (`knowledge/architecture.md`, Operations). It:
+**`createOperation`**, in `api/create-operation.ts`, is the only way to register an operation (`knowledge/architecture.md`, Operations). An operation whose types depend on the API's options takes them as a type parameter, `Options`. `createOperation`:
 1. mounts the surface's enforcement;
 2. runs the handler in a transaction;
 3. writes the ledger *(if billing)* and records the action *(if audit)*.

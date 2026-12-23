@@ -38,7 +38,7 @@ Imports go downward only: building blocks, constants and domain, the plugin, the
 
 ## Inside the plugin
 
-`<app>-plugin` is a better-api plugin, written to [plugin-writing.md](plugin-writing.md), and the `plugin-writing` skill applies those rules. This section is what the product's design adds to them: modules in layers, policies, the operation factory, pure domain logic, ports and the generated suites. Where the two differ, this section holds, and SPEC §9 holds over both. The examples use a product named `shop`, whose plugin is `shopPlugin`, with an `Order` record; `<APP>` is the product's name in SCREAMING_SNAKE_CASE.
+`<app>-plugin` is a better-api plugin, written to [plugin-writing.md](plugin-writing.md), and the `plugin-writing` skill applies those rules. This section is what the product's design adds to them: modules in layers, policies, `createOperation`, pure domain logic, ports and the generated suites. Where the two differ, this section holds, and SPEC §9 holds over both. The examples use a product named `shop`, whose plugin is `shopPlugin`, with an `Order` record; `<APP>` is the product's name in SCREAMING_SNAKE_CASE.
 
 ### The layout
 
@@ -60,8 +60,8 @@ src/
 ├── database-hooks/        a file per rule a hook enforces
 ├── hooks/                 request-scoped accessors: useShopAdapter, useShopEndpointContext
 ├── api/
-│   ├── create-endpoint.ts   createShopEndpoint, createShopEndpointFn
-│   ├── create-operation.ts  createOperation, createOperationFn
+│   ├── create-endpoint.ts   createShopEndpoint
+│   ├── create-operation.ts  createOperation
 │   ├── middlewares/         the session middleware of each surface
 │   └── routes/
 │       ├── index.ts         createEndpoints
@@ -82,7 +82,7 @@ The design's other pieces each have one home:
 | --- | --- |
 | A write across modules (a workflow) | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's commands |
 | A read across modules (a composed read) | A helper in `api/routes/helpers/`, reading each resource's adapter |
-| The operation factory and its enforcement | `api/create-operation.ts` ([Operations](#operations)) |
+| `createOperation` and its enforcement | `api/create-operation.ts` ([Operations](#operations)) |
 | A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it: `storage.ts`, `entitlements.ts`, `notify.ts` |
 | A port | `<App>Ports` in `types/options.ts`, filled in `resolve-options.ts` |
 | The lifecycle | Its transitions in `domain/`, its record history written by the adapter |
@@ -146,18 +146,16 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
 
 ### Operations
 
-- **`api/create-operation.ts`** exports the operation factories, the only way an operation is made, in the two forms plugin-writing.md §10 gives the endpoint factories:
-  - **`createOperationFn(apiOptions)`** takes the API's options, infers `Options` from them, and returns `(policy, { description, input, handler }) => endpoint`, built on `createShopEndpointFn<Options>()`, for an operation whose types depend on the API's options;
-  - **`createOperation(policy, { description, input, handler })`** is built on `createShopEndpoint`, for an operation whose types don't.
-
-  `input` is the endpoint's validator, or its builder from `validators/`, which the `Fn` form calls with the API's schema. Either form:
+- **`api/create-operation.ts`** exports **`createOperation(policy, { description, input, response, handler, activity })`**, built on `createShopEndpoint`, the only way an operation is made. `input` is the endpoint's validator. `response` names the model the answer holds, `{ model: "order", key: "order" }`, with `shape: "page"` for a list's. `activity`, when the spec has audit, maps the result to the entry of the policy's action. It:
   1. takes the path from the policy's surface and name, and the method from what it does: a read is GET, with its input as the query, and a write is POST, with its input as the body;
   2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
   3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
   4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
-  5. builds the OpenAPI metadata from `description` and the policy's endpoint key.
+  5. builds the OpenAPI metadata from `description`, the policy's endpoint key and `response`.
 
   So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself. An operation that writes several resources declares no activity action of its own: each command it calls records its own, so every changed record gets exactly one entry.
+- **Values or functions.** An operation's `input` and `response` are values, or functions of the API's options, `(apiOptions) => …`, when they're built from the API's models. `createOperation` passes `input` on as the endpoint's `body` or `query` and reads `response` as it builds `metadata.openapi`, so each API calls them once, as it starts (plugin-writing.md §10).
+- **`Options`.** An operation whose input or response depends on the API's options takes the type parameter plugin-writing.md §10 describes, declares its handler's return type with it, and passes `<Options>` to its parsers. Any other operation has none.
 - **Impersonation scopes.** An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, declares `impersonationScopes: impersonationScopesFor("shop", "read")` in its definition, which `createOperation` passes on as the endpoint's metadata.
 - **Route files** sit in their surface's folder, `api/routes/<surface>/<entity>-<action>.ts`, when there's more than one surface, and the endpoint key starts with the surface: `staffCancelOrder`. Its types are named from the key less its surface: `CancelOrderInput` and `CancelOrderResponse`.
 - **A route's shape:**
@@ -169,29 +167,39 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
    * Cancels an order that hasn't shipped. An order already canceled is
    * answered as it is, without a write.
    */
-  export const staffCancelOrder =
-    () =>
-    <Options extends APIOptions>(apiOptions: Options) =>
-      createOperationFn(apiOptions)(getPolicy("staff", "cancel-order"), {
-        description: "Cancels an order that hasn't shipped.",
-        input: buildCancelOrderValidator,
-        handler: async ({
-          input,
-          ctx,
-        }): Promise<OrderResult<InferOrderOutput<Options>>> => {
-          const { orders } = getShopAdapter(ctx);
-          const order = requireFound({
-            record: await orders.findOrderById(input.orderId),
-            error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
-          });
-          refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
-          const canceled = await orders.cancelOrder(order);
-          return { order: parseOrderOutput(ctx.context.options, canceled) };
-        },
-      });
+  export const staffCancelOrder = <
+    PluginOptions extends ShopOptions,
+    Options extends APIOptions = APIOptions,
+  >() =>
+    createOperation(getPolicy("staff", "cancel-order"), {
+      description: "Cancels an order that hasn't shipped.",
+      input: (apiOptions) =>
+        buildCancelOrderValidator<Options, PluginOptions>(
+          getResolvedDBSchema(apiOptions),
+        ),
+      response: { model: "order", key: "order" },
+      handler: async ({
+        input,
+        ctx,
+      }): Promise<OrderResult<InferOrderOutput<Options>>> => {
+        const { orders } = getShopAdapter(ctx);
+        const order = requireFound({
+          record: await orders.findOrderById(input.orderId),
+          error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
+        });
+        refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
+        const canceled = await orders.cancelOrder(order);
+        return {
+          order: parseOrderOutput<Options>(ctx.context.options, canceled),
+        };
+      },
+      activity: ({ order }) => ({
+        target: { id: order.id, label: order.number },
+      }),
+    });
   ```
 
-  Its doc comment doesn't repeat the permission: the policy holds it. In `createEndpoints`, a route built with `createOperation` is the endpoint itself, and one built with `createOperationFn` a factory over the API's options.
+  Its doc comment doesn't repeat the permission: the policy holds it. It's a function, of the resolved options when it reads them, `(shopOptions) => createOperation(…)`, and of none here. A route that needs neither the resolved options nor `Options` exports the endpoint itself. `createEndpoints` calls each function, `staffCancelOrder: staffCancelOrder<PluginOptions, Options>()`, so every value it returns is an endpoint.
 - **A write across resources** is a steps file calling each resource's commands. Otherwise a route writes one resource at most.
 
 ### Tests
@@ -204,7 +212,7 @@ plugin-writing.md §15, with the product's steps:
 
 1. **Its policy**, in `policies/<resource>.ts`. A new activity action goes in `policies/actions.ts`.
 2. **Its validator**, in `validators/<route-file>.ts`, when it takes a body.
-3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperationFn` when its input or response depends on the API's options, else by `createOperation`.
+3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperation`, with an `Options` type parameter when its input or response depends on the API's options.
 4. **Its types**, in `types/<resource>-endpoints.ts`.
 5. **Its endpoint key**, in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method.
 6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.

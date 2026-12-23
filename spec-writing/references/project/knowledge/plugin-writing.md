@@ -57,7 +57,7 @@ src/
 ├── adapter.ts             getAdminAdapter
 ├── access/                statements, roles, hasPermission, extendAdminAccessControl
 ├── api/
-│   ├── create-endpoint.ts   createAdminEndpoint, createAdminEndpointFn
+│   ├── create-endpoint.ts   createAdminEndpoint
 │   ├── middlewares/         adminSessionMiddleware
 │   └── routes/
 │       ├── index.ts         createEndpoints
@@ -118,8 +118,8 @@ export const admin = adminPlugin;
 - **Fail at startup.** The options are checked before anything is built (`utils/asserts.ts`), so a mistake throws when the API starts, not on the first request.
 - **Resolve once.** `resolveAdminOptions` applies the defaults, and every builder takes its result, never the raw options ([§4](#4-options)).
 - **One builder per field.** Each `definePlugin` field comes from a function over the resolved options: `createInit` in `init.ts`, `createEndpoints` in `api/routes/index.ts`, and the small ones, such as `createSchema`, `createDatabaseHooks` and `createRateLimit`, in `utils/helpers.ts`. A builder that grows moves to a file of its own, as organization's `create-schema.ts` did.
-- **One id.** The plugin's `id` literal is the same in `definePlugin`, `defineClientPlugin`, `withImpersonationScopes` and every `ctx.getPlugin` call.
-- **Its type is written out.** `types/plugin.ts` declares `AdminPlugin<PluginOptions>` field by field, not as `ReturnType<typeof adminPlugin>`, which would be circular. Spelling it out pins `basePath` and `endpoints`, the two fields the typed client reads.
+- **One id.** The plugin's `id` literal is the same in `definePlugin`, `defineClientPlugin`, `defineEndpointCreator` and every `ctx.getPlugin` call.
+- **Its type is written out.** `types/plugin.ts` declares `AdminPlugin<PluginOptions>` field by field, not as `ReturnType<typeof adminPlugin>`, which would be circular. Spelling it out pins `basePath` and `endpoints`, the two fields the typed client reads. A plugin typed for the app declares it as an `interface` with `$apiOptions` ([§10](#the-route-index)).
 - **Its TSDoc** follows [docs-writing.md](docs-writing.md) §4. The paragraph after its summary says which plugins to register first, what the plugin adds to the schema, its `basePath` and client namespace, and what activity it records. `@throws` names what the startup checks refuse.
 - **Order matters.** Plugins fold last-plugin-wins, so a plugin that extends another is registered after it, and its TSDoc says so.
 
@@ -191,14 +191,18 @@ export const admin = adminPlugin;
 
 ## 10. Endpoints
 
-### The factories
+### The endpoint creator
 
-- **`api/create-endpoint.ts`** exports two endpoint factories. Both wrap better-call's `createEndpoint`, run each handler inside `runWithEndpointContext`, and apply `withImpersonationScopes("admin", options)`:
-  - **`createAdminEndpointFn<Options>()`**, the one ending in `Fn`, takes the API's options type and returns a factory whose handlers' `ctx` is typed as `AdminEndpointContext<Options, …>` (`types/context.ts`). Its endpoints infer their input and response types from the app's whole configuration: the fields the app adds through `schema`'s `additionalFields`, the fields other plugins add, and the options the app wrote.
-  - **`createAdminEndpoint`** is the same without the API's options: its handler's `ctx` is typed with plain `APIOptions`.
-- **Which one.** An endpoint whose input or response contains a type that depends on the API's options is built with the `Fn` factory: a model the app can extend, such as `InferAdminUserOutput<Options>`, or a body built from the schema. Built with the plain factory, those types fall back to the base model, and the app's own fields vanish from the server's and the client's types while the data still carries them. Only an endpoint whose input and response don't change with the API's options uses the plain factory, as storage's `object-delete.ts`, which answers `{ success: true }`, uses `createStorageEndpoint`.
+- **`api/create-endpoint.ts`** exports one creator, `createAdminEndpoint`, from core's `defineEndpointCreator<Context>("admin")` (`@betterapi/core/api`). Every route of the plugin is built with it. It takes what `createAPIEndpoint` takes, a path, options and a handler, types the handler's `ctx.context` as `Context`, and gives the endpoint the plugin's impersonation scopes. `Context` is `AuthRequestContext<APIOptions, AdminSessionData<APIOptions>>` for a plugin whose endpoints have a session.
+- **`body`, `query` and `metadata.openapi` are values or functions.** Give one as a function of the API's options, `(apiOptions) => …`, when it's built from the API's models: a body from `buildUpdateUserValidator(getResolvedDBSchema(apiOptions))`, a list query, a response documented with `buildOpenAPISchema(apiOptions, …)`. Give it as a plain value otherwise. Each API the endpoint is registered in calls the function once, as it starts, so two APIs can share one plugin instance with different fields. The function returns a schema, and never throws for a model the options lack, since the CLI builds endpoints from the plugins it's given alone.
+- **Only core resolves them.** An endpoint called with its `body` or `query` still a function throws an `APIConfigError` instead of skipping validation, and so does a function that returns no schema, as the API starts. A test that reads a route's schema calls `resolveEndpoint(endpoint, apiOptions)` from `@betterapi/core/utils`.
+- **`Options`, the API's options as a type.** A route whose body, query, response or session contains a type that depends on the API's options takes a type parameter `Options extends APIOptions = APIOptions`, after `PluginOptions` when it has one: a model the app can extend, such as `InferAdminUserOutput<Options>`, or a body built from the schema. It's a type only, with no argument beside it. A route whose types don't change with the API's options has no `Options`, as storage's `object-delete.ts`, which answers `{ success: true }`.
+- **A handler names `Options` itself.** Its `ctx.context.options` is plain `APIOptions`, so it:
+  - declares its return type, `async (ctx): Promise<UserResult<InferAdminUserOutput<Options>>> => …`. Without one, the response falls back to the base model, and the app's own fields vanish from the server's and the client's types while the data still carries them;
+  - passes `<Options>` to each parser and helper whose result is typed by it: `parseAdminUserOutput<Options>(ctx.context.options, user)`. The cast to the app's type is inside the parser, never in a route;
+  - passes `<Options>` to its session middleware, `use: [adminSessionMiddleware<Options>()]`, which types the session's user and session with the app's fields.
 - **Impersonation scopes.** admin-plugin's `impersonationScopes` option can limit an impersonation session to some scopes. A scoped session reaches only the endpoints that declare one of them in `metadata.impersonationScopes`.
-  - The factories give each endpoint the default for its method through `withImpersonationScopes`: `["admin", "admin:read"]` for a GET or a HEAD, and `["admin", "admin:write"]` for any other method. An impersonation granted `admin` reaches every endpoint of the plugin, and one granted `admin:read` reaches only those that read.
+  - The creator gives each endpoint the default for its method through `withImpersonationScopes`: `["admin", "admin:read"]` for a GET or a HEAD, and `["admin", "admin:write"]` for any other method. An impersonation granted `admin` reaches every endpoint of the plugin, and one granted `admin:read` reaches only those that read.
   - An endpoint that only reads but is sent as a POST declares its scopes itself, `impersonationScopes: impersonationScopesFor("admin", "read")` in its `metadata`, as `user-has-permission.ts` does. Its doc comment says why. Without it, a `<name>:read` impersonation is refused an endpoint that only reads.
   - `impersonationScopes: null` lets any session call the endpoint. It's only for an endpoint that's safe whatever the session, such as a public one.
 - **`api/middlewares/`** holds the session middleware, `adminSessionMiddleware<Options>()`, which narrows auth's `sessionMiddleware` to the plugin's session type.
@@ -214,7 +218,7 @@ export const admin = adminPlugin;
   - **A qualifier trails the action,** which keeps one entity's files together: `/organization/list-user-invitations` is `invitations-list-user.ts`, `/organization/get-active-member` is `member-get-active.ts`.
   - **Supply the entity when the path has none:** `/admin/set-role` is `user-set-role.ts`, `/admin/stop-impersonating` is `user-impersonate-stop.ts`. An endpoint with no entity at all takes one that names its check: `has-permission` is `permission-check.ts` in organization, which also keeps it apart from the `has-permission.ts` helper.
   - **A colocated test takes its route file's name:** `user-set-role.ts` is tested by `user-set-role.test.ts`, never `set-role.test.ts`.
-- **The rule renames files only.** The exported factory keeps its verb-first camelCase name, which stays the endpoint key (`invitations-list-user.ts` exports `listUserInvitations`), and the registered path is untouched. A rename is never a breaking change to the client.
+- **The rule renames files only.** The exported function keeps its verb-first camelCase name, which stays the endpoint key (`invitations-list-user.ts` exports `listUserInvitations`), and the registered path is untouched. A rename is never a breaking change to the client.
 - **A doc that maps endpoints to route files** changes in the same commit.
 - **Its shape,** abridged from admin's `user-update.ts`:
 
@@ -226,38 +230,44 @@ export const admin = adminPlugin;
    * transaction. Requires the `user: ["update"]` permission; a patch naming
    * `roles` additionally requires `user: ["set-role"]`.
    */
-  export const updateUser =
-    <PluginOptions extends AdminOptions>(
-      adminOptions: ResolvedAdminOptions<PluginOptions>,
-    ) =>
-    <Options extends APIOptions>(apiOptions: Options) =>
-      createAdminEndpointFn<Options>()(
-        "/update-user",
-        {
-          method: "POST",
-          body: buildUpdateUserValidator<Options, PluginOptions>(
+  export const updateUser = <
+    PluginOptions extends AdminOptions,
+    Options extends APIOptions = APIOptions,
+  >(
+    adminOptions: ResolvedAdminOptions<PluginOptions>,
+  ) =>
+    createAdminEndpoint(
+      "/update-user",
+      {
+        method: "POST",
+        body: (apiOptions) =>
+          buildUpdateUserValidator<Options, PluginOptions>(
             getResolvedDBSchema(apiOptions),
           ),
-          use: [adminSessionMiddleware<Options>()],
-          metadata: { openapi: /* operationId, summary, description, response */ },
+        use: [adminSessionMiddleware<Options>()],
+        metadata: {
+          openapi: (apiOptions) => /* operationId, summary, description, response */,
         },
-        async (ctx): Promise<UserResult<InferAdminUserOutput<Options>>> => {
-          requirePermission(adminOptions, {
-            caller: ctx.context.authContext.sessionData.user,
-            permissions: { user: ["update"] },
-            error: ADMIN_ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS,
-          });
-          const updated = await runWithTransaction(ctx.context.adapter, async () => {
-            const user = await getAuthAdapter(ctx).updateUser(ctx.body.userId, data);
-            await recordAdminActivity(ctx, { action: "user.updated", target: toUserActivityTarget(user) });
-            return user;
-          });
-          return ctx.json({ user: parseAdminUserOutput(ctx.context.options, updated) });
-        },
-      );
+      },
+      async (ctx): Promise<UserResult<InferAdminUserOutput<Options>>> => {
+        requirePermission(adminOptions, {
+          caller: ctx.context.authContext.sessionData.user,
+          permissions: { user: ["update"] },
+          error: ADMIN_ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS,
+        });
+        const updated = await runWithTransaction(ctx.context.adapter, async () => {
+          const user = await getAuthAdapter(ctx).updateUser(ctx.body.userId, data);
+          await recordAdminActivity(ctx, { action: "user.updated", target: toUserActivityTarget(user) });
+          return user;
+        });
+        return ctx.json({
+          user: parseAdminUserOutput<Options>(ctx.context.options, updated),
+        });
+      },
+    );
   ```
 
-- **Its two factories.** It returns a user, which the app can extend, so it's built with `createAdminEndpointFn`: a factory over the API's options, `<Options extends APIOptions>(apiOptions: Options) => …`, inside a factory over the resolved options, `(adminOptions) => …`. A route that reads no options takes none: `impersonateUser()`.
+- **It's a function of the plugin's options,** `(adminOptions) => createAdminEndpoint(…)`, which its body, documentation and handler read. A route that reads no options takes none: `impersonateUser()`.
 - **Its doc comment** opens with the method and the full path, then says what it does, the permissions it requires, what it refuses and its edge cases.
 - **Its OpenAPI metadata** comes from `createOpenAPIBuilder()`: `operationId` is the endpoint key, the summary and description follow [docs-writing.md](docs-writing.md) §4, and a response that holds a model takes its schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
 - **Its handler** runs in this order: the guards and the loads they need, the writes and their activity inside one `runWithTransaction`, then the response. An email or a cookie goes only after the transaction commits ([§7](#7-activity)).
@@ -271,7 +281,18 @@ export const admin = adminPlugin;
 
 ### The route index
 
-`api/routes/index.ts` exports `createEndpoints(adminOptions)`. It imports each route by name, never through an `export *`, so the route factories stay inside the package unless it re-exports them on purpose. It calls each route factory with the resolved options and returns an object literal keyed by endpoint key, which has no return-type annotation: the typed client infers each call from the literal, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `AdminEndpoints<PluginOptions>` is its `ReturnType`, and `api/routes/index.test-d.ts` pins it.
+`api/routes/index.ts` exports `createEndpoints(adminOptions)`. It imports each route by name, never through an `export *`, so the routes stay inside the package unless it re-exports them on purpose. It calls each route with the resolved options and returns an object literal keyed by endpoint key, which has no return-type annotation: the typed client infers each call from the literal, and naming a wider type would erase them. Endpoints a feature turns on are spread in only when it's on. `AdminEndpoints<PluginOptions>` is its `ReturnType`, and `api/routes/index.test-d.ts` pins it.
+
+**Typed for the app.** At its default, `Options` drops the columns the app and its other plugins add. A plugin types its endpoints for the API it's registered in, on `api.endpoints` and the client alike:
+
+- `createEndpoints<PluginOptions, Options extends APIOptions = APIOptions>` passes `Options` to each route that takes it, `updateUser: updateUser<PluginOptions, Options>(adminOptions)`. `plugin.ts` calls `createEndpoints<PluginOptions>(adminOptions)`. A plugin built from several builders (organization's teams and roles) gives each the `Options` parameter.
+- `<Name>Endpoints<PluginOptions, Options = APIOptions>` is its `ReturnType`.
+- `types/plugin.ts` declares the plugin as an `interface`, so `endpoints` can read `this`, with `readonly $apiOptions?: unknown` and `endpoints: <Name>Endpoints<PluginOptions, PluginAPIOptions<this>>`. Core reads a plugin that declares `$apiOptions` with the API's options in it; `plugin.ts` needs no cast.
+- **A plugin with a hundred endpoints** can outgrow the declaration emit (TS7056) with `ReturnType<typeof createEndpoints<…, Options>>`. Write `<Name>Endpoints<Options>` key by key instead, each `ReturnType<typeof <route><PluginOptions, Options>>`, and assert in a type test that its keys equal the ones `createEndpoints` returns.
+- A spread copy of the plugin (`{ ...plugin, databaseHooks }`), `Omit` or `Prettify` of its type loses `this`: its endpoints fall back to `APIOptions` without an error. Set a field on the plugin instead.
+- Type tests read an endpoint for an app through `PluginEndpointsFor<typeof plugin, App>`, and `types/endpoints.test-d.ts` checks that `InferServerEndpoints<App>` carries the app's own column and that `UntypedPluginEndpointKeys<typeof plugin, App>` is exactly the routes whose types don't depend on the API's options, or `never` when there are none, so no route was left without `<Options>`. `App` adds a field to each model the routes return, and the plugin turns on every feature that adds routes, or theirs go unchecked.
+
+A plugin whose types never depend on the API's options needs none of this.
 
 ## 11. Validators and types
 
@@ -299,10 +320,10 @@ export const admin = adminPlugin;
   - `index.ts`, served as `./types`, and re-exported from the root with `export type *`.
 - **An endpoint's types** are `XInput`, its body or a GET's query, and `XResponse`, named from its endpoint key (`signUpEmail` has `SignUpEmailInput`), exported from the plugin's root.
   - An input that depends on neither options is `RouteBody` or `RouteQuery<typeof route>` from `@betterapi/core/types`.
-  - A validator-built body is declared from the same pieces as its validator: the model's input type and the route's own fields, `InputValue<InferCreateInvitationInput<Options>, (typeof createInvitationParams)["fields"]>`. A list query typed to its model is read off the endpoint built for `Options` (`declare const xEndpoint: ReturnType<typeof route>`).
+  - A validator-built body is declared from the same pieces as its validator: the model's input type and the route's own fields, `InputValue<InferCreateInvitationInput<Options>, (typeof createInvitationParams)["fields"]>`. A list query typed to its model is read off the route typed for `Options`, `RouteQuery<typeof listUsers<AdminOptions, Options>>`.
 - **A result that wraps models** is a shape keyed on the models, such as `UserResult<User> = { user: User }`, and the handler annotates its result with it over the inferred model: `UserResult<InferAdminUserOutput<Options>>`. Never an alias over `Options` or `PluginOptions`: tsc compares two instantiations of one alias by the variance it measured for its argument, so two apps' instances whose options differ outside the models stop being assignable. `XResponse<Options>` is that shape over the output models.
 - **A result that is a model,** a model or `null`, or an array of models has no such shape: the handler names `XResponse<Options>` itself (organization's `UpdateOrganizationResponse<Options>`, auth's `ListSessionsResponse<Options>`), since tsc compares a union, an array and a model resolved through `InferDBModelOutput`'s conditional type structurally. A body typed through a cast or `$Infer` follows the same rule (admin's `SetUserRoleBody<Roles>`, organization's `HasPermissionBody`).
-- **A `types/*.test-d.ts`** pins each type to its specialized endpoint, and asserts its assignability against an instance whose auth plugin has a social provider.
+- **A `types/*.test-d.ts`** pins each type to its endpoint typed for an app, and asserts its assignability against an instance whose auth plugin has a social provider.
 
 ## 12. Utilities
 
@@ -330,11 +351,11 @@ Its options, `AdminClientOptions`, mirror the server options the client needs, `
 
 ## 14. Tests
 
-Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`. A route built with the `Fn` factory has a type test ([§10](#10-endpoints)), and each boundary the plugin guards has its security tests ([§2](#2-the-layout)).
+Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`. A route that takes `Options` has a type test ([§10](#10-endpoints)), and each boundary the plugin guards has its security tests ([§2](#2-the-layout)).
 
 ## 15. Adding an endpoint
 
-1. **Its route,** in `api/routes/<entity>-<action>.ts`, named from its path, built by the `Fn` factory when its input or response depends on the API's options ([§10](#10-endpoints)).
+1. **Its route,** in `api/routes/<entity>-<action>.ts`, named from its path, with an `Options` type parameter when its input or response depends on the API's options ([§10](#10-endpoints)).
 2. **Its validator,** in `validators/<route-file>.ts`, when its body comes from the schema ([§11](#11-validators-and-types)).
 3. **Its types,** in `types/<resource>-endpoints.ts`, with their type test.
 4. **Its endpoint key,** in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method ([§13](#13-the-client-plugin)).
@@ -353,6 +374,7 @@ Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the 
 - [ ] **Writes in one transaction,** with their activity, and no email or cookie before the commit ([§7](#7-activity)).
 - [ ] **Browser subpaths stay browser-safe,** and the server entry doesn't re-export the client ([§1](#1-the-package)).
 - [ ] **Impersonation scopes.** An endpoint that only reads but is sent as a POST declares its read scope ([§10](#10-endpoints)).
-- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options is built with the `Fn` factory, and has its type test ([§11](#11-validators-and-types)).
+- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options takes `Options`, declares its handler's return type and has its type test ([§10](#the-endpoint-creator), [§11](#11-validators-and-types)).
+- [ ] **Typed for the app.** When a route takes `Options`, the plugin's interface declares `$apiOptions`, and its type test names what `UntypedPluginEndpointKeys` lists ([§10](#the-route-index)).
 - [ ] **Words.** Its TSDoc and OpenAPI metadata follow [docs-writing.md](docs-writing.md) §4.
 - [ ] **Checks.** The package's tests, lint, typecheck and build pass, through `bun run validate` where the repository has it.

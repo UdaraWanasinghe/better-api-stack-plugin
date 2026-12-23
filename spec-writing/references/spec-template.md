@@ -139,7 +139,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 
 **14. Acceptance criteria**
 - Checkboxes, grouped. Start with a **Structure** group: the checks that keep the code untangled as it grows.
-  - every route is registered through the factory with a policy;
+  - every route is registered through `createOperation` with a policy;
   - the generated suites (§9.5) pass;
   - the dependency check passes;
   - `init` refuses a wrong composition.
