@@ -100,4 +100,4 @@ Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on
 
 ## 6. Unslop
 
-Run `unslop` on the diff before every commit. It should find nothing; if it finds something, fix it and write the next change without that pattern. Before calling done a change to `<app>-ui`'s components, hooks or providers, the host app's React code, the example app or `docs-examples`, ask the `react-expert` agent to review it.
+Run `unslop` on the diff before every commit. It should find nothing; if it finds something, fix it and write the next change without that pattern. Before calling done a change to React code, wherever it is in the repository, ask the `react-expert` agent to review it.

@@ -89,7 +89,7 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 ## 3. Review checklist
 
-Walk the scope against each line. Prove anything you flag.
+Walk the scope against each line. Prove anything you flag, as `expert.md`'s Proof says.
 
 1. Purity: does anything in render write to a store, a module variable or a ref? Run the change under `<StrictMode>`.
 2. Throwaway renders: does an initializer or a render register, subscribe or attach anything?
@@ -102,4 +102,5 @@ Walk the scope against each line. Prove anything you flag.
 9. Data: requests go through the endpoint's hook and key function, writes read again through the table, and no query copies a kit's data.
 10. Compiler: no new bailout in user-facing code without a reason.
 11. Upstream: is the product redoing, or working around, what a kit or ui-kit already does?
-12. Docs and examples (`docs-examples`, `examples`) teach the idiomatic way: no effects to sync state, `render` for custom elements.
+12. Performance: what renders, runs, loads or is requested more than before, measured, and within `knowledge/ui-writing.md` §15 and §16.
+13. Docs and examples (`docs-examples`, `examples`) teach the idiomatic way: no effects to sync state, `render` for custom elements.
