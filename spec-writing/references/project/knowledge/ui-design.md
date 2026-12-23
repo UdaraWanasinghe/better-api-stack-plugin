@@ -30,7 +30,7 @@ Decoration doesn't get a screen there. A gradient, a glow, an extra card or an a
 SPEC §9's UI architecture holds the product's design direction: the idea in one sentence, the mood, the density, the palette, the type, and the one or two details that make `<App>` recognizable. Every screen follows it, and so does the landing page.
 
 - **It works through the skin, never around it.** The skin draws the controls. The direction sets the theme's token values in the host app, the layouts, the density, the type and the imagery ([ui-writing.md](ui-writing.md) §11).
-- **The user approves it on real screens,** at the end of Phase 1. When the spec has a landing page, they get a first look on it at the end of Phase 0. A change after that is a decision in SPEC §13.5, and reaches every screen in one round.
+- **The user approves it on real screens,** at the end of Phase 1. When the spec has a landing page, they get a first look on it at the end of Phase 0. When the build runs toward a goal, the round's review judges it then (`AGENTS.md`, Working toward a goal), and the user approves it at the hand-over. A change after that is a decision in SPEC §13.5, and reaches every screen in one round.
 - **Where a screen would look better by breaking it,** the direction is wrong or the screen is. Settle which, rather than making an exception.
 
 ## 3. Before you build a screen

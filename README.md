@@ -4,7 +4,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, the kind of landing page and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry` and `security-auditing` skills in `.agents/skills/`, the `log-reader` and `react-expert` agents in `.claude/agents/`, with the React expert's notes in `.agents/experts/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. The project is then built in rounds (the structure, the basic UI from the kits, then the product slice by slice), each in a worktree, merged into main as a working app and approved by you before the next. The landing page is designed in the first round and updated in each one after. |
+| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, the kind of landing page and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry` and `security-auditing` skills in `.agents/skills/`, the `log-reader` and `react-expert` agents in `.claude/agents/`, with the React expert's notes in `.agents/experts/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. The project is then built in rounds (the structure, the basic UI from the kits, then the product slice by slice), each in a worktree, merged into main as a working app and approved by you before the next. Or set a goal, such as completing the app, and it runs on its own: it decides by industry standards with a stated reason, asks early about what it can't settle, and reviews each round and fixes what it finds before the next. The landing page is designed in the first round and updated in each one after. |
 
 ## Install
 
@@ -36,7 +36,7 @@ better-api-stack-plugin/
     │   │                   project-file templates
     │   └── project/        the files copied into the project as they are, laid out as there: AGENTS.md,
     │                       knowledge/ (architecture, code standard, plugin, UI, screen design, wording,
-    │                       landing page, docs, test and security rules), .agents/skills/ (plugin-writing, write-code, write-docs,
+    │                       landing page, docs, test, round review and security rules), .agents/skills/ (plugin-writing, write-code, write-docs,
     │                       unslop, local-registry, security-auditing),
     │                       .agents/experts/ (the React expert's notes), .claude/agents/ (log-reader,
     │                       react-expert), and scripts/ (the local registry, local deps)

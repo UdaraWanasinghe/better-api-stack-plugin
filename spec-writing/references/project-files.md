@@ -11,7 +11,7 @@ Templates for `TODO.md` and `BACKLOG.md`, and the rules for the files copied as 
 
 The plan for building what the spec describes: the phases and slices of SPEC §12, in its order and with its numbers, each listing its files, its tests and a **Done when** line. Phase 0's and Phase 1's contents below are what every project holds, so SPEC §12 doesn't repeat them.
 
-Each phase, and each slice of Phase 2 and later, is one **round**: built in a worktree, merged into main as a working app, and approved by the user before the next starts. The project's `AGENTS.md` says how, under Rounds. So every round ends on something the user can open, with a **Try it** line saying what.
+Each phase, and each slice of Phase 2 and later, is one **round**: built in a worktree, merged into main as a working app, and approved by the user before the next starts. When the user sets a goal and leaves the build to run, a review replaces the approval between rounds. The project's `AGENTS.md` says how, under Rounds and Working toward a goal. So every round ends on something the user can open, with a **Try it** line saying what.
 
 ````markdown
 # To do
@@ -29,7 +29,7 @@ The plan for building <Product>, as [SPEC.md](SPEC.md) specifies it.
 | `phase-2.1` | Not started |
 <…one row per remaining slice…>
 
-A round is not started, in progress, waiting for the user's approval, or approved on a date. Each follows `AGENTS.md`'s Rounds: a worktree, a merge into main, a hand-over, and the user's approval before the next one starts.
+A round is not started, in progress, waiting for the user's approval, reviewed on a date, or approved on a date. Each follows `AGENTS.md`'s Rounds: a worktree, a merge into main, a hand-over, and the user's approval before the next one starts. When the user has set a goal, it's written here, and `AGENTS.md`'s Working toward a goal applies: each round is reviewed and its findings fixed before the next one starts, and the user approves at the end.
 
 ## Planned work
 
@@ -39,7 +39,7 @@ The directory structure and the tooling, with an app that starts and the first v
 
 - **Upstream dependencies** from SPEC §13.3 that block later rounds, each with its repository, its status and the round it blocks.
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
-- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`).
+- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`).
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
@@ -108,7 +108,7 @@ The product's plugin, screens and business logic, one slice at a time. A slice i
   - the generated suites in `src/suites/` (SPEC §9.5).
 - **The plugin composed** into `compose<App>API`, in SPEC §9.4's order, with `billing({ organizationRoles: false })` *(if billing)*. The seed moves from the kits' default roles to the product's.
 - <the slice's files, plugin and UI>
-- <its tests, its journey and its seed records>
+- <its tests, with a property test for each rule in `domain/`, its journey and its seed records>
 - <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it, in a sentence>.
@@ -122,7 +122,7 @@ The product's plugin, screens and business logic, one slice at a time. A slice i
 
 #### Phase 2, slice 2: <the next slice of SPEC §12>
 - <files>
-- <tests, journey and seed records>
+- <tests, with a property test for each rule in `domain/`, journey and seed records>
 - <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it>.
@@ -133,7 +133,7 @@ The product's plugin, screens and business logic, one slice at a time. A slice i
 
 ## Decisions to make
 
-<The spec's open questions that block a round, each naming the round it blocks.>
+<The spec's open questions that block a round, each naming the round it blocks, with enough background for the user to answer it.>
 ````
 
 ## BACKLOG.md
@@ -155,7 +155,7 @@ It starts empty: what the [readiness review](readiness-review.md) leaves for the
 ## The copied files
 
 The agent notes are kept in this skill's [project/](project/) folder, laid out as they sit in the project, and copied byte for byte, never written by hand. Each uses `<app>`, `<App>`, `<scope>` and `<tenant>` for the names `SPEC.md` gives, so nothing in them changes from one project to the next:
-- `AGENTS.md`, kept as [project/AGENTS.md](project/AGENTS.md), is the agent notes' entry point, what agents read on every turn: the files to read when, the workflow, the rounds (a worktree, a merge, a hand-over and the user's approval), the one question, naming and dependencies.
+- `AGENTS.md`, kept as [project/AGENTS.md](project/AGENTS.md), is the agent notes' entry point, what agents read on every turn: the files to read when, the workflow, the rounds (a worktree, a merge, a hand-over and the user's approval), working toward a goal without the user, deciding and asking, the one question, naming and dependencies.
 - `knowledge/architecture.md`, kept as [project/knowledge/architecture.md](project/knowledge/architecture.md), is how the code is shaped in every product on the stack: the layers from the building blocks to the host app, where a piece goes, the plugin's design on top of `knowledge/plugin-writing.md` (its layout, its two import checks, ports, policies and commands, secrets as vault ids, `createOperation`, the generated suites and adding an operation), the UI package's folders, and the packages' entries. SPEC §9 holds the product's own tables, and wins where the two differ.
 - `knowledge/code-standard.md`, kept as [project/knowledge/code-standard.md](project/knowledge/code-standard.md), is how every file is written: ui-kit's code standard turned toward a product, with style, structure, names and functions, comments, types, untangled code and the checklist. Its UI-only sections (accessibility, usability, styling, locales, server rendering, React, re-renders, performance) live in `knowledge/ui-writing.md`, so it doesn't repeat them.
 - `knowledge/docs-writing.md`, kept as [project/knowledge/docs-writing.md](project/knowledge/docs-writing.md), is the documentation rules: better-api's and ui-kit's rules turned toward a product. TSDoc, the host app's docs and the writing rules always apply. The docs site's sections apply only when the spec has one.
@@ -165,7 +165,8 @@ The agent notes are kept in this skill's [project/](project/) folder, laid out a
 - `knowledge/landing-page.md`, kept as [project/knowledge/landing-page.md](project/knowledge/landing-page.md), is how the landing page is designed and built: the bar it must clear (the five-second test, about this product only, designed rather than assembled, convincing, true), the hero, content, business-model and style patterns the interview picks from, the message, showing the real product, the design direction, its place in the host app, speed, accessibility and search, the screenshot-and-improve passes, and the checklist. SPEC §5 holds the product's choices. When the spec has no landing page, it doesn't apply.
 - `knowledge/plugin-writing.md`, kept as [project/knowledge/plugin-writing.md](project/knowledge/plugin-writing.md), is the conventions of any better-api plugin, adapted from better-api's own `knowledge/plugin-writing.md`, with admin-plugin as the reference: `plugin.ts`, `client.ts` and `init.ts`, one endpoint per file in `api/routes/` named from its path, a long handler's steps in `api/routes/helpers/`, permissions through guards, and the records reached only through an adapter. It names no product: what `<app>-plugin` adds is in `knowledge/architecture.md`.
 - `knowledge/security-practices.md`, kept as [project/knowledge/security-practices.md](project/knowledge/security-practices.md), is how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships.
-- `knowledge/testing.md`, kept as [project/knowledge/testing.md](project/knowledge/testing.md), is the test rules: what earns a test, the plugin's test instance and generated suites, the UI package's cases and fake API, and the browser tests.
+- `knowledge/testing.md`, kept as [project/knowledge/testing.md](project/knowledge/testing.md), is the test rules: what earns a test, the plugin's test instance and generated suites, property tests for its rules, the UI package's cases and fake API, and the browser tests.
+- `knowledge/round-review.md`, kept as [project/knowledge/round-review.md](project/knowledge/round-review.md), is the review each round passes before it merges when the build runs toward a goal: the logic and its algorithms, the tests and which to prune, the flow, the screens and the effort they take, the speed, the words and their translations, and the checklist.
 - `.agents/skills/plugin-writing/`, kept as [project/.agents/skills/plugin-writing/](project/.agents/skills/plugin-writing/), is the skill that writes a better-api plugin: better-api's plugins as twins, `knowledge/plugin-writing.md` and the repository's own notes as the rules, then Biome, the tests, the typecheck, the build and a cold read. It names no product either.
 - `.agents/skills/security-auditing/`, kept as [project/.agents/skills/security-auditing/](project/.agents/skills/security-auditing/), is the security review and audit procedure, adapted to better-api from Cloudflare's security-audit skill. Its `SKILL.md` holds what counts as a finding, the modes, safety while reviewing, validation, severity, recording and the anti-patterns, and its `references/full-audit.md` a full audit.
 - `.agents/skills/write-code/`, kept as [project/.agents/skills/write-code/](project/.agents/skills/write-code/), is the skill that writes the code outside the plugin: the UI package's components, hooks, lib, locales and tests, the host app's wiring, e2e mode and landing page, the example app when the spec has one, the browser tests and the workspace scripts. Its twins are the repository's own files once they exist, and organization-ui's until then. It reads `knowledge/code-standard.md` and the rules for the change's kind, writes in React 19's idiom, runs Biome, the typecheck, the tests and the build, and walks the checklists. It hands plugin work to `plugin-writing` and docs to `write-docs`.

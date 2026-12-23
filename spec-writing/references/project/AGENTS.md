@@ -5,7 +5,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | File | Read it |
 | --- | --- |
 | `SPEC.md` | Before writing code in `packages/`: §5.0 (shared record rules) and §9 (architecture) at least. It's the design, and the decisions behind it (§13.5). |
-| `TODO.md` | Before starting any work: where the build stands, whether a round is waiting for the user's approval, and what comes next ([Rounds](#rounds)) |
+| `TODO.md` | Before starting any work: where the build stands, whether a goal is set or a round is waiting for the user's approval, and what comes next ([Rounds](#rounds)) |
 | `BACKLOG.md` | Before starting a task, and when you find an issue whose fix needs the user ([Backlog](#backlog)) |
 
 `knowledge/` holds the rules, one subject per file. Each line says what a file covers and what to read or use before the work it covers:
@@ -19,6 +19,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 - `knowledge/landing-page.md` — how the landing page at `/` is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, fast, accessible and found, the screenshot passes, and "Before it ships". SPEC §5's landing page subsection holds this product's choices. Read both before adding or changing anything on the landing page, which every round updates.
 - `knowledge/docs-writing.md` — how the docs are written: voice and tone, writing inclusively, formatting, the API reference and TSDoc, deprecations, commands, the host app's docs, the site, the page templates, previews, code examples, and "Before it ships". Read it before writing an export's TSDoc, a host app doc or a docs page, and use the `write-docs` skill, which applies it.
 - `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
+- `knowledge/round-review.md` — how a finished round is reviewed when the build runs toward a goal: how it runs, the logic, the tests, the flow, the screens, the speed, the words, and "Before the round merges". Read it before merging a round during such a run.
 - `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
 
 Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writing or changing code outside `<app>-plugin`, use the `write-code` skill; for TSDoc, a host app doc or a docs page, the `write-docs` skill. Write code unslopped from the start: the `unslop` skill's "What goes" list is a rule for writing, and running `unslop` before a commit is the check. Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
@@ -33,7 +34,7 @@ Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writi
 
 ## Rounds
 
-The product is built in rounds: Phase 0, Phase 1, each slice of Phase 2, then each slice of a later phase. A round is built in its own worktree, merged into main as a working app, tried by the user, and approved before the next one starts. `<round>` is its name in `TODO.md`: `phase-0`, `phase-1`, `phase-2.1`, `phase-2.2`.
+The product is built in rounds: Phase 0, Phase 1, each slice of Phase 2, then each slice of a later phase. A round is built in its own worktree, merged into main as a working app, tried by the user, and approved before the next one starts. When the user has set a goal, [Working toward a goal](#working-toward-a-goal) says what changes. `<round>` is its name in `TODO.md`: `phase-0`, `phase-1`, `phase-2.1`, `phase-2.2`.
 
 1. **Start** only when the user has approved the round before it. When `TODO.md` says one is waiting, ask what they thought of it instead of starting the next. Then, from the repository's main checkout:
 
@@ -58,6 +59,42 @@ The product is built in rounds: Phase 0, Phase 1, each slice of Phase 2, then ea
 
 A task outside the plan takes the same route, in a worktree named after it.
 
+## Working toward a goal
+
+The user can set a goal, such as "complete the app" or "finish Phase 2", and leave you to it. Setting it is their go-ahead for every round up to the goal, so you make the decisions, and a review takes the place of their approval between rounds. Nothing else about [Rounds](#rounds) is relaxed.
+
+1. **Before the first round, ask everything you can foresee,** in one go. Go through SPEC §13.3 and §13.4, `TODO.md`'s "Decisions to make", `BACKLOG.md` and every round up to the goal, and look for what only the user can settle ([Deciding and asking](#deciding-and-asking)): a choice with no reason either way, a fact, an account, a key. Ask before building, since a question found halfway stops the work while nobody is there. Note the goal and the answers under "Where things stand".
+2. **Build each round** as Rounds says, making the open decisions as you go.
+3. **Review it before merging,** as `knowledge/round-review.md` says. Fix every confirmed finding and check it again first. Only then merge the round, mark it "reviewed on" the date, and start the next: no round starts on top of one whose review isn't finished.
+4. **Don't stop to hand over.** Go straight on to the next round, with a line or two on what was built and what the review changed.
+5. **At the goal, hand over the whole of it** as Rounds' step 5 says, with the decisions you made and why, what the reviews found, and what's still open. The user's feedback and approval then cover every round since their last one. A reviewed round isn't an approved one, so never record it as such.
+
+When a question does come up on the way, ask it as soon as you see it, not when the work reaches it. Until it's answered, build only what doesn't depend on it. If nothing is left that doesn't, stop and say so.
+
+## Deciding and asking
+
+**Never guess, and never take a path without a reason.** For each decision `SPEC.md` leaves open:
+
+1. **Understand the situation:** what the user is trying to achieve, SPEC's principles (P1…) and constraints, and what the code already does.
+2. **Start from the industry's standard:** the published standard, the platform's or the library's documented way, or what established products do. Look it up rather than trusting memory when it matters.
+3. **Fit it to this product.** A standard answers a common situation. Check that this is one, and adapt it where the product differs.
+4. **Write the reason in a sentence** that names the situation, not only the habit: "invoices are numbered without gaps because tax offices require it", not "it's best practice". If you can't write it, you haven't decided yet.
+5. **Record it** in SPEC §13.5, with what was rejected, when it shapes the design or the user would notice it. Smaller ones need no record.
+
+**Ask the user when reason can't settle it:** the options are equally sound and the difference matters to them, it takes a fact, an account or a key only they have, it changes something they decided, or it spends money, reaches real people or can't be undone. Ask early, before work is built on the answer.
+
+**Explain the background in every question.** Write for someone who barely knows the subject and hasn't seen the code, since a user who doesn't understand a question can't answer it:
+
+- **The background first:** what this part of the product does, and why the question comes up now, in everyday words.
+- **Every term explained** where it first appears, or left out.
+- **What each option means in practice:** what they or their customers would see, what it costs, and what's hard to change later, with a small example.
+- **Your recommendation and its reason.** When you have none, say what the answer depends on.
+- **All of it in the question itself.** The dialog may hide what you wrote before it.
+
+Not "Should webhooks be idempotent by event id?" but: "When a customer pays, the payment company sends our app a message. Sometimes it sends the same one twice. …"
+
+A subagent doesn't ask the user or settle a decision like these: it returns the question, with its background, to the agent that started it.
+
 ## Untangled code
 
 Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less. `knowledge/code-standard.md` §5 says how to spot a tangle and fix it.
@@ -76,10 +113,10 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 
 When you find an issue, in the current task or along the way, first ask: **can I fix it without the user?**
 
-- **Yes: fix it now, in place.** The cause is confirmed, one fix is clearly right, and applying it takes no guess and no question. Its size and whether the current task caused it don't matter. Test it as any change, commit it apart from the task's own change when the two are unrelated, and tell the user what you fixed. It never goes in the backlog.
-- **No: add it to `BACKLOG.md`.** The fix needs the user to read something, decide or answer: more than one reasonable fix, a change to what `SPEC.md` decides or to behavior users rely on, a fact or an access only the user has, or a cause you can't confirm. When in doubt, it's this one: never guess a fix. When the current task can't go on without the answer, ask right away.
+- **Yes: fix it now, in place.** The cause is confirmed, one fix is clearly right, by a reason you can state, and applying it takes no guess and no question. Its size and whether the current task caused it don't matter. Test it as any change, commit it apart from the task's own change when the two are unrelated, and tell the user what you fixed. It never goes in the backlog.
+- **No: add it to `BACKLOG.md`.** The fix needs the user to read something, decide or answer: more than one reasonable fix with no reason that settles it ([Deciding and asking](#deciding-and-asking)), a change to what `SPEC.md` decides or to behavior users rely on, a fact or an access only the user has, or a cause you can't confirm. When in doubt, it's this one: never guess a fix. When the current task can't go on without the answer, ask right away.
 
-`BACKLOG.md` holds only those, most severe first: High (broken behavior, a failing check or anything a security review records), Medium (costs time or tokens on every run), Low (the rest). Add an item under its severity, keeping that order: where it is, how you saw it, the question for the user, and the options with the one you recommend. Once the user answers, fix it, and remove the item in the same change.
+`BACKLOG.md` holds only those, most severe first: High (broken behavior, a failing check or anything a security review records), Medium (costs time or tokens on every run), Low (the rest). Add an item under its severity, keeping that order: where it is, how you saw it, the question for the user with its background, and the options with the one you recommend. Once the user answers, fix it, and remove the item in the same change.
 
 ## Keeping output small
 
@@ -96,7 +133,7 @@ Print the exit code of any command piped through a filter. Hand noisy, read-heav
 
 ## Compact instructions
 
-When compacting, keep: the current task's goal and the user's latest instructions; every file being edited and its state; decisions made, with the user's answers and the reasons; open problems, with the exact failing command and error line; commits made or pending. Drop raw tool output, file dumps and passing test output.
+When compacting, keep: the current task's goal and the user's latest instructions; every file being edited and its state; the goal the user set, if any, and the round it has reached; decisions made, with the user's answers and the reasons; open problems, with the exact failing command and error line; commits made or pending. Drop raw tool output, file dumps and passing test output.
 
 ## Shell
 

@@ -124,7 +124,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- The phases, each ending in a working app the user can try, merged into main and approved before the next starts. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
+- The phases, each ending in a working app the user can try, merged into main and approved before the next starts, or reviewed before it when the user has set a goal and left the build to run. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
 - **Phase 0, structure:** the upstream dependencies, what the landing page's first version holds *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, what the landing page gains *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 2, the product:** the MVP, as numbered slices in order. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
@@ -140,7 +140,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - **13.1 Assumptions:** each with what happens if it's wrong.
 - **13.2 Constraints.**
 - **13.3 Dependencies on other repositories:** repository, need, impact, what happens if it doesn't land.
-- **13.4 Open questions:** each with options and a recommendation.
+- **13.4 Open questions:** each with its background in plain words, options and a recommendation, so the user can answer it without knowing the subject.
 - **13.5 Decisions:** a table of `#`, the decision, why, and what was rejected.
 - **13.6 Special cases kept,** each with its reason.
 

@@ -15,7 +15,7 @@ The new repository holds these files:
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
 | `TODO.md` | The build plan in rounds: Phase 0, Phase 1 and each slice of Phase 2, each ending on a working app, with a **Try it** and a **Done when** line |
 | `BACKLOG.md` | Open issues that need the user, by severity, empty at first |
-| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the rounds, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
+| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the rounds, working toward a goal, deciding and asking, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
 | `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin (the product's design on top of `knowledge/plugin-writing.md`) and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
 | `knowledge/code-standard.md` | How every file is written: style, structure, names, comments, types, untangled code and the checklist, copied from this skill's [references/project/knowledge/code-standard.md](references/project/knowledge/code-standard.md) |
@@ -26,6 +26,7 @@ The new repository holds these files:
 | `knowledge/landing-page.md` | How the landing page is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, speed and accessibility, the screenshot passes and the checklist, copied from this skill's [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
 | `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
+| `knowledge/round-review.md` | How each round is reviewed before it merges when the build runs on its own: the logic, the tests, the flow, the screens, the speed, the words and the checklist, copied from this skill's [references/project/knowledge/round-review.md](references/project/knowledge/round-review.md) |
 | `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
 | `.agents/skills/plugin-writing/` | The skill that writes a better-api plugin to `knowledge/plugin-writing.md` and the repository's own notes, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
 | `.agents/skills/security-auditing/` | The skill for a security review or audit, copied from this skill's [references/project/.agents/skills/security-auditing/](references/project/.agents/skills/security-auditing/) |
@@ -54,6 +55,7 @@ The spec and the plan are written for this order, so keep it in mind from the in
 - **Every round ends in a working app.** A round is Phase 0, Phase 1 or one slice of Phase 2. It's built in a git worktree, merged into main, and handed to the user to try.
 - **The landing page grows with the app,** when the spec has one. It's designed in Phase 0, each later round updates it with what the app can now do, and a late slice polishes it as a whole.
 - **The next round waits for the user's approval.** Their feedback is built the same way first.
+- **Or the user sets a goal,** such as completing the app, and the build runs on its own. The agent then makes the open decisions itself, each from the industry's standard and with a reason that fits the situation, and asks early about what reason can't settle. Each round is reviewed, and the findings fixed, before the next one starts. `AGENTS.md` and `knowledge/round-review.md` say how.
 - **The bar for the UI is a professional designer's work,** with words that read as a person would say them, in every language. `knowledge/ui-design.md` and `knowledge/ui-copy.md` make both checkable, and the spec gives each product its own design direction, voice and glossary.
 
 ## How to ask
@@ -78,6 +80,12 @@ The spec and the plan are written for this order, so keep it in mind from the in
   - Ask first what changes later questions: who pays before the credit rules, the framework before the host details.
   - Skip what the brief already answers.
 - **Make each question stand on its own.** The dialog may hide what you wrote before it, so name the thing you're asking about inside the question, and put any context it needs in the question or an option's description.
+- **Explain the background.** Write for someone who barely knows the subject: they can't answer a question they don't understand.
+  - Start with what this part of the product does and why the question comes up, in everyday words.
+  - Explain a technical term where it first appears, or leave it out.
+  - Say what each option means in practice, for the user and their customers, with a small example where it helps.
+  - Give the reason for your recommendation, not only the label.
+- **Never guess.** Recommend and default to the industry's standard where it fits this product, with a reason you can state. When no reason settles a choice that matters, ask, and ask early, before other answers build on it.
 - **Use `multiSelect`** for "which of these apply" questions, such as the optional parts.
 - **Use `preview`** when the options are structures the user should compare side by side: a domain model, a plan table, a route layout.
 
@@ -222,4 +230,4 @@ Tell the user, briefly:
 - the upstream dependencies on building blocks;
 - the capabilities confirmed in a checkout that building-blocks.md doesn't list yet, and the known gaps found closed, so it can be updated;
 - the open questions that need them;
-- the next step: TODO.md's Phase 0, and that the build stops after each round for them to try it.
+- the next step: TODO.md's Phase 0, that the build stops after each round for them to try it, and that they can set a goal instead, such as "complete the app", to have it run on its own with a review after each round. For that, the open questions are best answered first.

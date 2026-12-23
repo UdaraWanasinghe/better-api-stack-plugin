@@ -22,11 +22,12 @@ A test earns its place by failing on a real regression, and only then.
 - **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
 - **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
 - **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. When the cause and the right fix are clear, fix the bug. When they aren't, pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
+- **One mistake, one test.** When two tests can only fail together, delete the slower one. Time spent on every run has to buy something.
 - **Fix the cause.** A skipped test, a retry or a sleep works around something: find what makes it needed.
 
 ## 2. Tools and layout
 
-- `bun:test`, never another runner. Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
+- `bun:test`, never another runner, with `fast-check` for property tests ([§4](#4-the-plugin)). Cases are written with `test`, never `it`, grouped with `describe` where a file holds several subjects.
 - A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
 - Tests run with `bun test --isolate`, which each package's `test` script runs: each file gets a fresh global object, so a module mock, a stubbed global or a singleton one file leaves behind can't change another's result.
 - An import of another package by name loads its built `dist`. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
@@ -81,6 +82,32 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 ### Domain logic
 
 `domain/` functions are pure, so they're tested directly, with `test.each` over their cases.
+
+### Property tests
+
+An example shows a rule holds for one input. A property test states what's true for every input and lets `fast-check` look for one that breaks it. Every rule in `domain/` that calculates, orders, merges, allocates or moves a record through its lifecycle has one:
+
+```ts
+import { expect, test } from "bun:test"
+import * as fc from "fast-check"
+
+test("a split amount adds up to the whole", () => {
+  fc.assert(
+    fc.property(fc.nat(), fc.integer({ min: 1, max: 50 }), (cents, parts) => {
+      const shares = splitAmount(cents, parts)
+      expect(shares).toHaveLength(parts)
+      expect(shares.reduce((sum, share) => sum + share, 0)).toBe(cents)
+    }),
+  )
+})
+```
+
+- **State the rule, not the code.** Good properties are a total that's kept, an order that doesn't matter, an action that does nothing the second time, a round trip that returns what went in, a limit never passed, and a state never left once final. A property that repeats the function's own calculation proves nothing.
+- **A lifecycle** is tested with random sequences of actions (`fc.commands`, or an array of actions), checking after each that the state is one SPEC §5.0 allows.
+- **Generate only valid inputs** with the arbitrary itself, not by filtering most of them away.
+- **A failure prints its seed and the smallest input that breaks the rule.** Fix the cause, and keep that input as an example (`fc.assert`'s `examples`).
+- **Keep it on pure functions,** where the default 100 runs take milliseconds. Through an endpoint they take seconds.
+- **It replaces the examples it covers.** Keep the few that show a reader the rule, or a boundary worth naming.
 
 ## 5. The UI package
 
@@ -143,5 +170,7 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 - [ ] **It fails without the fix.** Break the behavior it guards, see it fail, and put it back.
 - [ ] **Public surfaces.** It reaches the code as a caller does, and asserts values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
 - [ ] **Suites extended, not copied.** A new policy, record type or panel adds its row or case to its suite ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
+- [ ] **Rules proved.** Each calculation, ordering or lifecycle rule in `domain/` has a property test ([§4](#4-the-plugin)).
+- [ ] **Nothing redundant.** No other test already fails for the same mistake.
 - [ ] **Nothing live or slow.** No live vendor, no temporary directory, no sleep, no retry and no skip.
 - [ ] **Checks.** `bun run validate` passes.
