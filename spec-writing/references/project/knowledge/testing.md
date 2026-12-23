@@ -21,7 +21,7 @@ A test earns its place by failing on a real regression, and only then.
 - **Through public surfaces:** endpoints through the typed client, `domain/` functions directly, components through their cases. Never a module's internals, a private helper or a component's state. The one exception is a route's steps file, which may have a test of its own for a case the route's test can't reach cheaply.
 - **Not what something else proves:** the type checker, better-api, the UI kits or the framework. A type's test is a `*.test-d.ts`, not a runtime test.
 - **A test that mirrors the implementation, reaches into internals, or passes whatever the code does is deleted.**
-- **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. Pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
+- **A failing test is evidence.** A test that fails on a correct value is wrong: fix it to assert the behavior. A test that fails on the real value has found a bug: don't loosen the test, and don't change the code only to pass it. When the cause and the right fix are clear, fix the bug. When they aren't, pin it as `test.failing` with a repro, add it to `BACKLOG.md`, and ask.
 - **Fix the cause.** A skipped test, a retry or a sleep works around something: find what makes it needed.
 
 ## 2. Tools and layout

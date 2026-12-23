@@ -6,7 +6,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | --- | --- |
 | `SPEC.md` | Before writing code in `packages/`: §5.0 (shared record rules) and §9 (architecture) at least. It's the design, and the decisions behind it (§13.5). |
 | `TODO.md` | To see where the build stands, and what comes next |
-| `BACKLOG.md` | Before starting a task, and when you find an issue it won't fix ([Backlog](#backlog)) |
+| `BACKLOG.md` | Before starting a task, and when you find an issue whose fix needs the user ([Backlog](#backlog)) |
 
 `knowledge/` holds the rules, one subject per file. Each line says what a file covers and what to read or use before the work it covers:
 
@@ -44,7 +44,12 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 
 ## Backlog
 
-`BACKLOG.md` lists open issues, most severe first: High (broken behavior, a failing check or anything a security review records), Medium (costs time or tokens on every run), Low (the rest). When you find an issue along the way that the current task won't fix, add it under its severity, keeping that order: where it is, how you saw it, and a suggested fix. Remove an item in the change that fixes it.
+When you find an issue, in the current task or along the way, first ask: **can I fix it without the user?**
+
+- **Yes: fix it now, in place.** The cause is confirmed, one fix is clearly right, and applying it takes no guess and no question. Its size and whether the current task caused it don't matter. Test it as any change, commit it apart from the task's own change when the two are unrelated, and tell the user what you fixed. It never goes in the backlog.
+- **No: add it to `BACKLOG.md`.** The fix needs the user to read something, decide or answer: more than one reasonable fix, a change to what `SPEC.md` decides or to behavior users rely on, a fact or an access only the user has, or a cause you can't confirm. When in doubt, it's this one: never guess a fix. When the current task can't go on without the answer, ask right away.
+
+`BACKLOG.md` holds only those, most severe first: High (broken behavior, a failing check or anything a security review records), Medium (costs time or tokens on every run), Low (the rest). Add an item under its severity, keeping that order: where it is, how you saw it, the question for the user, and the options with the one you recommend. Once the user answers, fix it, and remove the item in the same change.
 
 ## Keeping output small
 

@@ -14,7 +14,7 @@ The new repository holds these files:
 | --- | --- |
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
 | `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
-| `BACKLOG.md` | Open issues by severity, empty or nearly so at first |
+| `BACKLOG.md` | Open issues that need the user, by severity, empty at first |
 | `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
 | `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin (the product's design on top of `knowledge/plugin-writing.md`) and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
@@ -168,7 +168,7 @@ The spec is long. Write it in parts: create the file with the first sections, th
 
 Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. The review doesn't restructure the design.
 
-**Done when** each finding is fixed in the spec or placed in §13.4 or `BACKLOG.md`, and the link check passes again.
+**Done when** each finding is fixed in the spec, or placed in §13.4 when the user has to decide it, and the link check passes again.
 
 ### 7. Write the other files
 

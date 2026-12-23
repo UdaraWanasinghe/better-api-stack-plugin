@@ -79,4 +79,4 @@ const DEFAULT_DRAFT_EXPIRES_IN = 604_800;
 1. Make the changes.
 2. Delete each comment left in the diff that "What stays" doesn't cover, and reread the code. If it still reads right, leave it deleted. Revert any change that doesn't make the code easier to read.
 3. If you changed anything, run `bunx biome check --write --reporter=github <each changed file>`, `bun run typecheck`, and the tests of the files you touched ([`knowledge/testing.md`](../../../knowledge/testing.md) §8 has the commands). Build a package you changed before checking what imports it. Check exit codes. If you changed nothing, the checks run before this skill still stand.
-4. If one pattern showed up in three or more files, add a check for it to `BACKLOG.md` under Medium: where the pattern is, and the Biome rule or test that would catch it.
+4. If one pattern showed up in three or more files, add the Biome rule or the test that catches it. When which check fits is the user's call, put it in `BACKLOG.md` under Medium instead: where the pattern is, and the checks to choose from.

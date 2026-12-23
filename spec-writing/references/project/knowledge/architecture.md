@@ -34,7 +34,7 @@ Imports go downward only: building blocks, constants and domain, the plugin, the
 | Is the UI's logic that isn't JSX, or a hook other components call | The UI package's `src/lib`, or `src/hooks` |
 | Varies by deployment: an environment variable, a driver, a vendor SDK, a schedule | The host app, handed to the plugin as an option or a callback |
 | Is missing from a building block | Upstream, as one of SPEC §13.3's dependencies, never a copy here |
-| Is missing from the design, and too big for the task | `BACKLOG.md` |
+| Is missing from the design, and needs the user to decide it | `BACKLOG.md` |
 
 ## Inside the plugin
 

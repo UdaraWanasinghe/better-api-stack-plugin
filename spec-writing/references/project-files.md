@@ -65,7 +65,7 @@ Every phase follows `AGENTS.md`.
 ````markdown
 # Backlog
 
-Open issues, most severe first. `AGENTS.md` says what each severity means and what an item holds.
+Open issues that need the user, most severe first. `AGENTS.md` says what belongs here, what each severity means and what an item holds.
 
 ## High
 
@@ -74,7 +74,7 @@ Open issues, most severe first. `AGENTS.md` says what each severity means and wh
 ## Low
 ````
 
-Add the items the [readiness review](readiness-review.md) sends here, each under its severity, as the project's `AGENTS.md` says.
+It starts empty: what the [readiness review](readiness-review.md) leaves for the user is an open question in SPEC §13.4.
 
 ## The copied files
 

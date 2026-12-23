@@ -5,9 +5,9 @@ Once the spec is written, a fresh reader checks it once for what would stop a bu
 Give the review to a **fresh** subagent, so its reading isn't anchored on yours, with the prompt below and every `<placeholder>` filled in, never your own list of problems. Where subagents aren't available, reread the whole spec against the prompt's checklist yourself.
 
 **After it:**
-1. Fix each finding in the spec. A fix that changes a decision is recorded in §13.5.
+1. Fix each finding in the spec, unless its fix is the user's to choose. A fix that changes a decision is recorded in §13.5.
 2. Run the link check from SKILL.md's "Write SPEC.md" step again.
-3. Put what's left where it belongs: a choice the user has to make goes under §13.4 (open questions), and a flaw a builder can fix goes into `BACKLOG.md`, under its severity.
+3. What's left is a choice the user has to make. It goes under §13.4 (open questions), with its options and a recommendation.
 
 The review runs once. It isn't repeated after the fixes.
 

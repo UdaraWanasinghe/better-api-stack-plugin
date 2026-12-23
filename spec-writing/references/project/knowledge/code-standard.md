@@ -82,7 +82,7 @@ An `if` on one role, `<tenant>`, locale or layout, a magic number, a fixed wait,
 1. List them all before changing anything.
 2. Redesign as if today's requirements were known from the start; look for one fix behind several problems.
 3. Fix, remove what the fix makes unnecessary, and search for the old names.
-4. A fix too big for the task goes in `BACKLOG.md`; a gap in a building block, upstream, as one of SPEC §13.3's dependencies.
+4. A tangle whose fix needs the user's decision goes in `BACKLOG.md` (`AGENTS.md`, Backlog); a gap in a building block, upstream, as one of SPEC §13.3's dependencies.
 
 ## 6. Before it ships
 

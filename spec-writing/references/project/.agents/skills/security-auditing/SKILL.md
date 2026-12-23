@@ -94,9 +94,9 @@ Between high and medium, ask: does the result fully defeat an explicit control f
 
 ## 7. Record it
 
-A review describes fixes; it doesn't make them unless the task is the fix. A fix follows the standard's §4: where it goes, its regression test, and the design decision it records in SPEC.
+A review fixes what it confirms when the fix is clear and needs no decision, as `AGENTS.md`'s Backlog says, unless the user asked only for a report. A fix follows the standard's §4: where it goes, its regression test, and the design decision it records in SPEC.
 
-- A confirmed finding is fixed in the change, or goes in `BACKLOG.md` under High, whatever its severity, with that severity, where it is, how it was found and the fix. Security items come first in High, the most severe at the top.
+- A confirmed finding whose fix is clear is fixed now, with its regression test, and reported as fixed. One whose fix needs the user goes in `BACKLOG.md` under High, whatever its severity, with that severity, where it is, how it was found, the question and the recommended fix. Security items come first in High, the most severe at the top.
 - A needs-validation record goes in `BACKLOG.md` under High too, after the confirmed ones, marked "needs validation" in place of a severity, with its blocker and the owner's check.
 - Hardening notes stay apart from findings.
 - No secret, token or real user's data goes in a finding or `BACKLOG.md`. A reproduction uses the dummy principals of the local harness.
