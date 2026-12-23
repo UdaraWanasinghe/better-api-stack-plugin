@@ -89,7 +89,7 @@ Write the words before designing anything. A beautiful page with a weak message 
 - **Each feature section sells an outcome, then shows the feature.** The heading is what the buyer gets; the body and the visual are how. Each traces to a module of SPEC §5, so nothing is promised that v1 doesn't build.
 - **Answer the objections before they're raised:** what it costs, whether their data is safe, how long it takes to start, how they move from what they use now, what happens if they leave. A short FAQ catches the rest.
 - **Proof is real or absent.** Never invent a customer, a logo, a testimonial, a rating or a number. Use what's true today: the product itself shown working, what it replaces, the standards it meets, the founder's own story. Where real proof will come later (the first customers' quotes), the spec names the slot, and the page ships without it rather than with a fake. An empty slot is an item in `BACKLOG.md`, since only the user can supply the proof.
-- **Plain and short.** Short sentences, active voice, the buyer's words over the product's jargon. `knowledge/docs-writing.md` §1, voice and tone, applies.
+- **Plain and short.** Short sentences, active voice, the buyer's words over the product's jargon. `knowledge/ui-copy.md` applies, its §3 and §5 above all.
 
 ## 4. Show the product
 
@@ -105,7 +105,7 @@ The product is the best argument for itself. Show it, real and working, more tha
 
 Before writing a component, settle the direction, and write it at the top of `apps/<app>-app/src/landing/README.md`: the concept in one sentence, the palette, the type, the motif, and the motion. Build from that, and check each section against it.
 
-- **The skin is the starting point.** The page wears the ui-kit skin the spec names, like every screen, so the page and the product feel like one thing. Extend its language (its borders, shadows, shapes, type and surface) into the page's own visuals; don't paint over it with a look of another kind.
+- **The skin and the product's design direction are the starting point** (SPEC §9, `knowledge/ui-design.md` §2). The page wears the ui-kit skin the spec names, like every screen, so the page and the product feel like one thing. Extend its language (its borders, shadows, shapes, type and surface) into the page's own visuals; don't paint over it with a look of another kind.
 - **One idea, from the domain.** A clinic's page might take its rhythm from a calendar's grid; a logistics product from routes and maps; a finance tool from ledger lines. The idea sets the motif, the shapes, the illustrations and the motion, so the page feels made for this product.
 - **Typography carries it.** A display face with character for headlines, paired with a readable text face, both self-hosted. A clear scale, with the headline large enough to own the first screen, and line lengths of 60 to 75 characters for reading.
 - **A restrained palette, one accent.** The accent marks what to click and what matters most. Gradients, glows and texture, where the style calls for them, serve the idea, not fill space.

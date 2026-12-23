@@ -119,9 +119,11 @@ When the project has a docs site, `docs-examples/` tests every example the pages
 
 `e2e/` drives the host app with Playwright, in `*.e2e.ts` files, through what a user does from signing in: the journeys of SPEC §6, as §12's acceptance walkthrough runs them, each with the keyboard alone, and at 320 CSS pixels wide.
 
-Playwright's `webServer` starts the host app in its e2e mode, `bun run dev:e2e` from `apps/<app>-app`, on a port of its own apart from the dev server's. That mode composes the deployment's plugins over the memory adapter and fakes for the vendors, and for the payment provider when the spec has billing, and seeds a fresh database at startup, so a test signs in an account from `src/e2e/seeded-accounts.ts` and builds the rest through the UI. The host app runs the packages from source, so a package change needs no build or republish before e2e. The example app, when the spec has one, is never what e2e drives.
+Playwright's `webServer` starts the host app in its e2e mode, `bun run dev:e2e` from `apps/<app>-app`, on a port of its own apart from the dev server's, which `E2E_PORT` sets. In a worktree, set one nothing else uses, so the tests never reach an app running from main. That mode composes the deployment's plugins over the memory adapter and fakes for the vendors, and for the payment provider when the spec has billing, and seeds a fresh database at startup, so a test signs in an account from `src/e2e/seeded-accounts.ts` and builds the rest through the UI. The host app runs the packages from source, so a package change needs no build or republish before e2e. The example app, when the spec has one, is never what e2e drives.
 
 The landing page, when the spec has one, is the host app's, so its browser test drives the host app: `/` renders without a session, its primary action reaches the target SPEC §5 names, a signed-in visitor sees "Open" instead, and the keyboard and 320 px checks pass. Its look is checked by the screenshot passes of `knowledge/landing-page.md` §8, not by pixel comparisons.
+
+How a screen looks is judged by eye, on the images `bun run screens` captures (`knowledge/ui-design.md` §7), never by a pixel comparison.
 
 A browser test covers what only a browser shows: layout, focus, a real router and a real server. Everything else is a unit's test, which runs in a fraction of the time.
 

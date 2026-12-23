@@ -32,7 +32,9 @@ Check in particular:
 - every journey in §6 against the operation catalog;
 - every journey in §6 against what the host app's e2e mode seeds and fakes, so e2e can walk it;
 - every operation against the layer of each module whose data it needs;
-- the parent table against the modules and the data shapes.
+- the parent table against the modules and the data shapes;
+- every v1 module and operation against §12's slices: each is in exactly one, and no slice needs something a later one builds;
+- every phase and slice of §12 as a working app on its own: what a user can do at its end, with nothing on screen that isn't built yet.
 
 Format: a bullet list by severity, each `§section — (a)/(b)/(c) — problem — fix` in one or two sentences. End with exactly one line: "Ready to build" or "N issues to fix". Under 700 words.
 ```

@@ -84,7 +84,7 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
   - **the sections in order:** for each, the step it moves the buyer (what is this, is it for me, does it work, can I trust it, how do I start), what it says, what it shows, and the module of §5 it draws on. Nothing promised that v1 doesn't build;
   - **the primary action,** its words, and where it leads: auth-ui's sign-up, a demo-booking link from an environment variable (§10), or an email capture, whose storage is then designed like any feature;
   - **the proof:** what's real today, and the slots for proof that will come, which ship empty rather than invented;
-  - **the visual direction:** the concept in one sentence, drawn from the domain, with the mood, palette, type, motif and motion it implies. The builder refines it, but doesn't trade it for a generic look;
+  - **the visual direction:** §9's design direction taken further for this page: the concept in one sentence, drawn from the domain, with the mood, palette, type, motif and motion it implies. The builder refines it, but doesn't trade it for a generic look;
   - **the objections** the page answers, and the FAQ.
 
 **6. Key user journeys**
@@ -124,9 +124,16 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- Phase 0: the upstream dependencies, and the exit criteria of the foundations for this product. The foundations, the host app's e2e mode and the `e2e/` workspace among them, are the same in every project, so only TODO.md's Phase 0 lists them ([project-files.md](project-files.md#todomd)).
-- Phase 1: the MVP, as numbered build steps in order (one group of modules each, then the UI, each step adding its journeys to `e2e/` and its records to the e2e mode's seed, then the example app *(if example app)*, the landing page *(if landing page)*, the docs site *(if docs site)*, and the acceptance walkthrough against §14), with exit criteria.
-- Later phases.
+- The phases, each ending in a working app the user can try, merged into main and approved before the next starts. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
+- **Phase 0, structure:** the upstream dependencies, and any exit criteria beyond TODO.md's.
+- **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, and any exit criteria beyond TODO.md's.
+- **Phase 2, the product:** the MVP, as numbered slices in order. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
+  - The first slice is the smallest that shows what the product is for. It also brings the plugin's shell and the product's roles, so keep its feature small.
+  - Order the rest by what the user most needs to judge early, then by dependency. A slice depends only on slices before it.
+  - Keep a slice small enough to try in one sitting. Split one that has more than one journey, unless they make no sense apart.
+  - After the features come the example app *(if example app)*, the landing page *(if landing page)*, whose visuals need the finished screens, and the docs site *(if docs site)*, each a slice. The last slice is the acceptance walkthrough against §14.
+  - Give each slice what it delivers, the modules of §5 and operations of §9.6 it covers, what the user can try, and its exit criteria. Every v1 module and operation is in exactly one slice.
+- **Later phases,** in slices too once they're planned.
 - A one-paragraph "not in v1" summary.
 
 **13. Assumptions, constraints, dependencies, open questions, decisions**, numbered as here, since the other project files cite them:
@@ -144,6 +151,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
   - the dependency check passes;
   - `init` refuses a wrong composition.
 - *(if landing page)* A **Landing page** group: the checklist of `knowledge/landing-page.md` §9, with the product's own five-second answer (what it does, who it's for, what to click) and its Core Web Vitals targets.
+- A **Design and words** group: every screen passes `knowledge/ui-design.md` §8 and `knowledge/ui-copy.md` §8, the user approved the design direction (§9) on real screens, and a native speaker has read each language.
 - A table of edge cases with the expected behavior.
 
 **15. References**
@@ -161,6 +169,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - **The smallest useful version.** What v1 leaves out is stated as a non-goal or a later phase, never implied.
 - **Frontend.**
   - Start from users' goals and tasks, not screens.
+  - Words the spec gives for the interface (labels, headlines, errors) are written to [project/knowledge/ui-copy.md](project/knowledge/ui-copy.md), since builders copy them as they stand.
   - Hierarchy is the main tool: say what matters most on each screen, what the user must notice first, and why.
   - Name primary, secondary and tertiary actions.
   - Use constraints to cut complexity and decision fatigue. Prefer clarity and scannability over completeness.

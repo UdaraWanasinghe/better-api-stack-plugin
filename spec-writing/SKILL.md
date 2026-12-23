@@ -13,14 +13,16 @@ The new repository holds these files:
 | File | What it is |
 | --- | --- |
 | `SPEC.md` | The product and technical specification: the deliverable that matters most |
-| `TODO.md` | The build plan by phase, each phase ending on a **Done when** line |
+| `TODO.md` | The build plan in rounds: Phase 0, Phase 1 and each slice of Phase 2, each ending on a working app, with a **Try it** and a **Done when** line |
 | `BACKLOG.md` | Open issues that need the user, by severity, empty at first |
-| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
+| `AGENTS.md` | The agent notes' entry point, which agents read on every turn: what to read when, the workflow, the rounds, the one question, naming and dependencies, copied from this skill's [references/project/AGENTS.md](references/project/AGENTS.md) |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads `AGENTS.md`. Written when copying, not kept in this skill |
 | `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin (the product's design on top of `knowledge/plugin-writing.md`) and the UI package, and the packages' entries, copied from this skill's [references/project/knowledge/architecture.md](references/project/knowledge/architecture.md) |
 | `knowledge/code-standard.md` | How every file is written: style, structure, names, comments, types, untangled code and the checklist, copied from this skill's [references/project/knowledge/code-standard.md](references/project/knowledge/code-standard.md) |
 | `knowledge/plugin-writing.md` | The conventions of any better-api plugin, which `<app>-plugin` follows, copied from this skill's [references/project/knowledge/plugin-writing.md](references/project/knowledge/plugin-writing.md) |
 | `knowledge/ui-writing.md` | The component rules for `<app>-ui`, copied from this skill's [references/project/knowledge/ui-writing.md](references/project/knowledge/ui-writing.md) |
+| `knowledge/ui-design.md` | How every screen is designed and judged: the bar, the design direction, the craft, every state, the kits' screens, the screenshot passes and the checklist, copied from this skill's [references/project/knowledge/ui-design.md](references/project/knowledge/ui-design.md) |
+| `knowledge/ui-copy.md` | How every word users read is written, in every language: the voice, each kind of text, what never appears, the glossary, translations and the checklist, copied from this skill's [references/project/knowledge/ui-copy.md](references/project/knowledge/ui-copy.md) |
 | `knowledge/landing-page.md` | How the landing page is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, speed and accessibility, the screenshot passes and the checklist, copied from this skill's [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
 | `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
@@ -34,9 +36,24 @@ The new repository holds these files:
 | `.claude/agents/react-expert.md`, `.agents/experts/react/` | The subagent that answers React questions and reviews React code, and its knowledge, settled decisions and instructions, copied from this skill's [references/project/.claude/agents/react-expert.md](references/project/.claude/agents/react-expert.md) and [references/project/.agents/experts/react/](references/project/.agents/experts/react/) |
 | `.claude/agents/log-reader.md` | The subagent that reads a long test, build or lint log and reports only the failures and a summary, copied from this skill's [references/project/.claude/agents/log-reader.md](references/project/.claude/agents/log-reader.md) |
 | `.claude/skills` | A link to `../.agents/skills`, so Claude Code finds the skills. Created when copying, not kept in this skill |
+| `.gitignore` | Lists `.claude/worktrees/`, where each round is built. Written when copying, not kept in this skill |
 | `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/project/scripts/](references/project/scripts/) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
+
+## How the project is built
+
+The spec and the plan are written for this order, so keep it in mind from the interview on:
+
+| Phase | What it builds | What the user can try at its end |
+| --- | --- | --- |
+| **0: structure** | The directory structure, the tooling and an app that starts | The home page and signing in |
+| **1: the basic UI** | The kits' screens, set up as one designed product: the navigation, accounts, organizations, and administration and billing where in scope | Everything the kits do, in the product's look and words |
+| **2: the product** | The product's plugin, screens and business logic, one slice at a time | One more thing the product does, after each slice |
+
+- **Every round ends in a working app.** A round is Phase 0, Phase 1 or one slice of Phase 2. It's built in a git worktree, merged into main, and handed to the user to try.
+- **The next round waits for the user's approval.** Their feedback is built the same way first.
+- **The bar for the UI is a professional designer's work,** with words that read as a person would say them, in every language. `knowledge/ui-design.md` and `knowledge/ui-copy.md` make both checkable, and the spec gives each product its own design direction, voice and glossary.
 
 ## How to ask
 
@@ -157,6 +174,10 @@ These principles, not the shape of earlier specs, decide the design. When a case
 
 Follow [references/spec-template.md](references/spec-template.md) for the sections, their order, what each must contain and the writing rules. Follow [references/architecture.md](references/architecture.md) for the generic architecture, adapted to the chosen framework and to the optional parts in scope.
 
+Two parts are easy to write vaguely, and the builders depend on them:
+- **The design direction, navigation, voice and glossary** (§9, UI architecture). Read [references/project/knowledge/ui-design.md](references/project/knowledge/ui-design.md) and [references/project/knowledge/ui-copy.md](references/project/knowledge/ui-copy.md) first. Derive them from the domain, the users and the chosen skin.
+- **The slices of Phase 2** (§12), each something a user can do, never a layer of code.
+
 The spec is long. Write it in parts: create the file with the first sections, then append the rest section by section. That keeps each write reviewable.
 
 **Done when:**
@@ -178,7 +199,7 @@ Write the rest of the files in the table at the top, as [references/project-file
 - every file, folder and link in the table exists;
 - project-files.md's copy check passes;
 - no `<placeholder>` or *(if …)* tag is left in `TODO.md` or `BACKLOG.md`;
-- every phase in `TODO.md` ends on a **Done when** line.
+- every round in `TODO.md` has a **Try it** line and ends on a **Done when** line, and its slices are SPEC §12's.
 
 ### 8. Commit, and push if asked
 
@@ -196,7 +217,8 @@ Write the rest of the files in the table at the top, as [references/project-file
 Tell the user, briefly:
 - where the repository is, and what's in it;
 - the five decisions that shape the design most;
+- the design direction in a sentence, and the slices of Phase 2 in order, so they can object before anything is built;
 - the upstream dependencies on building blocks;
 - the capabilities confirmed in a checkout that building-blocks.md doesn't list yet, and the known gaps found closed, so it can be updated;
 - the open questions that need them;
-- the next step: TODO.md's Phase 0.
+- the next step: TODO.md's Phase 0, and that the build stops after each round for them to try it.

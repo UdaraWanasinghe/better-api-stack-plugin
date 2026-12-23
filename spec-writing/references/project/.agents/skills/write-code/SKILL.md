@@ -47,6 +47,8 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 - **[`knowledge/code-standard.md`](../../../knowledge/code-standard.md)** for every change: the sections it touches (`rg -n '^## ' knowledge/code-standard.md`), and §6 "Before it ships" always.
 - **[`knowledge/architecture.md`](../../../knowledge/architecture.md)** before a new file, folder, module or package, or a new import between pieces.
 - **[`knowledge/ui-writing.md`](../../../knowledge/ui-writing.md)** for a component or a hook: §1 to §3 before a new one, §13 "Rendering on the server", §14 "React" and §15 "Re-renders" always, then the rest by what the change touches, and §18 "Before it ships".
+- **[`knowledge/ui-design.md`](../../../knowledge/ui-design.md)** and SPEC §9's design direction for a screen, a layout or the navigation: §3 before writing it, and §7 once it renders.
+- **[`knowledge/ui-copy.md`](../../../knowledge/ui-copy.md)** and SPEC §9's glossary for any text a user sees, emails included.
 - **[`.agents/experts/react/knowledge.md`](../../experts/react/knowledge.md)**, part 1 and "Common mistakes to flag", and [`.agents/experts/react/decisions.md`](../../experts/react/decisions.md), for any React code. They're pinned to the React the kits install, so trust them over memory. Write in React 19's idiom: pure render, `ref` as a prop and no `forwardRef`, `<Context value>`, `use(Context)`, and no effect where an event handler or a value worked out during render belongs.
 - **[`knowledge/testing.md`](../../../knowledge/testing.md)** before writing or changing a test.
 - **[`knowledge/landing-page.md`](../../../knowledge/landing-page.md)** and SPEC §5's landing page subsection for anything on the landing page.
@@ -61,7 +63,7 @@ The rules in `knowledge/code-standard.md` hold everywhere. The ones that make co
 - **One shape.** A component group is `<Name>` and a `<Name><Part>` per part, with ui-kit's names where ui-kit has the part, and `render` to change the element, never `as` or `asChild` (ui-writing.md §4, §8).
 - **Behavior is ui-kit's.** Nothing imports ui-sdk. A part that grows a listener, a focus call or an `aria-*` attribute for something ui-kit's component does is in the wrong layer: use ui-kit's, or list the gap upstream (ui-writing.md §2, §9).
 - **A look is the skin's.** Theme tokens only, sizes from core or in rem, variants through `cva`, logical properties, and nothing that fights the product's skin (ui-writing.md §11).
-- **Every word is a locale key,** in every language (ui-writing.md §12).
+- **Every word is a locale key,** in every language (ui-writing.md §12), and reads as a person would say it (ui-copy.md §1 to §3).
 - **Rules come from the plugin.** The UI reads `can(operation)`, the plugin's constants, domain and validator builders through its browser subpaths, and never works a rule out again (code-standard.md §5, Hidden links).
 - **Requests go through the endpoint's hook and key function;** links through `PageLink` and `useOpenPage()`. The UI package calls no `fetch` and imports no router (architecture.md, Inside the UI package).
 - **The host app only wires:** no business rule, no database call outside better-api, no endpoint besides the API mount (architecture.md, Layers).
@@ -85,11 +87,12 @@ bun run validate                                         # before each commit, d
 
 - Pass Biome exact paths, never a folder: it rewrites files you didn't touch. Fix what each check reports and run it again until all pass.
 - Run the browser tests when a flow `e2e/` drives changes. They start the host app in its e2e mode, which runs the packages from source, so they need no build first. Run any other check the root `package.json` names for what you changed too.
+- For a change users can see, run `bun run screens`, open the images it touches and improve the weakest thing until a pass finds nothing (ui-design.md §7). Read the words there too (ui-copy.md §7).
 - Read a failing test's error with `rg -B30 '^\(fail\)' $log`, never through a bare `tail` (testing.md §8). Hand a long log to the `log-reader` agent.
 
 ## 5. Read it cold
 
-Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. In the same read, take the view of a teammate who has never seen it. The React review is the `react-expert` agent's (step 6).
+Walk `knowledge/code-standard.md` §6 and the checklist for the change's kind on the whole diff: ui-writing.md §18 for a component, ui-design.md §8 for a screen, ui-copy.md §8 for its words, testing.md §9 for a test, landing-page.md §9 for the landing page, security-practices.md §5 for a boundary. In the same read, take the view of a teammate who has never seen it. The React review is the `react-expert` agent's (step 6).
 
 - Would an expert write it this way? If you can name a more idiomatic version, write that one.
 - Is every name clear without its comment?

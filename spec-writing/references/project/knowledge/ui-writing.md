@@ -472,7 +472,7 @@ ISO 9241-161 names the user-interface elements and when each fits. Choose the co
 
 ### Designed with its users
 
-ISO 9241-210 makes design a loop: understand who uses the component and for what, design for that, try it and change what fails. A component starts from the task it serves, not from the data it shows, and a change is tried in the running host app before it ships: with a pointer, with the keyboard alone, with a screen reader, on a narrow screen and in right-to-left.
+[ui-design.md](ui-design.md) says how a whole screen is designed and judged; read it with this section. ISO 9241-210 makes design a loop: understand who uses the component and for what, design for that, try it and change what fails. A component starts from the task it serves, not from the data it shows, and a change is tried in the running host app before it ships: with a pointer, with the keyboard alone, with a screen reader, on a narrow screen and in right-to-left.
 
 ## 11. Styling
 
@@ -527,7 +527,7 @@ The keys follow the text too: the arrow that points the way it reads moves forwa
 
 ## 12. Text and locales
 
-No text is written into a component: not a label, a placeholder, an empty state or an `aria-label`.
+No text is written into a component: not a label, a placeholder, an empty state or an `aria-label`. [ui-copy.md](ui-copy.md) says how the words themselves are written, in each language; this section says where they live.
 
 1. Add the key to `src/locales/en.ts`, named as [Naming keys](#naming-keys) says, with a comment saying where it shows, and to every other language in `src/locales` (`locales.test.ts` fails on a missing one).
 2. Read it with the package's `use<App>Translation`: `t("orders.label")`.
@@ -701,6 +701,8 @@ Each page is tried by hand on its route in the host app before it ships ([§10](
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
 - [ ] **Styling.** It looks right in the product's skin and in `ui-sdk`, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
+- [ ] **Design.** Its screens were captured, looked at and improved, and pass [ui-design.md](ui-design.md)'s §8.
+- [ ] **Words.** They pass [ui-copy.md](ui-copy.md)'s §8.
 - [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
 - [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
 - [ ] **React.** Render is pure, effects only sync with the outside, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).
