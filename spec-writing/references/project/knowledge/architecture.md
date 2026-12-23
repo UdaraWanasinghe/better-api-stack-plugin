@@ -104,22 +104,48 @@ Every import in the plugin passes two checks, and `deps:check` fails on either a
 - **`init` installs the role table** through organization-plugin's `extendOrganizationAccessControl`:
 
   ```ts
+  /** The plugins the shop needs, as the API's options hold them. */
+  type ShopAPIOptions = {
+    plugins: [OrganizationPlugin<OrganizationOptions>];
+  };
+
+  /** The startup context once `ensureShopPlugins` has checked it. */
+  type ShopInitContext = Pick<APIContext<ShopAPIOptions>, "getPlugin">;
+
+  /**
+   * Refuses an API without the plugins the shop needs.
+   *
+   * @throws {APIConfigError} When the organization plugin isn't registered.
+   */
+  function ensureShopPlugins(
+    ctx: Pick<APIContext, "getPlugin">,
+  ): asserts ctx is ShopInitContext {
+    if (!ctx.getPlugin("organization")) {
+      throw new APIConfigError(
+        "Add `organization()` to your `plugins` array before `shop()`.",
+      );
+    }
+  }
+
   /**
    * Adds the shop's resources and each role's grants of them to the
    * organization plugin, once every plugin is built.
    */
-  function addShopAccessControl(ctx: APIContext): void {
-    const options = ctx.getPlugin("organization")?.options as
-      | ResolvedOrganizationOptions<OrganizationOptions>
-      | undefined;
-    if (!options) return; // the composition checks refused this already
+  function addShopAccessControl(ctx: ShopInitContext): void {
+    const { options } = ctx.getPlugin("organization");
     extendOrganizationAccessControl(options, {
       statements: shopStatements,
       roles: SHOP_ROLE_TABLE,
     });
   }
+
+  export const createInit = () => async (ctx: APIContext) => {
+    ensureShopPlugins(ctx);
+    addShopAccessControl(ctx);
+  };
   ```
 
+  - **`getPlugin` needs no cast.** It answers a plugin with the type the context's options give it, so a context typed with `ShopAPIOptions` answers the organization plugin, never `null`, with its resolved options. `init` is handed a bare `APIContext`, which the composition check narrows, so a step that runs before the check doesn't compile. Another plugin the product needs joins the `plugins` tuple and the check together.
   - The organization plugin reads its access controller and roles on each request, so the grants apply to its own endpoints (`hasPermission`, role assignment, dynamic roles) as well as the product's.
   - The statements are declared even when the app grants them through roles of its own, so its static or dynamic roles can still grant them.
   - A grant that names a resource or an action no statement declares throws `APIConfigError` at startup.
