@@ -24,7 +24,7 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 | A record's page | `components/team-page/team-page.tsx` (§5) |
 | A hook around a request | `hooks/use-organization.ts`, a query with its key from `lib/query-keys.ts`, or `hooks/use-create-team.ts`, a mutation on `hooks/use-organization-mutation.ts` (§7) |
 | Logic that isn't JSX | `lib/permissions.ts`, and its test `lib/permissions.test.ts` |
-| A user-facing word | `locales/en.ts`, then the same key in every other locale (§12) |
+| A user-facing word | `locales/en.ts` for the shape, split here into a file per component folder, then the same key in every other locale (§12) |
 | A component's test | `components/teams-page/teams-page.test.tsx` and its `teams-page.cases.tsx`, on the harness in `test/` ([`knowledge/testing.md`](../../../knowledge/testing.md) §5) |
 | A server render's test | `components/members/members.server.test.tsx` |
 | A browser test | `e2e/tests/teams.e2e.ts` (testing.md §7) |
@@ -82,7 +82,7 @@ bunx biome check --write --reporter=github <each changed file>
 bun run typecheck                                        # quiet when it passes
 (cd packages/<app>-ui && bun test --isolate <each test the change reaches>)
 bun run build --logLevel error 2>&1 | sd '\x1b\[[0-9;]*m' '' | rg -v '^\s+at '; echo "exit=${pipestatus[1]}"
-bun run validate                                         # before each commit, deps:check among it
+bun run validate                                         # once before the round merges, deps:check among it
 ```
 
 - Pass Biome exact paths, never a folder: it rewrites files you didn't touch. Fix what each check reports and run it again until all pass.

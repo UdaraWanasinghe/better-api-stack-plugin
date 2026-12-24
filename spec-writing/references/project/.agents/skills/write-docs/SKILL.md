@@ -62,7 +62,7 @@ Run each the change reaches, and check the exit code:
 ```bash
 bunx biome check --write --reporter=github <each changed file>
 bun run typecheck                                                          # covers docs-examples and landing, with a docs site
-bun run validate                                                           # before each commit
+bun run validate                                                           # once before the round merges
 ```
 
 With a docs site, also:

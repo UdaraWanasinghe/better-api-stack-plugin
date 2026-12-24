@@ -66,7 +66,7 @@ A test that reads the schema or the OpenAPI block a route builds from the API's 
 
 ### The generated suites
 
-SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations.ts`:
+SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations/<resource>.ts`, joined by `suites/operations/index.ts`:
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
 - the lifecycle matrix, over every entry type (SPEC §5.0);
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
@@ -164,6 +164,8 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 - A failing test's error is printed above its `(fail)` line: read it with `rg -B30 '^\(fail\)' $log`.
 - Never cut `bun test`'s output with a bare `tail` or `head`.
 - `bun run validate` runs the tests with the lint, the typecheck and the build.
+- **While you work, run only what the change touches:** the files' own tests, and the generated suites when a policy changed. Everything runs once, before the round merges.
+- **When several agents share the computer,** every run goes through a lane, `bash scripts/run-lane.sh light|heavy <command>` (`AGENTS.md`, Building in parallel). Never start a command in a lane from inside a command of the same lane: it waits for itself.
 
 ## 9. Before it ships
 

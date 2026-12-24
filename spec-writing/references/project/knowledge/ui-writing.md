@@ -118,7 +118,7 @@ src/
 ├── hooks/                a hook per endpoint family (use-orders.ts), exported
 ├── lib/                  React-free logic: the query keys, the reads-again table, what a status means
 ├── providers/            <App>Provider
-├── locales/              the <app> namespace, a file per language
+├── locales/              the <app> namespace: a folder per language, a file per component folder
 ├── types/                the public types
 └── test/                 the harness, and the fake API, exported as /testing
 ```
@@ -529,7 +529,7 @@ The keys follow the text too: the arrow that points the way it reads moves forwa
 
 No text is written into a component: not a label, a placeholder, an empty state or an `aria-label`. [ui-copy.md](ui-copy.md) says how the words themselves are written, in each language; this section says where they live.
 
-1. Add the key to `src/locales/en.ts`, named as [Naming keys](#naming-keys) says, with a comment saying where it shows, and to every other language in `src/locales` (`locales.test.ts` fails on a missing one).
+1. Add the key to its component folder's file, `src/locales/en/<folder>.ts`, named as [Naming keys](#naming-keys) says, with a comment saying where it shows, and to the same file of every other language (`locales.test.ts` fails on a missing one). `en/index.ts` joins the files, and `en/shared.ts` holds the groups that name a value. One file per folder lets two features be built at once without meeting in one long file. The kits, being smaller, keep a file per language.
 2. Read it with the package's `use<App>Translation`: `t("orders.label")`.
 3. Where a caller will want different words, take a prop that defaults to the translation, as `placeholder` does on a select. A part whose content is its text takes the words as its children instead: `OrdersPageTitle` shows `t("ordersPage.title")` when given none.
 

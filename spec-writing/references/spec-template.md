@@ -124,21 +124,24 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- The phases, each ending in a working app the user can try, merged into main and approved before the next starts, or reviewed before it when the user has set a goal and left the build to run. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
+- The phases, each ending in a working app the user can try, merged into main and approved before the next starts. When the user has set a goal and left the build to run, reviews replace the approvals, some at once and some in batches. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
 - **Phase 0, structure:** the upstream dependencies, what the landing page's first version holds *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, what the landing page gains *(if landing page)*, and any exit criteria beyond TODO.md's.
-- **Phase 2, the product:** the MVP, as numbered slices in order. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
-  - The first slice is the smallest that shows what the product is for. It also brings the plugin's shell and the product's roles, so keep its feature small.
-  - Order the rest by what the user most needs to judge early, then by dependency. A slice depends only on slices before it.
+- **Phase 2, the product:** the MVP, as numbered slices, grouped into tracks. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
+  - **The first slice is the groundwork:** the plugin's shell, enforcement, the generated suites and the product's roles, with one small thing to try, such as the <tenant>'s own settings, seen and changed by the roles that may. Everything else waits for it, so it carries no feature of its own.
+  - **The second is the smallest that shows what the product is for.** Order the rest by what the user most needs to judge early, then by dependency. A slice depends only on slices before it.
+  - **Group the slices into tracks,** lines of slices that need nothing from each other, such as care, money and stock. Draw what depends on what first, from §9.3's layers and §9.6's operations, then cut it into two to four tracks. A slice that several tracks need comes before they part.
+  - **Give each slice two lines on this:** **Needs**, the slices whose operations or records it uses, and **Beside**, the slices it can be built at the same time as. Two can, when neither needs the other and they don't change the same records, operations or screens. State what a slice really needs, not merely what comes before it.
   - Keep a slice small enough to try in one sitting. Split one that has more than one journey, unless they make no sense apart.
   - After the features come the example app *(if example app)*, the landing page's final polish *(if landing page)*, and the docs site *(if docs site)*, each a slice. The polish builds nothing from scratch: it reviews the whole page's story and design, retakes its visuals from the finished screens, and checks its speed, search and accessibility. The last slice is the acceptance walkthrough against §14.
+  - **Go deep enough to build from.** For each record a slice brings, say how a mistake in it is corrected, undone or ended, who may do that, and what two people at once would do to it. For each step, say what happens when the thing it needs is missing.
   - Give each slice what it delivers, the modules of §5 and operations of §9.6 it covers, what the user can try, what it adds to or changes on the landing page *(if landing page)*, and its exit criteria. Every v1 module and operation is in exactly one slice.
 - **Later phases,** in slices too once they're planned.
 - A one-paragraph "not in v1" summary.
 
 **13. Assumptions, constraints, dependencies, open questions, decisions**, numbered as here, since the other project files cite them:
 - **13.1 Assumptions:** each with what happens if it's wrong.
-- **13.2 Constraints.**
+- **13.2 Constraints,** with a **How the work is done** table from the interview, which the project's rules read: how many slices share a review, the kits the user trusts, the ports and addresses kept for the user, the computer's memory, and so how many tracks run at once.
 - **13.3 Dependencies on other repositories:** repository, need, impact, what happens if it doesn't land.
 - **13.4 Open questions:** each with its background in plain words, options and a recommendation, so the user can answer it without knowing the subject.
 - **13.5 Decisions:** a table of `#`, the decision, why, and what was rejected.

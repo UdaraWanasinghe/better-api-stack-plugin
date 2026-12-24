@@ -1,8 +1,8 @@
 # Reviewing a round
 
-How a finished round is reviewed when the build runs on its own, toward a goal the user set (`AGENTS.md`, Working toward a goal). Nobody tries the app between rounds then, so this review stands in for the user's look at it. Read it when a round's **Done when** holds, before merging. `<app>` is the product's name in kebab-case, as `SPEC.md`'s header gives it, and `<round>` the round's name in `TODO.md`.
+How finished work is reviewed when the build runs on its own, toward a goal the user set (`AGENTS.md`, Working toward a goal). Nobody tries the app between rounds then, so this review stands in for the user's look at it. Read it when a round's **Done when** holds, before merging, and when a batch is due. `<app>` is the product's name in kebab-case, as `SPEC.md`'s header gives it, and `<round>` the round's name in `TODO.md`.
 
-The other files in `knowledge/` hold the rules. This one says what to check, how to prove it, and when the round is through.
+The other files in `knowledge/` hold the rules. This one says when to review, what to check, how to prove it, and when a review is through.
 
 ## Contents
 - [1. How it runs](#1-how-it-runs)
@@ -12,20 +12,34 @@ The other files in `knowledge/` hold the rules. This one says what to check, how
 - [5. The screens](#5-the-screens)
 - [6. The speed](#6-the-speed)
 - [7. The words](#7-the-words)
-- [8. Before the round merges](#8-before-the-round-merges)
+- [8. Before the review is through](#8-before-the-review-is-through)
 
 ## 1. How it runs
 
-Every round is reviewed: Phase 0, Phase 1 and each slice. The review happens in the round's worktree, before the merge, so nothing is ever built on work that hasn't passed.
+Every round is reviewed, but not each on its own. A review costs about as much whatever it covers, so small rounds share one, and a mistake that waits for its review can spread, so the rounds that would spread one don't wait.
 
-1. **Gather what the reviewers need:** the round's diff (`git diff main...HEAD`), its part of `TODO.md` and SPEC §12, a fresh `bun run screens`, and the app running in its e2e mode on the worktree's own port.
+| Round | Reviewed |
+| --- | --- |
+| Phase 0, Phase 1, and Phase 2's groundwork, which everything rests on | At once, in its worktree, before it merges |
+| One that touches money, someone's safety or health, private data, sign-in or who may see what | At once, in its worktree, before it merges: §2, §3 and the flow of its own journeys. Its screens, speed and words wait for the batch |
+| Any other slice | In its batch, after it has merged as "built" |
+
+**Before any round merges unreviewed,** its own checks still hold: its **Done when**, `bun run validate`, the browser tests of what it touches, two requests at once on the real database where two people can act on the same record, its main rules broken once each to see a test fail, and the captures of its new screens looked at.
+
+**A batch** is as many slices as SPEC §13.2 says, about five when it says nothing. It's reviewed in a worktree of its own, `review-<n>`, made from main, and tagged `review-<n>` when it's through. The next batch doesn't start before then. The last one also covers the whole product: every journey of SPEC §6, one after another.
+
+**What isn't reviewed again:** the inside of a component from a kit SPEC §13.2 names as trusted. Check that it's the right one, in the right place, set up right, not that it works.
+
+How a review runs, for a round or a batch:
+
+1. **Gather what the reviewers need:** the diff (`git diff main...HEAD` for a round, `git diff <tag>...HEAD` for a batch, from the last review's tag, or the groundwork's for the first), its part of `TODO.md` and SPEC §12, a fresh `bun run screens`, and the app running in its e2e mode on the worktree's own port.
 2. **Review with fresh eyes.** Where subagents are available, give the work to ones that didn't build it, in parallel: one for the logic and the tests (§2, §3), one for the flow, the screens and the speed (§4 to §6), and one for the words (§7). Give each the material, the sections it covers and the rules they cite, never your own opinion of the work. They report and change nothing. Without subagents, take the sections one at a time yourself, from the running app and the diff rather than from memory.
 3. **A finding is something shown,** not a feeling: where it is, what happens, what should happen and the rule or the reason, with the input, the screenshot or the measurement that shows it. Confirm each one before fixing it.
-4. **Fix every confirmed finding in this round.** One only the user can settle is asked as `AGENTS.md`'s Deciding and asking says, and goes in `BACKLOG.md`. It holds up the merge when the round doesn't work without it or a later round depends on it. A finding you reject gets its reason in the round's record.
+4. **Fix every confirmed finding before going on.** One only the user can settle is asked as `AGENTS.md`'s Deciding and asking says, and goes in `BACKLOG.md`. It holds up the review when the work doesn't hold without it or a later round depends on it. A finding you reject gets its reason in the round's record.
 5. **Check the fixes,** and whatever they could have broken, then run `bun run validate` and the browser tests again. Repeat until nothing confirmed is left open. If a finding survives two fixes, its cause isn't understood yet: find the cause before trying a third.
 6. **Record it** under the round in `TODO.md`, in a few lines: what was found and fixed, what was rejected and why, what couldn't be checked.
 
-Until the review is through, the round isn't merged, and nothing that depends on it starts.
+Until a review is through, what it covers isn't released to real users, and a round reviewed at once isn't merged.
 
 ## 2. The logic
 
@@ -87,7 +101,7 @@ Read every text the round adds or changes on the screen, in every language, and 
 - **Complete:** no missing key, no language left in English, and the right plurals, dates and amounts.
 - **An agent's reading isn't a native speaker's.** The language stays in `BACKLOG.md` as ui-copy.md §5 says, which doesn't hold up the round.
 
-## 8. Before the round merges
+## 8. Before the review is through
 
 - [ ] **Logic and algorithms** match the spec, hold at the edges, and are proved by property tests.
 - [ ] **Tests** catch a broken rule, and the redundant ones are gone.

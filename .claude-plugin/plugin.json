@@ -1,6 +1,6 @@
 {
   "name": "betterapi",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Skills for building products on the better-api stack: better-api, ui-kit, auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and better-billing.",
   "author": {
     "name": "Udara Wanasinghe"

@@ -235,7 +235,7 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
 
 ### Tests
 
-The plugin's test instance is `get<App>TestInstance()`, served as `./testing`, and the generated suites are in `src/suites/` ([testing.md](testing.md) §4). A new operation adds its sample input to `suites/operations.ts`, not a copy of what the suites check.
+The plugin's test instance is `get<App>TestInstance()`, served as `./testing`, and the generated suites are in `src/suites/` ([testing.md](testing.md) §4). A new operation adds its sample input to its resource's file in `suites/operations/`, not a copy of what the suites check.
 
 ### Adding an operation
 
@@ -247,7 +247,7 @@ plugin-writing.md §15, with the product's steps:
 4. **Its types**, in `types/<resource>-endpoints.ts`.
 5. **Its endpoint key**, in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method.
 6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
-7. **Its sample input**, in `suites/operations.ts`.
+7. **Its sample input**, in `suites/operations/<resource>.ts`.
 8. **Its error codes**, in `error-codes.ts`, when it refuses with a new one.
 9. **Its words**: the route's doc comment, its `description` and the TSDoc of its types, to [docs-writing.md](docs-writing.md) §4.
 
@@ -258,7 +258,7 @@ On top of plugin-writing.md §16:
 - [ ] **Policy first.** The operation has a policy, and its route checks no permission the policy declares, opens no transaction and records no activity ([Operations](#operations)).
 - [ ] **Placed.** Each file is in the folder [The layout](#the-layout) names, and its imports pass both [checks](#imports): no route or service reads a table, and `utils/` imports no `adapter/`.
 - [ ] **Secrets.** A credential is a `<name>SecretId`, checked as the caller's when it's chosen and read by id, and its value is in no response, log, error or activity entry ([Data](#data)).
-- [ ] **Suites.** The operation has its sample input in `suites/operations.ts` ([Tests](#tests)).
+- [ ] **Suites.** The operation has its sample input in `suites/operations/<resource>.ts` ([Tests](#tests)).
 
 ## Inside the UI package
 
@@ -269,7 +269,7 @@ On top of plugin-writing.md §16:
 | `src/components/shared/` | Code several component folders share. It imports no component folder |
 | `src/components/<folder>/` | A component group, a page, or a component that stands alone, a folder each |
 | `src/providers/` | `<App>Provider`, rendered inside the kits' providers |
-| `src/locales/` | Every word the package shows, in its own namespace |
+| `src/locales/` | Every word the package shows, in its own namespace: a folder per language, with a file per component folder |
 
 Imports go downward: `lib`, `hooks`, `components/shared/`, the component folders. A component folder imports another only to render it, as a page renders its group. Logic or a hook only one component uses lives in its folder, unexported. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: links go through core `PageLink`, and requests through the typed client.
 

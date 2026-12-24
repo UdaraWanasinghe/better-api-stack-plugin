@@ -82,7 +82,7 @@ bun run build --logLevel error 2>&1 | sd '\x1b\[[0-9;]*m' '' | rg -v '^\s+at '; 
 bun run typecheck                                   # quiet when it passes
 bunx biome check --write --reporter=github <each changed file>
 bun run test > $log 2>&1; echo "exit=$?"; rg -A1 '^\(fail\)|^ *\d+ (pass|fail)$|^Ran ' $log
-bun run validate                                    # before each commit, where the repository has it
+bun run validate                                    # once before the work merges, where the repository has it
 ```
 
 - Pass Biome exact paths, never a folder: it rewrites files you didn't touch.

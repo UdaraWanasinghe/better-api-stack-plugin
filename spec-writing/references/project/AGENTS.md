@@ -19,7 +19,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 - `knowledge/landing-page.md` — how the landing page at `/` is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, fast, accessible and found, the screenshot passes, and "Before it ships". SPEC §5's landing page subsection holds this product's choices. Read both before adding or changing anything on the landing page, which every round updates.
 - `knowledge/docs-writing.md` — how the docs are written: voice and tone, writing inclusively, formatting, the API reference and TSDoc, deprecations, commands, the host app's docs, the site, the page templates, previews, code examples, and "Before it ships". Read it before writing an export's TSDoc, a host app doc or a docs page, and use the `write-docs` skill, which applies it.
 - `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
-- `knowledge/round-review.md` — how a finished round is reviewed when the build runs toward a goal: how it runs, the logic, the tests, the flow, the screens, the speed, the words, and "Before the round merges". Read it before merging a round during such a run.
+- `knowledge/round-review.md` — how finished work is reviewed when the build runs toward a goal: which rounds are reviewed at once and which in a batch, how a review runs, the logic, the tests, the flow, the screens, the speed, the words, and "Before the review is through". Read it before merging a round during such a run, and before a batch's review.
 - `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
 
 Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writing or changing code outside `<app>-plugin`, use the `write-code` skill; for TSDoc, a host app doc or a docs page, the `write-docs` skill. Write code unslopped from the start: the `unslop` skill's "What goes" list is a rule for writing, and running `unslop` before a commit is the check. Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
@@ -27,7 +27,7 @@ Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writi
 ## Workflow
 
 - Use Bun, not Node.js: `bun <file>`, `bun test`, `bun install`, `bun run <script>`, `bunx <package> <command>`. Bun loads `.env` itself, so no dotenv.
-- Run `bun run validate` green before each commit.
+- Before each commit, run Biome, the typecheck and the tests the change touches. Run `bun run validate` green once before a round merges, and before any commit on a branch others build from.
 - Run the `unslop` skill on the diff being committed before every commit, and commit only once it finds nothing.
 - Work in a worktree and merge it into main, as [Rounds](#rounds) says. Never commit on main directly, and never open a pull request.
 - Never add `Co-Authored-By` or other attribution lines to commits.
@@ -42,6 +42,8 @@ The product is built in rounds: Phase 0, Phase 1, each slice of Phase 2, then ea
    git worktree add .claude/worktrees/<round> -b build/<round> main
    cd .claude/worktrees/<round> && bun install    # from Phase 0's workspace on
    ```
+
+   A fresh worktree may install older copies of the local packages: `bun run refresh-local-deps` picks up the current ones.
 
    The approval goes under `TODO.md`'s "Where things stand" in the round's first commit.
 2. **Build** in the worktree only, in small commits on its branch. Give a subagent the worktree's path. Run its servers on ports of their own (`E2E_PORT=<port>`), so they never collide with an app the user has open, and never test against that app by mistake.
@@ -61,15 +63,28 @@ A task outside the plan takes the same route, in a worktree named after it.
 
 ## Working toward a goal
 
-The user can set a goal, such as "complete the app" or "finish Phase 2", and leave you to it. Setting it is their go-ahead for every round up to the goal, so you make the decisions, and a review takes the place of their approval between rounds. Nothing else about [Rounds](#rounds) is relaxed.
+The user can set a goal, such as "complete the app" or "finish Phase 2", and leave you to it. Setting it is their go-ahead for every round up to the goal, so you make the decisions, and reviews take the place of their approval between rounds. Nothing else about [Rounds](#rounds) is relaxed.
 
 1. **Before the first round, ask everything you can foresee,** in one go. Go through SPEC §13.3 and §13.4, `TODO.md`'s "Decisions to make", `BACKLOG.md` and every round up to the goal, and look for what only the user can settle ([Deciding and asking](#deciding-and-asking)): a choice with no reason either way, a fact, an account, a key. Ask before building, since a question found halfway stops the work while nobody is there. Note the goal and the answers under "Where things stand".
-2. **Build each round** as Rounds says, making the open decisions as you go.
-3. **Review it before merging,** as `knowledge/round-review.md` says. Fix every confirmed finding and check it again first. Only then merge the round, mark it "reviewed on" the date, and start the next: no round starts on top of one whose review isn't finished.
-4. **Don't stop to hand over.** Go straight on to the next round, with a line or two on what was built and what the review changed.
-5. **At the goal, hand over the whole of it** as Rounds' step 5 says, with the decisions you made and why, what the reviews found, and what's still open. The user's feedback and approval then cover every round since their last one. A reviewed round isn't an approved one, so never record it as such.
+2. **Build each round** as Rounds says, making the open decisions as you go, and side by side where [Building in parallel](#building-in-parallel) allows it.
+3. **Check it, merge it, and review it when `knowledge/round-review.md` §1 says:** at once for the rounds everything rests on and those that touch money, safety, privacy or sign-in, and in batches for the rest, of the size SPEC §13.2 gives. A round merged before its review is marked "built on" the date, and one whose review is through "reviewed on" it.
+4. **Finish a review before going on.** Fix every confirmed finding and check it again before the next batch starts. Nothing reaches real users before its review is through.
+5. **Don't stop to hand over.** Go straight on to the next round, with a line or two on what was built and what a review changed.
+6. **At the goal, review what isn't reviewed yet, then hand over the whole of it** as Rounds' step 5 says, with the decisions you made and why, what the reviews found, and what's still open. The user's feedback and approval then cover every round since their last one. A built or a reviewed round isn't an approved one, so never record it as such.
 
 When a question does come up on the way, ask it as soon as you see it, not when the work reaches it. Until it's answered, build only what doesn't depend on it. If nothing is left that doesn't, stop and say so.
+
+## Building in parallel
+
+Where subagents are available, more than one can build at once. Within a round, this holds whenever it's worth it. Building several rounds at once is only for a goal, since otherwise each waits for the user's approval.
+
+- **Agree on the contract first.** The round's first commit holds what the others build against: the policies with an endpoint for each operation, the schema, the constants, the error codes and the types, and the rules in `domain/` with their tests. It's green before anyone else starts.
+- **Then the parts, side by side:** the plugin, the screens and the host app with its browser tests, each in a worktree of its own (`<round>`, `<round>-ui`, `<round>-app`) and merged into the round's branch. Someone who finds the contract wrong says so to the agent who started them, instead of working around it.
+- **Research ahead.** While a round is built, another agent writes the brief of the next ones, in `.claude/worktrees/briefs/<round>.md`, which git ignores: each operation with its input, result and refusals, the data, what could go wrong with the test that proves it can't, the screens with the kits' components they use, and every gap in SPEC with options and a choice. You accept or change each choice before the round starts, and what shapes the design goes in SPEC §13.5.
+- **The next round needn't wait for the screens.** Once the plugin part of a round it needs is done, it starts from that round's branch, unless that round is one reviewed at once (`knowledge/round-review.md` §1): then it waits for the review. Rounds still merge into main in order.
+- **Rounds of different tracks run side by side** when SPEC §12 says they can. Run no more tracks than the computer can test at once: past that, the agents only wait for each other. The later one to merge takes main in first and generates its migration again.
+- **Share the computer.** When more than one agent works on it, run every command through a lane: `bash scripts/run-lane.sh light <command>` for one test file, one package's typecheck and Biome, and `bash scripts/run-lane.sh heavy <command>` for an install, a build, a whole suite, `validate` and the browser tests. Each lane runs one command at a time. Never use a port SPEC §13.2 keeps for the user.
+- **After each merge,** look for conflict markers (`git grep -nE '^(<<<<<<<|>>>>>>>)'`) before committing.
 
 ## Deciding and asking
 

@@ -26,7 +26,7 @@ The new repository holds these files:
 | `knowledge/landing-page.md` | How the landing page is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, speed and accessibility, the screenshot passes and the checklist, copied from this skill's [references/project/knowledge/landing-page.md](references/project/knowledge/landing-page.md) |
 | `knowledge/docs-writing.md` | The documentation rules, copied from this skill's [references/project/knowledge/docs-writing.md](references/project/knowledge/docs-writing.md) |
 | `knowledge/testing.md` | The test rules, copied from this skill's [references/project/knowledge/testing.md](references/project/knowledge/testing.md) |
-| `knowledge/round-review.md` | How each round is reviewed before it merges when the build runs on its own: the logic, the tests, the flow, the screens, the speed, the words and the checklist, copied from this skill's [references/project/knowledge/round-review.md](references/project/knowledge/round-review.md) |
+| `knowledge/round-review.md` | How finished work is reviewed when the build runs on its own: what's reviewed at once and what in a batch, the logic, the tests, the flow, the screens, the speed, the words and the checklist, copied from this skill's [references/project/knowledge/round-review.md](references/project/knowledge/round-review.md) |
 | `knowledge/security-practices.md` | How secure code is written: principals, boundaries, practices, where a fix goes and the checklist, copied from this skill's [references/project/knowledge/security-practices.md](references/project/knowledge/security-practices.md) |
 | `.agents/skills/plugin-writing/` | The skill that writes a better-api plugin to `knowledge/plugin-writing.md` and the repository's own notes, copied from this skill's [references/project/.agents/skills/plugin-writing/](references/project/.agents/skills/plugin-writing/) |
 | `.agents/skills/security-auditing/` | The skill for a security review or audit, copied from this skill's [references/project/.agents/skills/security-auditing/](references/project/.agents/skills/security-auditing/) |
@@ -38,7 +38,7 @@ The new repository holds these files:
 | `.claude/agents/log-reader.md` | The subagent that reads a long test, build or lint log and reports only the failures and a summary, copied from this skill's [references/project/.claude/agents/log-reader.md](references/project/.claude/agents/log-reader.md) |
 | `.claude/skills` | A link to `../.agents/skills`, so Claude Code finds the skills. Created when copying, not kept in this skill |
 | `.gitignore` | Lists `.claude/worktrees/`, where each round is built. Written when copying, not kept in this skill |
-| `scripts/` | The workspace scripts: publishing to the local registry and refreshing local packages, copied from this skill's [references/project/scripts/](references/project/scripts/) |
+| `scripts/` | The workspace scripts: publishing to the local registry, refreshing local packages and sharing the computer between agents, copied from this skill's [references/project/scripts/](references/project/scripts/) |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.
 
@@ -54,7 +54,8 @@ The spec and the plan are written for this order, so keep it in mind from the in
 
 - **Every round ends in a working app.** A round is Phase 0, Phase 1 or one slice of Phase 2. It's built in a git worktree, merged into main, and handed to the user to try.
 - **The landing page grows with the app,** when the spec has one. It's designed in Phase 0, each later round updates it with what the app can now do, and a late slice polishes it as a whole.
-- **The next round waits for the user's approval.** Their feedback is built the same way first.
+- **The next round waits for the user's approval.** Their feedback is built the same way first. When they set a goal and leave the build to run, reviews replace the approvals: at once for what everything rests on and what touches money, safety, privacy or sign-in, in batches for the rest.
+- **What can be built at once is planned in the spec.** Phase 2 starts with a groundwork slice, and the slices after it are grouped into tracks that need nothing from each other. A single line of slices makes every one wait for all before it.
 - **Or the user sets a goal,** such as completing the app, and the build runs on its own. The agent then makes the open decisions itself, each from the industry's standard and with a reason that fits the situation, and asks early about what reason can't settle. Each round is reviewed, and the findings fixed, before the next one starts. `AGENTS.md` and `knowledge/round-review.md` say how.
 - **The bar for the UI is a professional designer's work,** with words that read as a person would say them, in every language. `knowledge/ui-design.md` and `knowledge/ui-copy.md` make both checkable, and the spec gives each product its own design direction, voice and glossary.
 
@@ -141,6 +142,13 @@ You need:
   - **the style:** minimal, dark modern tech, illustrated, long-scroll narrative or one screen. The page wears the chosen skin like every other screen, so recommend the style that extends it ("lean into the <skin> skin"), and say in an option's description when a style would fight it.
   
   Each table has more patterns than a question has room for, so offer the three or four that fit best; the user names another through "Other". When the brief suggests the product may need no public page (an internal tool, or a product behind a parent site), the hero question's last option is "No landing page: `/` goes to sign-in", and the other three questions are skipped if it's chosen. Then ask what the brief leaves open about the page: where the primary action leads (auth-ui's sign-up, a demo-booking link, a waitlist the spec designs), and what proof exists today (customers who can be quoted, real numbers, standards met). Proof that doesn't exist yet is a slot, never an invented quote.
+- **Facts only the user has.** What a later slice can't be finished without, asked now since it takes days to get: the country of the first customers, when laws, taxes or units depend on it; the vendor accounts that exist, by name, never their keys; and who will check expert rules, when the product relies on any (medical, legal, financial, safety), with "Nobody yet: the app ships with them turned off" among the options. An answer that isn't there yet is an open question in §13.4, with the slice it blocks.
+- **How the work is done.** One questionnaire, whose answers go in §13.2:
+  - **how often the build is reviewed when it runs on its own:** "About every five slices (Recommended)", "After every slice", which is the slowest and catches a mistake soonest, or "About every ten slices", the fastest, where one can spread further. Say in the question that what touches money, safety, privacy or sign-in is reviewed at once whichever they pick;
+  - **the kits they already trust,** with `multiSelect`, whose components the reviews don't test again;
+  - **the ports and addresses kept for them,** such as the one where they try the app, which no agent uses.
+  
+  Read the computer's memory yourself (`free -g`, or `sysctl hw.memsize` on macOS) and say in the report what it means: about one track at a time under 16 GB, two to three at 32 GB.
 - **Git.** Options:
   - "Commit locally only";
   - "Push to <the remote you found>" when an existing checkout or the brief names one.
@@ -185,7 +193,7 @@ Follow [references/spec-template.md](references/spec-template.md) for the sectio
 
 Two parts are easy to write vaguely, and the builders depend on them:
 - **The design direction, navigation, voice and glossary** (§9, UI architecture). Read [references/project/knowledge/ui-design.md](references/project/knowledge/ui-design.md) and [references/project/knowledge/ui-copy.md](references/project/knowledge/ui-copy.md) first. Derive them from the domain, the users and the chosen skin.
-- **The slices of Phase 2** (§12), each something a user can do, never a layer of code.
+- **The slices of Phase 2** (§12), each something a user can do, never a layer of code, grouped into tracks, with what each one needs and what it can be built beside. The groundwork slice is the one exception, and it stays small.
 
 The spec is long. Write it in parts: create the file with the first sections, then append the rest section by section. That keeps each write reviewable.
 
@@ -196,7 +204,7 @@ The spec is long. Write it in parts: create the file with the first sections, th
 
 ### 6. Review for readiness
 
-Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. The review doesn't restructure the design.
+Have the spec reviewed once, as [references/readiness-review.md](references/readiness-review.md) says: a fresh reader checks that a builder can build it, with no contradiction, no requirement left without a way to build it, and no read or write in a layer the spec forbids. Then one reader per track walks its slices for what a builder would have to invent. The review doesn't restructure the design.
 
 **Done when** each finding is fixed in the spec, or placed in §13.4 when the user has to decide it, and the link check passes again.
 
@@ -208,7 +216,7 @@ Write the rest of the files in the table at the top, as [references/project-file
 - every file, folder and link in the table exists;
 - project-files.md's copy check passes;
 - no `<placeholder>` or *(if …)* tag is left in `TODO.md` or `BACKLOG.md`;
-- every round in `TODO.md` has a **Try it** line and ends on a **Done when** line, and its slices are SPEC §12's.
+- every round in `TODO.md` has a **Try it** line and ends on a **Done when** line, and its slices, tracks and needs are SPEC §12's.
 
 ### 8. Commit, and push if asked
 
@@ -226,8 +234,9 @@ Write the rest of the files in the table at the top, as [references/project-file
 Tell the user, briefly:
 - where the repository is, and what's in it;
 - the five decisions that shape the design most;
-- the design direction in a sentence, and the slices of Phase 2 in order, so they can object before anything is built;
+- the design direction in a sentence, and the slices of Phase 2 by track, so they can object before anything is built;
+- how many tracks their computer can build at once, and what would allow more;
 - the upstream dependencies on building blocks;
 - the capabilities confirmed in a checkout that building-blocks.md doesn't list yet, and the known gaps found closed, so it can be updated;
 - the open questions that need them;
-- the next step: TODO.md's Phase 0, that the build stops after each round for them to try it, and that they can set a goal instead, such as "complete the app", to have it run on its own with a review after each round. For that, the open questions are best answered first.
+- the next step: TODO.md's Phase 0, that the build stops after each round for them to try it, and that they can set a goal instead, such as "complete the app", to have it run on its own, with reviews in place of their approval. For that, the open questions are best answered first.

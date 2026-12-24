@@ -153,7 +153,7 @@ The API reference is generated from the source, so the TSDoc, each endpoint's Op
 - **Access tables** come from the policies: each endpoint's surface and requirement, and so who may call it. The policies are the one place that's written, so no page restates it by hand.
 - **Errors tables** come from the plugin's `defineErrorCodes`: the code and its English message.
 - **Schema tables** come from the plugin's schema: each model's fields, their types, whether they're required, and their descriptions.
-- **Translation keys tables** come from the UI package's `src/locales/en.ts`: each key, its English text, and its comment as the Shown column.
+- **Translation keys tables** come from the component's file in the UI package's `src/locales/en/`: each key, its English text, and its comment as the Shown column.
 - **The Reference pages** have a `###` for each export: its summary, its signature, a table of its parameters or fields, what it returns and what it throws, and then its example, included from a region ([§13](#13-code-examples)). With a docs site, a coverage test fails when an export of either package is on no page and isn't `@internal`, or when an export's summary runs past 12 words.
 - **`@internal`** hides an export from the reference. An export that apps don't use is either unexported or `@internal`.
 
