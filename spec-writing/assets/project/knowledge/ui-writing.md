@@ -697,7 +697,7 @@ Each page is tried by hand on its route in the host app before it ships ([§10](
 - [ ] **TSDoc.** On the component, and on each prop that isn't passed straight through, written to [docs-writing.md](docs-writing.md)'s §4.
 - [ ] **Exports.** Every part and its `…Props` type reaches the package's entry point.
 - [ ] **Example.** If the project has an example app, a page has a route there, and each component's cases show in its gallery.
-- [ ] **Docs.** If the project has a docs site, a page written to [docs-writing.md](docs-writing.md)'s §10, with its previews.
+- [ ] **Docs.** If the project has a docs site, a page written to [docs-site.md](docs-site.md)'s §3, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
 - [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
 - [ ] **Styling.** It looks right in the product's skin and in `ui-sdk`, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).

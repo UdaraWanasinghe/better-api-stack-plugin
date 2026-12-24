@@ -64,7 +64,7 @@ const DEFAULT_DRAFT_EXPIRES_IN = 604_800;
 
 **Logs, probes and commented-out code.** Delete them.
 
-**In docs examples (`docs-examples/src`), when the project has a docs site, any comment docs-writing.md §13 doesn't ask for.** Only `// #region` and `// #endregion`, a comment saying what an app passes or changes, the JSDoc above a region, and tool directives (`biome-ignore`, `@__PURE__`) stay.
+**In docs examples (`docs-examples/src`), when the project has a docs site, any comment docs-site.md §6 doesn't ask for.** Only `// #region` and `// #endregion`, a comment saying what an app passes or changes, the JSDoc above a region, and tool directives (`biome-ignore`, `@__PURE__`) stay.
 
 ## What stays
 

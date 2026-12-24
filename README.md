@@ -4,7 +4,19 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 
 | Skill | What it does |
 | --- | --- |
-| `/betterapi:spec-writing` | Starts a new project. It interviews you about the requirements, the framework, the kind of landing page and the git remote. Then it writes a reviewed, implementation-ready `SPEC.md` plus `TODO.md`, `BACKLOG.md`, the agent notes (`AGENTS.md`, a `CLAUDE.md` pointing to it, the rules in `knowledge/` and the `plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry` and `security-auditing` skills in `.agents/skills/`, the `log-reader` and `react-expert` agents in `.claude/agents/`, with the React expert's notes in `.agents/experts/`) and the workspace scripts for a new better-api monorepo, commits it and, if asked, pushes it. The project is then built in rounds (the structure, the basic UI from the kits, then the product slice by slice), each in a worktree, merged into main as a working app and approved by you before the next. Or set a goal, such as completing the app, and it runs on its own: it decides by industry standards with a stated reason, asks early about what it can't settle, builds independent slices side by side, and reviews its work, at once where a mistake would cost most and in batches for the rest, fixing what it finds. The landing page is designed in the first round and updated in each one after. |
+| `/betterapi:spec-writing` | Starts a new project: interviews you, writes a reviewed, implementation-ready `SPEC.md` with its build plan and the rules its builders follow, commits it and, if asked, pushes it |
+
+## What a new project gets
+
+- **`SPEC.md`**, the specification, reviewed by fresh readers before it's done.
+- **`TODO.md` and `BACKLOG.md`**, the build plan and the open issues that need you.
+- **The builders' rules:** `AGENTS.md`, with a `CLAUDE.md` pointing to it, and one subject per file in `knowledge/`.
+- **Skills** in `.agents/skills/` (`plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry`, `security-auditing`) and **subagents** in `.claude/agents/` (`log-reader`, `react-expert`).
+- **Workspace scripts** in `scripts/`.
+
+The project is then built in rounds: the structure, the basic UI from the kits, then the product slice by slice. Each is built in a worktree, merged into main as a working app and approved by you before the next. The landing page, when there is one, is designed in the first round and updated in each one after.
+
+Or set a goal, such as completing the app, and it runs on its own. It decides by industry standards with a stated reason, asks early about what it can't settle, builds independent slices side by side, and reviews its work, at once where a mistake would cost most and in batches for the rest.
 
 ## Install
 
@@ -43,3 +55,20 @@ better-api-stack-plugin/
     │                       several agents on one computer)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```
+
+## How this repository is organized
+
+```
+.claude-plugin/              the plugin's and the marketplace's manifests
+spec-writing/
+├── SKILL.md                 the steps, how to ask, and an index of the references
+├── references/              what the skill reads, each at the step that names it
+├── assets/project/          what a new project gets, laid out as it sits there and copied byte for byte
+└── scripts/
+    ├── check_anchors.py     checks a spec's in-page links
+    └── copy_project.sh      copies assets/project/ into a project, and checks the copy
+```
+
+- **A rule for the finished project** goes in `assets/project/`, once, in the file `assets/project/AGENTS.md` names for its subject. How to write the spec goes in `references/`.
+- **A section number is an address.** Files cite each other's sections (`ui-writing.md §15`), so search for the citations before renumbering.
+- **`assets/project/` holds no `CLAUDE.md` and no `.claude/skills`.** Claude Code would load them as this repository's own, so `copy_project.sh` makes them in the project.

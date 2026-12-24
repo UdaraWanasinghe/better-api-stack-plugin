@@ -77,7 +77,7 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
   - its screens, saying what the user notices first, with the primary, secondary and tertiary actions.
 
   Map the brief's requirements to modules in a table at the top, so nothing in the brief goes missing.
-- *(if landing page)* **Then the landing page,** the last subsection, in the words of [project/knowledge/landing-page.md](project/knowledge/landing-page.md), which the builder reads with it. It gives:
+- *(if landing page)* **Then the landing page,** the last subsection, in the words of [knowledge/landing-page.md](../assets/project/knowledge/landing-page.md), which the builder reads with it. It gives:
   - **the buyer** it convinces, a persona of §3, and what they need to believe before they act;
   - **the promise:** the headline and subhead, drafted in the buyer's words from §2's quotes;
   - **the patterns** picked in the interview: the hero, the sections, the business model and the style, each linked to its row in Decisions;
@@ -124,7 +124,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - In-product analytics, each with a formula.
 
 **12. Phased roadmap**
-- The phases, each ending in a working app the user can try, merged into main and approved before the next starts. When the user has set a goal and left the build to run, reviews replace the approvals, some at once and some in batches. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([project-files.md](project-files.md#todomd)) and this section gives only what's this product's own:
+- The phases, each ending in a working app the user can try, merged into main and approved before the next starts. When the user has set a goal and left the build to run, reviews replace the approvals, some at once and some in batches. What Phases 0 and 1 hold is the same in every project, so TODO.md lists it ([plan-templates.md](plan-templates.md#todomd)) and this section gives only what's this product's own:
 - **Phase 0, structure:** the upstream dependencies, what the landing page's first version holds *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 1, the basic UI:** which kit pages are in, the navigation as the user sees it at this point, what the landing page gains *(if landing page)*, and any exit criteria beyond TODO.md's.
 - **Phase 2, the product:** the MVP, as numbered slices, grouped into tracks. A slice is one thing a user can do from start to finish, with its operations, rules, screens, words, seed records and journey in `e2e/`. Never a layer, such as "all the endpoints" and then "all the screens".
@@ -172,7 +172,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - **The smallest useful version.** What v1 leaves out is stated as a non-goal or a later phase, never implied.
 - **Frontend.**
   - Start from users' goals and tasks, not screens.
-  - Words the spec gives for the interface (labels, headlines, errors) are written to [project/knowledge/ui-copy.md](project/knowledge/ui-copy.md), since builders copy them as they stand.
+  - Words the spec gives for the interface (labels, headlines, errors) are written to [knowledge/ui-copy.md](../assets/project/knowledge/ui-copy.md), since builders copy them as they stand.
   - Hierarchy is the main tool: say what matters most on each screen, what the user must notice first, and why.
   - Name primary, secondary and tertiary actions.
   - Use constraints to cut complexity and decision fatigue. Prefer clarity and scannability over completeness.

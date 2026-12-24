@@ -8,21 +8,37 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `TODO.md` | Before starting any work: where the build stands, whether a goal is set or a round is waiting for the user's approval, and what comes next ([Rounds](#rounds)) |
 | `BACKLOG.md` | Before starting a task, and when you find an issue whose fix needs the user ([Backlog](#backlog)) |
 
-`knowledge/` holds the rules, one subject per file. Each line says what a file covers and what to read or use before the work it covers:
+`knowledge/` holds the rules, one subject per file. Read a file before the work it covers: list its sections with `rg -n '^## ' <file>`, read the ones the change touches, and always the checklist it ends on, when it has one.
 
-- `knowledge/architecture.md` — how the code is shaped: the layers, where a piece goes, inside the plugin (what the product's design adds to a better-api plugin: modules in layers, policies, `createOperation`, ports, secrets and the generated suites), inside the UI package, and the packages' entries. Read it before a new file, folder, module or package, or a new dependency between pieces.
-- `knowledge/code-standard.md` — how every file is written: style, structure, names and functions, comments, types, untangled code, and "Before it ships". Read the sections a change touches (`rg -n '^## ' knowledge/code-standard.md`) and its "Before it ships" before writing code anywhere in the repository. The `write-code` skill applies it, with the rules for each kind of file, and the `unslop` skill trims a diff to its comment rules.
-- `knowledge/plugin-writing.md` — how any better-api plugin is laid out and written: the package, the layout, the plugin, options, startup, constants, errors and schema, activity, access, data, endpoints, validators and types, utilities, the client plugin, tests, adding an endpoint, and "Before it ships". `knowledge/architecture.md`'s "Inside the plugin" says what `<app>-plugin` adds to it. Before adding or changing anything in `<app>-plugin`, use the `plugin-writing` skill, which applies both.
-- `knowledge/ui-writing.md` — how `<app>-ui`'s components are built: reuse before you build, ui-kit's primitives, where components live, component groups, pages, sheets and dialogs, data, composition and API, web standards and accessibility, usability, styling, text and locales, rendering on the server, React, re-renders, performance, tests, and "Before it ships". Read it before adding or changing a component in `<app>-ui`.
-- `knowledge/ui-design.md` — how a screen is designed: the bar, the direction, what to settle before building, the craft, every state, the kits' screens, the screenshot passes, and "Before it ships". Read it before designing or changing a screen, a layout or the navigation.
-- `knowledge/ui-copy.md` — how the product's words are written, in every language: the voice, each kind of text, what never appears, the glossary, other languages, the kits' words, and "Before it ships". Read it before adding or changing any text a user sees, emails included.
-- `knowledge/landing-page.md` — how the landing page at `/` is designed and built: the bar, the patterns, the message, showing the product, the design, where it lives, fast, accessible and found, the screenshot passes, and "Before it ships". SPEC §5's landing page subsection holds this product's choices. Read both before adding or changing anything on the landing page, which every round updates.
-- `knowledge/docs-writing.md` — how the docs are written: voice and tone, writing inclusively, formatting, the API reference and TSDoc, deprecations, commands, the host app's docs, the site, the page templates, previews, code examples, and "Before it ships". Read it before writing an export's TSDoc, a host app doc or a docs page, and use the `write-docs` skill, which applies it.
-- `knowledge/testing.md` — what earns a test, tools and layout, assertions, testing the plugin and the UI package, docs examples, browser tests, running tests, and "Before it ships". Read it before writing or changing a test.
-- `knowledge/round-review.md` — how finished work is reviewed when the build runs toward a goal: which rounds are reviewed at once and which in a batch, how a review runs, the logic, the tests, the flow, the screens, the speed, the words, and "Before the review is through". Read it before merging a round during such a run, and before a batch's review.
-- `knowledge/security-practices.md` — how secure code is written: the principals, the boundaries and where they're enforced, the practices, where a fix goes, and the checklist before a security-relevant change ships. Read it before changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks. For a security review or audit, use the `security-auditing` skill.
+| File | Holds | Read it before |
+| --- | --- | --- |
+| `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin and the UI package, and the packages' entries | A new file, folder, module or package, or a new dependency between pieces |
+| `knowledge/code-standard.md` | How every file is written, and how to spot a tangle | Writing code anywhere |
+| `knowledge/plugin-writing.md` | The conventions of any better-api plugin. `knowledge/architecture.md`'s "Inside the plugin" says what `<app>-plugin` adds | Changing anything in `<app>-plugin` |
+| `knowledge/ui-writing.md` | How `<app>-ui`'s components are built | Adding or changing a component |
+| `knowledge/ui-design.md` | How a screen is designed and judged | Designing or changing a screen, a layout or the navigation |
+| `knowledge/ui-copy.md` | How the product's words are written, in every language | Adding or changing any text a user sees, emails included |
+| `knowledge/landing-page.md` | How the landing page at `/` is designed and built. SPEC §5's landing page subsection holds this product's choices: read both | Changing the landing page, which every round updates |
+| `knowledge/docs-writing.md` | How the docs are written: the TSDoc, the host app's docs and the writing rules | Writing an export's TSDoc or a host app doc |
+| `knowledge/docs-site.md` | The docs site's pages, previews and code examples, only when the spec has a docs site | Writing a docs page, a preview or an example |
+| `knowledge/testing.md` | What earns a test, and how each kind is written and run | Writing or changing a test |
+| `knowledge/security-practices.md` | How secure code is written: the principals, the boundaries and the practices | Changing a path that guards a boundary: sign-in, sessions, policies, tenants, impersonation, secrets, files, webhooks |
+| `knowledge/round-review.md` | How finished work is reviewed when the build runs toward a goal | Merging a round during such a run, and a batch's review |
 
-Skills live in `.agents/skills/`; `.claude/skills` is a link to it. Before writing or changing code outside `<app>-plugin`, use the `write-code` skill; for TSDoc, a host app doc or a docs page, the `write-docs` skill. Write code unslopped from the start: the `unslop` skill's "What goes" list is a rule for writing, and running `unslop` before a commit is the check. Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`. The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
+Skills live in `.agents/skills/`, which `.claude/skills` links to, and apply those rules:
+
+| Skill | Use it for |
+| --- | --- |
+| `plugin-writing` | Any change in `<app>-plugin` |
+| `write-code` | Any code outside `<app>-plugin` |
+| `write-docs` | TSDoc, a host app doc or a docs page |
+| `unslop` | The diff, before every commit. Its "What goes" list is a rule for writing too: write code unslopped from the start |
+| `security-auditing` | A security review or audit |
+| `local-registry` | Publishing this repository's packages locally, or picking up a republished one |
+
+Subagents live in `.claude/agents/`: `log-reader` reads long logs, and `react-expert` answers React questions and reviews React code, from its notes in `.agents/experts/react/`.
+
+The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its own: a folder's notes go in `knowledge/`, and a UI component folder's in `knowledge/ui-components.md`, as `knowledge/ui-writing.md` §3 says.
 
 ## Workflow
 

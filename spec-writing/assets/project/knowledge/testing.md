@@ -140,7 +140,7 @@ Members of one pattern run through one `describe.each`: every create and update 
 
 ## 6. Docs examples
 
-When the project has a docs site, `docs-examples/` tests every example the pages include, as [docs-writing.md](docs-writing.md) §13 says: each plugin example against the sample API, and each preview through the smoke test.
+When the project has a docs site, `docs-examples/` tests every example the pages include, as [docs-site.md](docs-site.md) §6 says: each plugin example against the sample API, and each preview through the smoke test.
 
 ## 7. Browser tests
 
