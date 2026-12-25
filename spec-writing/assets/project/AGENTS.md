@@ -43,7 +43,7 @@ The root `CLAUDE.md` only points here, and no folder has a `CLAUDE.md` of its ow
 ## Workflow
 
 - Use Bun, not Node.js: `bun <file>`, `bun test`, `bun install`, `bun run <script>`, `bunx <package> <command>`. Bun loads `.env` itself, so no dotenv.
-- Before each commit, run Biome, the typecheck and the tests the change touches. Run `bun run validate` green once before a round merges, and before any commit on a branch others build from.
+- Before each commit, run Biome, the typecheck and the tests the change touches. Run `bun run validate` green once before a round merges, except where `knowledge/round-review.md` §1 gives a round built toward a goal the shorter list. Commit after every finished step: a usage limit or a restart can stop the work at any moment.
 - Run the `unslop` skill on the diff being committed before every commit, and commit only once it finds nothing.
 - Work in a worktree and merge it into main, as [Rounds](#rounds) says. Never commit on main directly, and never open a pull request.
 - Never add `Co-Authored-By` or other attribution lines to commits.
@@ -59,7 +59,7 @@ The product is built in rounds: Phase 0, Phase 1, each slice of Phase 2, then ea
    cd .claude/worktrees/<round> && bun install    # from Phase 0's workspace on
    ```
 
-   A fresh worktree may install older copies of the local packages: `bun run refresh-local-deps` picks up the current ones.
+   A fresh worktree, and the main checkout after a merge, may keep older copies of the local packages, whose version doesn't change: `bun run refresh-local-deps` picks up the current ones. If a page still misses an export, the dev server's own cache is old: `bun --bun vite optimize --force`, where the host app runs on Vite.
 
    The approval goes under `TODO.md`'s "Where things stand" in the round's first commit.
 2. **Build** in the worktree only, in small commits on its branch. Give a subagent the worktree's path. Run its servers on ports of their own (`E2E_PORT=<port>`), so they never collide with an app the user has open, and never test against that app by mistake.
@@ -97,10 +97,17 @@ Where subagents are available, more than one can build at once. Within a round, 
 - **Agree on the contract first.** The round's first commit holds what the others build against: the policies with an endpoint for each operation, the schema, the constants, the error codes and the types, and the rules in `domain/` with their tests. It's green before anyone else starts.
 - **Then the parts, side by side:** the plugin, the screens and the host app with its browser tests, each in a worktree of its own (`<round>`, `<round>-ui`, `<round>-app`) and merged into the round's branch. Someone who finds the contract wrong says so to the agent who started them, instead of working around it.
 - **Research ahead.** While a round is built, another agent writes the brief of the next ones, in `.claude/worktrees/briefs/<round>.md`, which git ignores: each operation with its input, result and refusals, the data, what could go wrong with the test that proves it can't, the screens with the kits' components they use, and every gap in SPEC with options and a choice. You accept or change each choice before the round starts, and what shapes the design goes in SPEC §13.5.
+- **One file of rules for every builder,** `.claude/worktrees/briefs/builders.md`: what's checked and when, what never to touch, what main holds now, and each lesson as it's learned. A message then only says what's new. Have reports in under 120 words: the commit, what differs from the brief, what wasn't checked, what's still wrong. Give each round its own block of SPEC §13.5's decision numbers and its own ports before it starts.
+- **Shared files grow at the end of a group.** The schema, the policies, the locales and the seed get lines from every round, so each adds its own after the last. What comes in kinds takes another kind of the one shape, not a field of its own.
 - **The next round needn't wait for the screens.** Once the plugin part of a round it needs is done, it starts from that round's branch, unless that round is one reviewed at once (`knowledge/round-review.md` §1): then it waits for the review. Rounds still merge into main in order.
-- **Rounds of different tracks run side by side** when SPEC §12 says they can. Run no more tracks than the computer can test at once: past that, the agents only wait for each other. The later one to merge takes main in first and generates its migration again.
-- **Share the computer.** When more than one agent works on it, run every command through a lane: `bash scripts/run-lane.sh light <command>` for one test file, one package's typecheck and Biome, and `bash scripts/run-lane.sh heavy <command>` for an install, a build, a whole suite, `validate` and the browser tests. Each lane runs one command at a time. Never use a port SPEC §13.2 keeps for the user.
-- **After each merge,** look for conflict markers (`git grep -nE '^(<<<<<<<|>>>>>>>)'`) before committing.
+- **Rounds of different tracks run side by side** when SPEC §12 says they can. Run no more tracks than the computer can test at once: past that, the agents only wait for each other, however fast they write. An agent that finishes takes the next round, on top of its own unmerged branch when that round needs it.
+- **Merge through one queue.** Only the agent leading the build merges into main, one round at a time:
+  - Say which rounds are next. One takes main in when its turn comes, not each time main moves, settles what both changed, generates its migration again, runs the merge's checks once and sends the commit.
+  - The one after it can take in that candidate's branch before it lands, so that both go in back to back. A round that needs nothing from those ahead doesn't wait for them: whichever is ready first goes first.
+  - Look at a round's screens and its report while its checks run, so that the merge waits for neither. Put a round's captures on one or two sheets, a row of screens each, instead of opening them one by one.
+  - Before merging, look for conflict markers (`git grep -nE '^(<<<<<<<|>>>>>>>)'`), a decision number used twice, broken links in `SPEC.md`, and the round's row in `TODO.md`.
+- **Share the computer.** When more than one agent works on it, run every command through a lane, from inside your own worktree: `bash scripts/run-lane.sh light <command>` for one test file, one package's typecheck and Biome, and `heavy` for an install, a build, a suite, `validate`, a browser, a server or a database. Name the worktrees whose merge is next in the lanes' `turn` file, as the script says, and theirs go first. When a job has held a lane much longer than such jobs take, find out whether it still progresses. Never use a port SPEC §13.2 keeps for the user.
+- **After a merge,** remove the round's worktree: each holds an install of its own, and a full disk stops everyone. When the lockfile or a local package changed, bring the main checkout up to date and see that it starts, before telling the user it's ready.
 
 ## Deciding and asking
 

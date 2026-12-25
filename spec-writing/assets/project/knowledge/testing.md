@@ -164,7 +164,8 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 - A failing test's error is printed above its `(fail)` line: read it with `rg -B30 '^\(fail\)' $log`.
 - Never cut `bun test`'s output with a bare `tail` or `head`.
 - `bun run validate` runs the tests with the lint, the typecheck and the build.
-- **While you work, run only what the change touches:** the files' own tests, and the generated suites when a policy changed. Everything runs once, before the round merges.
+- **While you work, run only what the change touches:** the files' own tests, and the generated suites when a policy changed. Everything runs once, before the round merges, or on main after every few merges when several are built toward a goal ([round-review.md](round-review.md) §1).
+- **"Today" is the tenant's.** A test or a helper that counts days takes them from the time zone its fixture has, not from UTC, or it fails for some hours of every day and stops someone else's merge.
 - **When several agents share the computer,** every run goes through a lane, `bash scripts/run-lane.sh light|heavy <command>` (`AGENTS.md`, Building in parallel). Never start a command in a lane from inside a command of the same lane: it waits for itself.
 
 ## 9. Before it ships

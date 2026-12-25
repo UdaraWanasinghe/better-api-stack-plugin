@@ -65,11 +65,11 @@ What to learn from the user before anything is written, in the order to ask it: 
 
 - **Facts only the user has.** What a later slice can't be finished without, asked now since it takes days to get: the country of the first customers, when laws, taxes or units depend on it; the vendor accounts that exist, by name, never their keys; and who will check expert rules, when the product relies on any (medical, legal, financial, safety), with "Nobody yet: the app ships with them turned off" among the options. An answer that isn't there yet is an open question in §13.4, with the slice it blocks.
 - **How the work is done.** One questionnaire, whose answers go in §13.2:
-  - **how often the build is reviewed when it runs on its own:** "About every five slices (Recommended)", "After every slice", which is the slowest and catches a mistake soonest, or "About every ten slices", the fastest, where one can spread further. Say in the question that what touches money, safety, privacy or sign-in is reviewed at once whichever they pick;
+  - **how often the build is reviewed when it runs on its own:** "About every five slices (Recommended)", "After every slice", which is the slowest and catches a mistake soonest, "About every ten slices", where one can spread further, or "Once, at the end", the fastest, with the longest list to fix at once. Say in the question that what touches money, safety, privacy or sign-in is reviewed at once whichever they pick, and that nothing reaches real users before its review;
   - **the kits they already trust,** with `multiSelect`, whose components the reviews don't test again;
   - **the ports and addresses kept for them,** such as the one where they try the app, which no agent uses.
   
-  Read the computer's memory yourself (`free -g`, or `sysctl hw.memsize` on macOS) and say in the report what it means: about one track at a time under 16 GB, two to three at 32 GB.
+  Read the computer's memory yourself (`free -g`, or `sysctl hw.memsize` on macOS) and say in the report what it means: about one track at a time under 16 GB, two to three at 32 GB. Tests, builds and browsers are what fill it, not the agents writing.
 
 ## Git
 

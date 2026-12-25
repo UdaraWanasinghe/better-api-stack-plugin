@@ -40,7 +40,7 @@ The directory structure and the tooling, with an app that starts and the first v
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
 - **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`). `run-lane.sh` needs no wiring.
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
-- **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
+- **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. `<app>-ui` says `"sideEffects": false`, so a page loads only what it uses, and imports nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
   - auth-ui's sign-in page;
@@ -124,7 +124,7 @@ What every other slice is built on, and nothing they don't all need.
 **Track:** <its track>. **Needs:** <the slices whose operations or records it uses>. **Beside:** <the slices it can be built at the same time as, or none>.
 
 - <files>
-- <tests, with a property test for each rule in `domain/`, journey and seed records>
+- <tests, with a property test for each rule in `domain/`, journey, and seed records for each state its screens show, as a step of its own that can run again on a seeded database>
 - <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it>.

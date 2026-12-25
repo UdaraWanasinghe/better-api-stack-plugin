@@ -24,9 +24,18 @@ Every round is reviewed, but not each on its own. A review costs about as much w
 | One that touches money, someone's safety or health, private data, sign-in or who may see what | At once, in its worktree, before it merges: §2, §3 and the flow of its own journeys. Its screens, speed and words wait for the batch |
 | Any other slice | In its batch, after it has merged as "built" |
 
-**Before any round merges unreviewed,** its own checks still hold: its **Done when**, `bun run validate`, the browser tests of what it touches, two requests at once on the real database where two people can act on the same record, its main rules broken once each to see a test fail, and the captures of its new screens looked at.
+**Before a round merges unreviewed,** these hold, each run once, on the commit that merges:
 
-**A batch** is as many slices as SPEC §13.2 says, about five when it says nothing. It's reviewed in a worktree of its own, `review-<n>`, made from main, and tagged `review-<n>` when it's through. The next batch doesn't start before then. The last one also covers the whole product: every journey of SPEC §6, one after another.
+- its **Done when**, but for the browser tests: write what they should cover as a line in `TODO.md`, for the review;
+- the tests its change reaches, those of every file that both it and main changed, and the generated suites, which read every operation and table;
+- the build, the typecheck, Biome and `deps:check`;
+- on the real database: a copy filled by main's seed keeps its rows through the migration, the app starts on it, each new page opens and each new operation saves once;
+- where it touches money, someone's safety or health, stock, private data or sign-in: two requests at once on the real database, and each main rule broken once to see a test fail. A chart, a list or a settings page needs neither;
+- the captures of its new screens, looked at.
+
+**The whole suite isn't on that list on purpose.** It grows with the product, from minutes to half an hour, and running it in every branch makes every other round wait for the same answers. Run it on main after every few merges, send each failure to whoever it belongs to, and run it whole, with `bun run validate` and every browser test, in each review.
+
+**A batch** is as many slices as SPEC §13.2 says, about five when it says nothing. When the user chose one review at the end, the batch is every slice the table doesn't review at once, and the suite on main in between is what catches a mistake early. It's reviewed in a worktree of its own, `review-<n>`, made from main, and tagged `review-<n>` when it's through. The next batch doesn't start before then. The last one also covers the whole product: every journey of SPEC §6, one after another.
 
 **What isn't reviewed again:** the inside of a component from a kit SPEC §13.2 names as trusted. Check that it's the right one, in the right place, set up right, not that it works.
 
