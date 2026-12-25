@@ -15,6 +15,7 @@ This repository builds `<app>`, the product `SPEC.md` describes, on better-api a
 | `knowledge/architecture.md` | How the code is shaped: the layers, where a piece goes, inside the plugin and the UI package, and the packages' entries | A new file, folder, module or package, or a new dependency between pieces |
 | `knowledge/code-standard.md` | How every file is written, and how to spot a tangle | Writing code anywhere |
 | `knowledge/plugin-writing.md` | The conventions of any better-api plugin. `knowledge/architecture.md`'s "Inside the plugin" says what `<app>-plugin` adds | Changing anything in `<app>-plugin` |
+| `knowledge/state-machines.md` | How business logic with steps is written as XState 5 state machines, drawn from their code, and what gets one | Adding or changing anything that has states: a record's lifecycle, or a flow that waits, retries or goes offline |
 | `knowledge/ui-writing.md` | How `<app>-ui`'s components are built | Adding or changing a component |
 | `knowledge/ui-design.md` | How a screen is designed and judged | Designing or changing a screen, a layout or the navigation |
 | `knowledge/ui-copy.md` | How the product's words are written, in every language | Adding or changing any text a user sees, emails included |

@@ -9,7 +9,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Layer | Path | Owns |
 | --- | --- | --- |
 | Building blocks | `@betterapi/*`, the plugins, the UI kits | Sign-in, organizations and roles, billing, secrets, storage, activity; ui-kit's primitives and the kits' ready-made screens. Reused, never copied |
-| Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: lifecycles, transitions, what a status means. They import no package, and the browser and the server share them |
+| Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: the state machines that hold each lifecycle ([state-machines.md](state-machines.md)), what a status means. They import no package but `xstate`, in `domain/`, and the browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
 | UI | `packages/<app>-ui` | Every screen and component of the product, reading the plugin through the typed client |
 | Host app | `apps/<app>-app` | The wiring: the API instance, composed in one function, and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, its scripts (migrate, scheduled, seed, bootstrap), and its e2e mode: the same composition over memory and fakes, seeded, which its `dev:e2e` script serves. No business rule, no database call outside better-api, no endpoint besides the mount |
@@ -26,6 +26,7 @@ Imports go downward only: building blocks, constants and domain, the plugin, the
 | --- | --- |
 | Decides whether something is allowed, valid or what it becomes | The plugin. [Its layout](#the-layout) names the folder: a policy, a validator, `domain/`, an adapter command |
 | Is a fixed value, or pure logic, that the browser needs too | `constants.ts` or `domain/`, reached through the plugin's browser subpaths |
+| Says what a record allows in each of its states | Its machine, `domain/<resource>-machine.ts` ([state-machines.md](state-machines.md)) |
 | Reads or writes one module's records | The module's file in the plugin's `adapter/` |
 | Reads across modules, or writes across them | A composed read in `api/routes/helpers/`, or a workflow in a route's steps file, calling each module's commands |
 | Is a service several operations share | A file in the plugin's `utils/`, reaching the records through ports |
@@ -53,7 +54,7 @@ src/
 ├── schema.ts              the models, a constant per feature
 ├── create-schema.ts       createSchema: the models merged with the app's schema option
 ├── activity.ts            SHOP_ACTIVITY, when the spec has audit
-├── domain/                pure domain logic
+├── domain/                pure domain logic, with a <resource>-machine.ts per lifecycle
 ├── policies/              every operation's policy, a file per resource
 ├── access/                the statements, the role table, hasPermission
 ├── record-activity.ts     recordShopActivity, the activity wrapper, when the spec has audit
@@ -87,7 +88,7 @@ The design's other pieces each have one home:
 | A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it: `storage.ts`, `entitlements.ts`, `notify.ts` |
 | A port | `<App>Ports` in `types/options.ts`, filled in `resolve-options.ts` |
 | The activity wrapper (plugin-writing.md §7) | `record-activity.ts` at the root, not `utils/`: the commands in `adapter/` call it, and `adapter/` imports no `utils/` |
-| The lifecycle | Its transitions in `domain/`, its record history written by the adapter |
+| A lifecycle | Its state machine in `domain/<resource>-machine.ts`, asked by the operations and the screens ([state-machines.md](state-machines.md)); its record history written by the adapter |
 
 ### Imports
 
@@ -218,8 +219,8 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
           record: await orders.findOrderById(input.orderId),
           error: SHOP_ERROR_CODES.ORDER_NOT_FOUND,
         });
-        refuseShippedOrder({ order, error: SHOP_ERROR_CODES.ORDER_SHIPPED });
-        const canceled = await orders.cancelOrder(order);
+        const isDoneAlready = requireOrderStep(order, { type: "cancel-order" });
+        const canceled = isDoneAlready ? order : await orders.cancelOrder(order);
         return {
           order: parseOrderOutput<Options>(ctx.context.options, canceled),
         };
@@ -264,7 +265,7 @@ On top of plugin-writing.md §16:
 
 | Folder | Owns |
 | --- | --- |
-| `src/lib` | React-free logic: the query keys, the reads-again table, what a status shows. Tested without rendering |
+| `src/lib` | React-free logic: the query keys, the reads-again table, what a status shows, and the machine of a flow that runs by itself ([state-machines.md](state-machines.md) §4). Tested without rendering |
 | `src/hooks` | A hook per endpoint family, and the hooks components share. Exported |
 | `src/components/shared/` | Code several component folders share. It imports no component folder |
 | `src/components/<folder>/` | A component group, a page, or a component that stands alone, a folder each |

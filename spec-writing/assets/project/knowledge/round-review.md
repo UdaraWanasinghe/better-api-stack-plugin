@@ -55,7 +55,8 @@ Until a review is through, what it covers isn't released to real users, and a ro
 - **It does what the spec says.** Walk each operation of the round against SPEC §5, §9.5 and §9.6: the result, who may call it, the state changes it allows and the errors it answers.
 - **The edges hold:** nothing, one, many, the largest value, the same request twice, two people at once, a time zone, a rounding, a permission lost halfway.
 - **The algorithm is right, and right for the job.** Say in a sentence why it gives the correct answer for every input, not only for the examples. Check how its cost grows with the data SPEC expects: no request or query per row, no whole table read to show a page. Where a well-known algorithm or a building block's own does the work, a home-made one needs a reason.
-- **Rules are proved by property tests** ([testing.md](testing.md) §4): every calculation, lifecycle and ordering rule the round adds states what is always true of it, and a test tries to break that.
+- **Rules are proved by property tests** ([testing.md](testing.md) §4): every calculation and ordering rule the round adds states what is always true of it, and a test tries to break that.
+- **Logic with steps is a state machine** that passes [state-machines.md](state-machines.md) §8. Read its drawing against SPEC's table of states, and search for a decision made from a record's dates or status beside it. The user gets the drawings of new and changed machines with the hand-over.
 - **Boundaries hold.** A round that touches one passes [security-practices.md](security-practices.md)'s checklist.
 
 ## 3. The tests

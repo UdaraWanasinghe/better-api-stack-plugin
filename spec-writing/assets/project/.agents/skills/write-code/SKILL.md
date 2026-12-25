@@ -24,6 +24,7 @@ Once the repository has a file of the kind, that file is the twin. Until then, i
 | A record's page | `components/team-page/team-page.tsx` (§5) |
 | A hook around a request | `hooks/use-organization.ts`, a query with its key from `lib/query-keys.ts`, or `hooks/use-create-team.ts`, a mutation on `hooks/use-organization-mutation.ts` (§7) |
 | Logic that isn't JSX | `lib/permissions.ts`, and its test `lib/permissions.test.ts` |
+| A flow that waits, retries or goes offline | No twin in the kits: the upload machine in [`knowledge/state-machines.md`](../../../knowledge/state-machines.md) §4 |
 | A user-facing word | `locales/en.ts` for the shape, split here into a file per component folder, then the same key in every other locale (§12) |
 | A component's test | `components/teams-page/teams-page.test.tsx` and its `teams-page.cases.tsx`, on the harness in `test/` ([`knowledge/testing.md`](../../../knowledge/testing.md) §5) |
 | A server render's test | `components/members/members.server.test.tsx` |

@@ -38,9 +38,9 @@ The directory structure and the tooling, with an app that starts and the first v
 
 - **Upstream dependencies** from SPEC §13.3 that block later rounds, each with its repository, its status and the round it blocks.
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
-- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry` and `refresh-local-deps` in the root's `scripts` (`bun run ./scripts/<name>.ts`). `run-lane.sh` needs no wiring.
+- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests and `xstate` for the state machines, which the root also lists as a development dependency for the drawing script's types), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `draw-machines` in the root's `scripts` (`bun run ./scripts/<name>.ts`), with `draw-machines --check` in `validate`. `run-lane.sh` needs no wiring.
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
-- **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. `<app>-ui` says `"sideEffects": false`, so a page loads only what it uses, and imports nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
+- **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
   - auth-ui's sign-in page;
@@ -103,7 +103,7 @@ What every other slice is built on, and nothing they don't all need.
 
 - **The plugin shell**, laid out as `knowledge/architecture.md`'s "Inside the plugin" says, on top of `knowledge/plugin-writing.md`:
   - `plugin.ts`, `client.ts`, `init.ts` with the composition checks, and `resolve-options.ts` with the ports;
-  - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the lifecycle, `policies/`, and `access/` with the role table;
+  - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the entries' state machine, its drawing and its page (`knowledge/state-machines.md`), `policies/`, and `access/` with the role table;
   - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement;
   - `utils/entitlements.ts`, the entitlements service *(if billing)*;
   - the generated suites in `src/suites/` (SPEC §9.5).
@@ -124,7 +124,8 @@ What every other slice is built on, and nothing they don't all need.
 **Track:** <its track>. **Needs:** <the slices whose operations or records it uses>. **Beside:** <the slices it can be built at the same time as, or none>.
 
 - <files>
-- <tests, with a property test for each rule in `domain/`, journey, and seed records for each state its screens show, as a step of its own that can run again on a seeded database>
+- <the state machines it brings or changes, each with its drawing and page>
+- <tests, with a property test for each calculation in `domain/`, each machine's tests, journey, and seed records for each state its screens show, as a step of its own that can run again on a seeded database>
 - <what it adds to or changes on the landing page> *(if landing page)*
 
 **Try it:** <what the user does with it>.

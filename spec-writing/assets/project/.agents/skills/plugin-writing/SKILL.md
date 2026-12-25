@@ -65,6 +65,7 @@ The rules that go wrong most when missed, each stated in full in its section:
 - **Refusals carry the plugin's code**: `APIError.from(status, <NAME>_ERROR_CODES.Y)`, never a message string (§6).
 - **Permissions through a guard**, never a role compared inline (§8).
 - **Records only through an adapter**, the plugin's own or the other plugin's (§9).
+- **What a record's state allows is asked of its state machine** in `domain/`, in the operation's own transaction, never worked out from its dates or status ([`knowledge/state-machines.md`](../../../knowledge/state-machines.md)).
 - **Writes and their activity in one `runWithTransaction`**; an email or a cookie only after it commits (§7, §10).
 - **A body's validator is a builder** in `validators/`, which the route and the forms both call (§11).
 - **Responses through `utils/parsers.ts`**, so a `returned: false` field never leaves the API (§10).

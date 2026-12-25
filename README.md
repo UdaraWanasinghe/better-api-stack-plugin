@@ -13,6 +13,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 - **The builders' rules:** `AGENTS.md`, with a `CLAUDE.md` pointing to it, and one subject per file in `knowledge/`.
 - **Skills** in `.agents/skills/` (`plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry`, `security-auditing`) and **subagents** in `.claude/agents/` (`log-reader`, `react-expert`).
 - **Workspace scripts** in `scripts/`.
+- **Business logic as state machines,** in XState 5: each lifecycle is one machine, with a diagram drawn from its code for you to review.
 
 The project is then built in rounds: the structure, the basic UI from the kits, then the product slice by slice. Each is built in a worktree, merged into main as a working app and approved by you before the next. The landing page, when there is one, is designed in the first round and updated in each one after.
 

@@ -24,6 +24,7 @@ How every file is written: the plugin, the UI package, the host app, tests, the 
 - **Reuse before you write.** Look first in the building blocks ([ui-writing.md](ui-writing.md) §1, [plugin-writing.md](plugin-writing.md)), then in this repository's shared code: `constants.ts`, `domain/` and `utils/` in the plugin; `src/lib`, `src/hooks` and `components/shared/` in the UI. Logic two places need moves to one shared module in the same change.
 - **Missing functionality goes where it belongs.** A gap in a building block goes upstream, as one of SPEC §13.3's dependencies, never as a copy or a workaround here. A piece only this product needs is built once, in the layer [architecture.md](architecture.md) names, general enough for its second caller.
 - **Side effects at the edges.** Decisions are pure functions with plain inputs, in `domain/` where the browser needs them too. Handlers, hooks, adapters and effects call them.
+- **Logic with steps is a state machine,** in XState 5, with a drawing the user reviews ([state-machines.md](state-machines.md)). Never two booleans or dates that must agree, nor a `switch` over a status.
 - **No dead code:** no commented-out code, unused exports, unread translation keys, leftover probes or `console.log`.
 - **No dependency without a reason.** Write a helper before adding a package; dev tooling is fine. A vendor SDK is the host app's, and reaches the plugin as a callback.
 
@@ -61,7 +62,7 @@ Every structural choice answers one question: **should these pieces change toget
 
 **Hidden links,** pieces that must change together where nothing shows it:
 
-- A rule, value, schema or query key written twice: a component's `if (role === "owner")` beside the policies; a limit in the UI beside `constants.ts`; what a status means worked out in the UI beside `domain/`; an error code typed beside `error-codes.ts`; a form's zod schema beside the endpoint's validator. Take each from its one source: `can()` over the policies, the plugin's browser subpaths, the validator builder over `$schema`, one key function in the UI's `src/lib`.
+- A rule, value, schema or query key written twice: a component's `if (role === "owner")` beside the policies; a limit in the UI beside `constants.ts`; what a status means, or what a state allows, worked out from a record's dates beside its machine in `domain/`; an error code typed beside `error-codes.ts`; a form's zod schema beside the endpoint's validator. Take each from its one source: `can()` over the policies, the plugin's browser subpaths, the validator builder over `$schema`, one key function in the UI's `src/lib`.
 - A building block's code copied here and edited.
 - A step every caller must remember: an endpoint registered without `createOperation`, a host option `init` doesn't check, a part that works only in its root and doesn't throw an error naming it.
 

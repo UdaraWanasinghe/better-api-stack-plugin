@@ -73,7 +73,7 @@ The header's **Names** line gives the placeholders that `architecture.md` and th
 - **Then one subsection per module.** Each gives:
   - its purpose, in one sentence;
   - the fields it records (table: field, type, required, audience *(if portal)*, notes);
-  - its rules;
+  - its rules, and for a record with steps its state machine, as [architecture.md's section for §5.0](architecture.md#4-shared-record-rules-spec-50) says: the diagram, and what each operation answers in each state;
   - its screens, saying what the user notices first, with the primary, secondary and tertiary actions.
 
   Map the brief's requirements to modules in a table at the top, so nothing in the brief goes missing.
@@ -151,6 +151,7 @@ Each holds what the architecture.md section naming it says. Then, numbered on, o
 - Checkboxes, grouped. Start with a **Structure** group: the checks that keep the code untangled as it grows.
   - every route is registered through `createOperation` with a policy;
   - the generated suites (§9.5) pass;
+  - every lifecycle is a state machine that passes `knowledge/state-machines.md` §8, and the user has reviewed its drawing;
   - the dependency check passes;
   - `init` refuses a wrong composition.
 - *(if landing page)* A **Landing page** group: the checklist of `knowledge/landing-page.md` §9, with the product's own five-second answer (what it does, who it's for, what to click) and its Core Web Vitals targets.

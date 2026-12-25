@@ -113,9 +113,9 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 
 | Package | May import | Must not import |
 | --- | --- | --- |
-| `<app>-plugin` | `@betterapi/core` and the plugins it extends (required peers when the composition always registers them), `zod`, `better-call`, and `@betterapi/client` in `client.ts` | React, any framework, `<app>-ui`, a database adapter package, a storage driver, `process.env`, any vendor SDK (vendors reach it as callbacks) |
+| `<app>-plugin` | `@betterapi/core` and the plugins it extends (required peers when the composition always registers them), `zod`, `better-call`, `xstate` in `domain/` only, and `@betterapi/client` in `client.ts` | React, any framework, `<app>-ui`, a database adapter package, a storage driver, `process.env`, any vendor SDK (vendors reach it as callbacks) |
 | The plugin's browser subpaths: `/domain`, `/constants`, `/policies`, `/errors`, `/validators`, `/access`, `/types`, `/client` | What the folder table below allows | Server code, a database adapter package, a driver, Node built-ins: these subpaths ship to browsers |
-| `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form | The framework's router, server code, `fetch` outside the typed client |
+| `<app>-ui` | The plugin's browser subpaths, `@betterapi/client`, the UI kits (`@aureusapps/ui-kit`, and each kit the product reuses), TanStack Query, Table and Form, and `xstate` with `@xstate/react` for a flow that runs by itself | The framework's router, server code, `fetch` outside the typed client |
 | `apps/<app>-app` | All of the above, the UI kits, a database adapter package, drivers, vendor SDKs | Business rules, database calls outside better-api, endpoints besides the API mount |
 | `e2e/` | Playwright, and the host app's `src/e2e/seeded-accounts.ts`, which imports nothing | The rest of the host app, the packages' internals |
 
@@ -129,7 +129,7 @@ Any folder may also `import type` from `types/`, whatever its row says. A type-o
 | --- | --- |
 | `constants` | Nothing |
 | `error-codes.ts` | Core's `defineErrorCodes` |
-| `domain/` | `constants` |
+| `domain/` | `constants`, `xstate` |
 | `policies/` | `constants`, `domain/` |
 | `validators/` | `constants`, `domain/`, `zod`, core's input validators |
 | `schema.ts`, `create-schema.ts` | `constants`, core's `defineSchema` |
@@ -166,7 +166,7 @@ Write these once, in §5.0, and the modules rely on them.
 
 | Kind | Examples | Lifecycle |
 | --- | --- | --- |
-| **Entry** | The product's records of events: notes, orders, results, documents | One `lifecycle` field: `draft` → `final` → amended *n* times, or `voided`. Its transitions live in `domain/`, and the adapter writes its history. Domain statuses sit beside it. So entities don't each grow their own lifecycle, and the words for it don't drift (void, cancel, archive…). |
+| **Entry** | The product's records of events: notes, orders, results, documents | One `lifecycle` field: `draft` → `final` → amended *n* times, or `voided`. It's one state machine in `domain/`, and the adapter writes its history. Domain statuses sit beside it. So entities don't each grow their own lifecycle, and the words for it don't drift (void, cancel, archive…). |
 | **Register** | Current-state records: customers, subjects, catalogs, cases, appointments, message threads | Updated in place, and each update keeps the previous version in the record history. Marked `retired` with a reason, never deleted. |
 | **Access record** | Invitations, links that grant access | Granted, then used, revoked or expired. Never deleted. |
 | **Message** | One message in a thread | Append-only |
@@ -174,6 +174,10 @@ Write these once, in §5.0, and the modules rely on them.
 - **How an entry becomes final** is a table per entry type. Some entries are approved by a special capability. **Recorded** entries are final once saved.
 - **Discard vs void.** A draft made in error is **discarded**, with the type's `update` permission. A final entry made in error is **voided**, with the capability if it was approved, else with `update`. They're two operations, so each has one fixed requirement.
 - **Amendments** need a reason and keep the previous version. **Domain transitions** that end an entry (cancel, discontinue, complete) are operations of their own. Progress inside a draft is just a draft edit.
+- **Every lifecycle is a state machine,** in XState 5 (`knowledge/state-machines.md`): the entries' shared one, one for each entry type or register with steps of its own, and the access records'. For each, the spec gives, in §5.0 or its module:
+  - a Mermaid `stateDiagram-v2` with the states, the operations that move it and what each waits for;
+  - a table of every operation in every state: allowed, done already, or refused with which error code. An empty cell is a rule nobody has decided;
+  - what the state is read from: the dates and facts stored anyway, or one status column. Never both.
 - **Transitions are idempotent.** Moving a record to the state it's already in succeeds without a write.
 - Registers keep full history, and amendments keep the previous version. So there's no list of "identifying fields" to protect, and no special cases for concurrency.
 - **`version`** is on every record. A stale write is refused with `RECORD_CHANGED`.
@@ -271,7 +275,7 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 **Generated from the policies:** the operation catalog, the activity list, `get-<app>-access`, and the **test suites**, so no endpoint needs a hand-written test of its own. The suites are:
 - the **security matrix**: every operation against another tenant, another customer *(if portal)*, a missing permission, read-only and a used-up allowance *(if billing)*;
 - *(if platform admin)* in the security matrix, an impersonated session against the special capability, and an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes;
-- the **lifecycle matrix** over every entry type ([spec §5.0](#4-shared-record-rules-spec-50));
+- the **lifecycle matrix**: every operation in every state of each machine ([spec §5.0](#4-shared-record-rules-spec-50)), through the endpoints, so an operation that doesn't ask its machine fails;
 - the **agreement test**: `get-<app>-access` agrees with what the endpoints decide, for every role.
 
 **`get-<app>-access`** returns the operations a member may perform right now, plus the allowances and the access mode *(if billing)*. The UI's `can(operation)` is a lookup in it, so the UI never works out a rule again.

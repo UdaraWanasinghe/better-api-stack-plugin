@@ -34,6 +34,7 @@ Check in particular:
 - every journey in §6 against the operation catalog;
 - every journey in §6 against what the host app's e2e mode seeds and fakes, so e2e can walk it;
 - every operation against the layer of each module whose data it needs;
+- every record with steps against its state machine: each operation has an answer in each state, each refusal has an error code of §9.5's table, each state can be reached and read from what's stored, and the diagram, the table and the module's rules agree;
 - the parent table against the modules and the data shapes;
 - every v1 module and operation against §12's slices: each is in exactly one, and no slice needs something a later one builds;
 - §12's tracks: every **Needs** names each slice whose operations or records are used, and no other; no two slices that say **Beside** each other change the same record, operation or screen;

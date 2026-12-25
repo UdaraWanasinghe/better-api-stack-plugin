@@ -68,7 +68,7 @@ A test that reads the schema or the OpenAPI block a route builds from the API's 
 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations/<resource>.ts`, joined by `suites/operations/index.ts`:
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
-- the lifecycle matrix, over every entry type (SPEC §5.0);
+- the lifecycle matrix, every operation in every state of each machine (SPEC §5.0), through the endpoints;
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role.
 
 A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
@@ -81,11 +81,11 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 
 ### Domain logic
 
-`domain/` functions are pure, so they're tested directly, with `test.each` over their cases.
+`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A state machine is tested as [state-machines.md](state-machines.md) §6 says: every event in every state, then each refusal.
 
 ### Property tests
 
-An example shows a rule holds for one input. A property test states what's true for every input and lets `fast-check` look for one that breaks it. Every rule in `domain/` that calculates, orders, merges, allocates or moves a record through its lifecycle has one:
+An example shows a rule holds for one input. A property test states what's true for every input and lets `fast-check` look for one that breaks it. Every rule in `domain/` that calculates, orders, merges or allocates has one:
 
 ```ts
 import { expect, test } from "bun:test"
@@ -103,7 +103,7 @@ test("a split amount adds up to the whole", () => {
 ```
 
 - **State the rule, not the code.** Good properties are a total that's kept, an order that doesn't matter, an action that does nothing the second time, a round trip that returns what went in, a limit never passed, and a state never left once final. A property that repeats the function's own calculation proves nothing.
-- **A lifecycle** is tested with random sequences of actions (`fc.commands`, or an array of actions), checking after each that the state is one SPEC §5.0 allows.
+- **A lifecycle** needs none for its steps, since its machine's tests go through every state and event ([state-machines.md](state-machines.md) §6). A rule over a whole sequence, such as a total that's kept whatever is done and undone, is tested with random sequences of actions (`fc.commands`, or an array of actions).
 - **Generate only valid inputs** with the arbitrary itself, not by filtering most of them away.
 - **A failure prints its seed and the smallest input that breaks the rule.** Fix the cause, and keep that input as an example (`fc.assert`'s `examples`).
 - **Keep it on pure functions,** where the default 100 runs take milliseconds. Through an endpoint they take seconds.
@@ -173,7 +173,7 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 - [ ] **It fails without the fix.** Break the behavior it guards, see it fail, and put it back.
 - [ ] **Public surfaces.** It reaches the code as a caller does, and asserts values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
 - [ ] **Suites extended, not copied.** A new policy, record type or panel adds its row or case to its suite ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
-- [ ] **Rules proved.** Each calculation, ordering or lifecycle rule in `domain/` has a property test ([§4](#4-the-plugin)).
+- [ ] **Rules proved.** Each calculation or ordering rule in `domain/` has a property test ([§4](#4-the-plugin)), and each state machine the tests of [state-machines.md](state-machines.md) §6.
 - [ ] **Nothing redundant.** No other test already fails for the same mistake.
 - [ ] **Nothing live or slow.** No live vendor, no temporary directory, no sleep, no retry and no skip.
 - [ ] **Checks.** `bun run validate` passes.
