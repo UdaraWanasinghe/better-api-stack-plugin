@@ -31,7 +31,15 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 ### Effects
 
-- Effects synchronize with something outside React. "You might not need an effect": derive values during render, reset state with `key`, handle user events in handlers, don't chain effects that set state.
+- **Avoid `useEffect` as much as possible.** Effects are an escape hatch from the React paradigm: they let you step outside React and keep a component in step with an external system, such as the DOM, a browser API, a timer, a subscription or a widget that isn't React's. If no external system is involved, there shouldn't be an effect.
+- Before writing or passing one, name its external system. When you can't, use what fits instead ([You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)):
+  - a value worked out from props or state: work it out during render, with `useMemo` only when it's slow;
+  - something a press, a keystroke or a submit causes: its event handler;
+  - state to reset when a prop changes: a `key`;
+  - state that follows other state: one update in the handler, never a chain of effects;
+  - telling a parent about a change: call its callback in the same handler;
+  - a store outside React: `useSyncExternalStore`;
+  - data from the server: the app's query library or the framework's loader.
 - `useLayoutEffect` runs before paint; use it to measure or to sync something the user would otherwise see a frame of. React 19 no longer warns about it on the server.
 - `useEffectEvent` (19.2) reads the latest props and state from inside an effect without making them dependencies.
 - Order (checked on 19.2.3): setup runs children first, layout effects before passive ones; when a tree unmounts, cleanup runs parent first. Mount: `L+child L+parent E+child E+parent`. Unmount: `L-parent L-child E-parent E-child`. So a root's effects see its parts already set up, and its cleanup runs while they're still there.
@@ -72,7 +80,7 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 - `key={index}` on lists that reorder.
 - Reading `ref.current` in render to decide what to render.
 - Effects without cleanup for subscriptions, timers or listeners.
-- `useEffect` used where an event handler belongs.
+- An effect with no external system to name: `useEffect` used where a value worked out in render, an event handler, a `key` or `useSyncExternalStore` belongs.
 
 ## 2. How the product is built on React
 
@@ -95,7 +103,7 @@ Walk the scope against each line. Prove anything you flag, as `expert.md`'s Proo
 2. Throwaway renders: does an initializer or a render register, subscribe or attach anything?
 3. Transitions: does a value changed in a transition show early, or tear between parts?
 4. Suspense and Activity: does hiding and showing keep state and let go of outside work?
-5. Effects: cleanup undoes setup; no effect copies props into state; layout effect only when the user would see a frame.
+5. Effects: avoided as much as possible. Each one left names the external system it syncs with, or it's a finding; cleanup undoes setup; no effect copies props into state; layout effect only when the user would see a frame.
 6. SSR: same HTML on server and client, no `window` in render, locale- and time-zone-independent text, `useId` ids.
 7. API: controlled and uncontrolled both work; handlers compose and can cancel; `ref` and `render` reach the element; types infer the value.
 8. Re-renders: context values and the functions in them are stable, default children are constants, and nothing renders again when what it shows didn't change.

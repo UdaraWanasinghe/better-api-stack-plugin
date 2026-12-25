@@ -630,6 +630,7 @@ Follow [React's own rules](https://react.dev/reference/rules) and use React 19's
 - Render is pure: it reads props, state and context and returns elements. It doesn't change a prop, state, a ref or anything outside the component; that happens in an event handler or an effect. Treat state as read-only: copy it to change it (`new Map(previous).set(id, item)`, `[...tags, tag]`).
 - Hooks run at the top level, in the same order each render, never after an early return. A component that renders nothing in some state and needs hooks in the other is two components: the outer returns `null`, and the inner holds the hooks.
 - Keep the least state, and work out the rest during render: `open` is `openProp ?? ownOpen`, not a copy of the prop kept in step by an effect. To reset state when a prop changes, set it during render against the value last seen, or give the component a `key`.
+- **Avoid `useEffect` as much as possible.** Effects are an escape hatch from the React paradigm. If no external system is involved, there shouldn't be one: work the value out during render, act in the event handler, reset state with a `key`. Name the external system before you write an effect.
 - An effect keeps the component in step with something outside React: a subscription, a `ResizeObserver`. It cleans up after itself. What a press or a keystroke causes goes in its handler, not in an effect that watches for the state it set. `useLayoutEffect` is for measuring or placing something before the browser paints; everything else is `useEffect`.
 - A store outside React, the browser's included, is read with `useSyncExternalStore`, not copied into state by an effect.
 - An update that depends on the state before it takes the updater form, and returns the same state when nothing changed, so React skips the render: `setOrder((previous) => previous.at(-1) === id ? previous : [...])`.
@@ -705,7 +706,7 @@ Each page is tried by hand on its route in the host app before it ships ([§10](
 - [ ] **Words.** They pass [ui-copy.md](ui-copy.md)'s §8.
 - [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
 - [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
-- [ ] **React.** Render is pure, effects only sync with the outside, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).
+- [ ] **React.** Render is pure, `useEffect` is avoided and each effect left names the external system it syncs with, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).
 - [ ] **Re-renders.** Context values and the functions in them are memoized, and default children are constants ([§15](#15-re-renders)).
 - [ ] **Performance.** Nothing shifts as it loads, its handlers stay light, and a long list renders only what's in view ([§16](#16-performance)).
 - [ ] **Checks.** `bun run validate` passes.
