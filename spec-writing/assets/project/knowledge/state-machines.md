@@ -281,7 +281,7 @@ if (state.matches("failed")) {
 
 ## 5. The drawing and the page
 
-`bun run draw-machines` (`scripts/draw-machines.ts`) writes `packages/<package>/docs/<name>.mmd` for each `<name>-machine.ts`, which exports one machine. `bun run validate` runs it with `--check`, and fails when a drawing is out of date. Never edit a drawing. The order above gives:
+`bun run draw-machines` (`scripts/draw-machines.ts`) writes each machine's drawing twice, from its `<name>-machine.ts`, which exports one machine: to `packages/<package>/docs/<name>.mmd`, for tools that read the file, and into the machine's page, as its first `mermaid` block, which editors and GitHub draw. Markdown can't include a `.mmd` file, and a picture of it would go out of date unnoticed, so the page holds neither a link alone nor a PNG. `bun run validate` runs it with `--check`, and fails when either is out of date. Never edit a drawing. The order above gives:
 
 ```mermaid
 stateDiagram-v2
@@ -299,7 +299,7 @@ stateDiagram-v2
 ```
 
 Each machine has a page, `docs/state-machines/<name>.md`, two pages at most, written for the user, who may not read code:
-1. the drawing;
+1. the drawing, in the `mermaid` block the script writes, with a link to the `.mmd`;
 2. a table of the states: what can be done in each, and what can't and why;
 3. how a rule is changed;
 4. what this machine doesn't prevent.

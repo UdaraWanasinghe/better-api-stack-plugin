@@ -4,7 +4,9 @@
  *   bun run draw-machines [--check] [--root <dir>]
  *
  * It finds the machines by their files, `packages/<package>/src/**\/<name>-machine.ts`,
- * and writes `packages/<package>/docs/<name>.mmd` for each one exported. With
+ * and writes `packages/<package>/docs/<name>.mmd` for each one exported, and the
+ * same drawing into its page, `docs/state-machines/<name>.md`, as the page's
+ * first `mermaid` block, since Markdown can't include the file. With
  * `--check` it writes nothing, and fails when a drawing is missing or out of date.
  *
  * A drawing shows every state and every event that moves the machine, with what
@@ -153,6 +155,17 @@ function drawMachine(machine: AnyStateMachine): string {
   ].join("\n")}\n`;
 }
 
+/** The page's drawing, from its opening fence to its closing one. */
+const DRAWING = /^```mermaid\n[\s\S]*?^```$/m;
+
+/** Puts a drawing in its page, in the place of the one there, or at its end. */
+function placeDrawing(page: string, drawing: string): string {
+  const block = `\`\`\`mermaid\n${drawing}\`\`\``;
+  return DRAWING.test(page)
+    ? page.replace(DRAWING, () => block)
+    : `${page.trimEnd()}\n\n${block}\n`;
+}
+
 const isMachine = (value: unknown): value is AnyStateMachine =>
   typeof value === "object" &&
   value !== null &&
@@ -167,6 +180,12 @@ const files = [
   ...new Bun.Glob("packages/*/src/**/*-machine.ts").scanSync(root),
 ].sort();
 
+/** Reads a file by its path in the repository, or `null` when there's none. */
+async function readIfThere(path: string): Promise<string | null> {
+  const file = Bun.file(join(root, path));
+  return (await file.exists()) ? file.text() : null;
+}
+
 const outdated: string[] = [];
 for (const file of files) {
   const exported: Record<string, unknown> = await import(join(root, file));
@@ -175,14 +194,21 @@ for (const file of files) {
     throw new TypeError(`${file} has to export one machine.`);
   }
   const name = basename(file, "-machine.ts");
-  const path = join(...file.split("/").slice(0, 2), "docs", `${name}.mmd`);
   const drawing = drawMachine(machine);
-  const target = Bun.file(join(root, path));
-  if ((await target.exists()) && (await target.text()) === drawing) continue;
-  if (options.check) outdated.push(path);
-  else {
-    await Bun.write(target, drawing);
-    console.log(`Drew ${path}`);
+  const pagePath = join("docs", "state-machines", `${name}.md`);
+  const page = (await readIfThere(pagePath)) ?? `# ${name}`;
+  const packagePath = join(...file.split("/").slice(0, 2));
+  const written = {
+    [join(packagePath, "docs", `${name}.mmd`)]: drawing,
+    [pagePath]: placeDrawing(page, drawing),
+  };
+  for (const [path, text] of Object.entries(written)) {
+    if ((await readIfThere(path)) === text) continue;
+    if (options.check) outdated.push(path);
+    else {
+      await Bun.write(join(root, path), text);
+      console.log(`Drew ${path}`);
+    }
   }
 }
 if (outdated.length > 0) {
