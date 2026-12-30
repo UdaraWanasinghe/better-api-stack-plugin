@@ -17,6 +17,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Example app, when the spec has one | `examples/<app>-ui-example` | A showcase in the workspace, depending on both packages, with a route per page and a gallery of component states. The browser tests never drive it |
 | Docs site, when the spec has one | `docs/`, `docs-examples/`, `landing/` | The pages, and the samples and previews they include |
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
+| Shared suites | `suites/` | What the plugin's suites check in every product ([testing.md](testing.md#the-generated-suites)). They import nothing of the product's |
 
 Imports go downward only: building blocks, constants and domain, the plugin, the UI, the host app. The UI imports only the plugin's browser subpaths, never its server entry. Nothing imports the host app, the example app or e2e, except that `e2e/` imports the host app's `src/e2e/seeded-accounts.ts`, which imports nothing. SPEC §9.3's package table is the exact rule, and Biome's `noRestrictedImports` and `deps:check` both enforce it.
 

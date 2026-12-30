@@ -70,10 +70,7 @@ SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no en
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
 - the lifecycle matrix, every operation in every state of each machine (SPEC §5.0), through the endpoints;
 - the agreement of `get-<app>-access` with what the endpoints decide, for every role;
-- the recorded writes: every operation that changes something, on every surface, records its action once;
-- the owner's ids, when the spec has a portal: each id an operation's input takes, found from its validator, is tried with another customer's and an unknown one, which answer alike;
-- the rate limits: every operation with one is refused past it, and not before;
-- the allowances, when the spec has billing: every operation that takes some is tried on each plan, and refused only where the plan has too little.
+- four whose logic every product shares, in `suites/` at the root, with its own tests: `recorded-writes.ts`, when the spec has audit; `customer-ids.ts`, when it has a portal; `rate-limits.ts`; and `allowances.ts`, when it has billing. Each exports a `select…`, which picks the policies to try, and an `expect…`, which tries one and says what to do when it fails. The plugin's suite passes them only what's the product's own, and never repeats or edits what they check.
 
 A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
 

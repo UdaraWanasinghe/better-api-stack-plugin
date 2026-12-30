@@ -87,6 +87,7 @@ The directory structure and the tooling, with an app that starts and the first v
   ```
 
   Phase 0 lists the packages and the folders it makes. Each later round adds the rows, layers and reaches of what it builds, the groundwork first: no rule in `knowledge/` repeats what these settings hold, so a folder with no row fails.
+- **The shared suites:** `suites/` is ready, with its tests, for the plugin's suites of Phase 2. The root's `tsconfig.json` includes it, as it does `lint/` and `scripts/`, and `validate` runs all three's tests (`bun test --isolate` from the root).
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
@@ -107,7 +108,7 @@ The directory structure and the tooling, with an app that starts and the first v
 - `bun run screens` captures every screen, in both themes and at both widths;
 - *(if landing page)* the landing page passes `knowledge/landing-page.md` §9, for what it holds so far;
 - SPEC §12's Phase 0 exit criteria hold;
-- `bun run validate`, including `lint`, `deps:check` and the tests in `lint/` and `scripts/`, and the browser tests are green.
+- `bun run validate`, including `lint`, `deps:check` and the tests in `lint/`, `scripts/` and `suites/`, and the browser tests are green.
 
 The user's approval of this round is a first look at the design direction *(if landing page)*. The final one comes with Phase 1, on the app's own screens.
 
@@ -153,7 +154,30 @@ What every other slice is built on, and nothing they don't all need.
   - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the entries' state machine, its drawing and its page (`knowledge/state-machines.md`), `policies/`, and `access/` with the role table;
   - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement;
   - `utils/entitlements.ts`, the entitlements service *(if billing)*;
-  - the generated suites in `src/suites/` (SPEC §9.5), every one that `knowledge/testing.md` §4 lists;
+  - the generated suites in `src/suites/` (SPEC §9.5), every one that `knowledge/testing.md` §4 lists. Four of them call the shared `suites/` at the root, with what's the product's own:
+
+    | Suite | Shared file | It passes |
+    | --- | --- | --- |
+    | `recorded-writes.test.ts` *(if audit)* | `recorded-writes.ts` | how to send the operation with an input that changes something, and the actions in the activity log. For two calls at once, also the later one's refusal: `RECORD_CHANGED`, or `null` for a move to a state |
+    | `customer-ids.test.ts` *(if portal)* | `customer-ids.ts` | the portal's policies, the fields of each one's validator, the ids that aren't a customer's, two customers' sample inputs, and how to send as each |
+    | `rate-limits.test.ts` | `rate-limits.ts` | the instance's limit, set to a few calls, and how to send the operation from one address |
+    | `allowances.test.ts` *(if billing)* | `allowances.ts` | what each test plan gives of the operation's allowance, and how to send it on a plan, with what it needed |
+
+    ```ts
+    import { expectRateLimit, selectRateLimited } from "../../../../suites/rate-limits";
+
+    test.each(selectRateLimited(POLICIES))(
+      "$surface/$name refuses the call past its limit",
+      async (policy) => {
+        const input = await sampleInput(scene, policy);
+        clearRateLimitMemory();
+
+        await expectRateLimit(MAX, () => sendOperation(t, policy, { input, headers }));
+      },
+    );
+    ```
+
+    A `select…` throws when no policy fits, so write each suite with the first operation it tries;
   - the plugin's rows in `checks.config.ts`: every folder of SPEC §9.3's table, the module layers, and who reaches `create-endpoint.ts`, `runWithTransaction` and `recordActivity`.
 - **The plugin composed** into `compose<App>API`, in SPEC §9.4's order, with `billing({ organizationRoles: false })` *(if billing)*. The seed moves from the kits' default roles to the product's.
 - **One small thing to try,** which proves the whole path from the screen to the database: <the <tenant>'s own settings, as SPEC §12 gives them>, with its files, its tests, its journey and its seed records.

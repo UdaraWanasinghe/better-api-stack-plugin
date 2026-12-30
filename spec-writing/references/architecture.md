@@ -94,6 +94,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 │   └── <app>-ui-example/               a showcase, a workspace depending on both packages
 │                                       (if example app)
 ├── docs/, docs-examples/, landing/     the docs site (if docs site)
+├── suites/                             what the plugin's suites check in every product: copied by the skill
 └── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
@@ -278,7 +279,8 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 - the **security matrix**: every operation against another tenant, another customer *(if portal)*, a missing permission, read-only and a used-up allowance *(if billing)*;
 - *(if platform admin)* in the security matrix, an impersonated session against the special capability, and an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes;
 - the **lifecycle matrix**: every operation in every state of each machine ([spec §5.0](#4-shared-record-rules-spec-50)), through the endpoints, so an operation that doesn't ask its machine fails;
-- the **agreement test**: `get-<app>-access` agrees with what the endpoints decide, for every role.
+- the **agreement test**: `get-<app>-access` agrees with what the endpoints decide, for every role;
+- the four built on the shared `suites/` at the root, which the skill copies: the **recorded writes** *(if audit)*, the **customers' ids** *(if portal)*, the **rate limits** and the **allowances** *(if billing)*.
 
 **`get-<app>-access`** returns the operations a member may perform right now, plus the allowances and the access mode *(if billing)*. The UI's `can(operation)` is a lookup in it, so the UI never works out a rule again.
 
