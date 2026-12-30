@@ -10,6 +10,8 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
 
+const LONG = "export {};\n".repeat(601);
+
 /** Each rule's file, the code it reports there, and the code it accepts. */
 const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
   [
@@ -42,6 +44,8 @@ const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
     'import { useId } from "react";\nexport const Field = ({ on }: { on: boolean }) => {\n  if (!on) return null;\n  return <p id={useId()} />;\n};',
     'import { useId } from "react";\nexport const Field = () => <p id={useId()} />;',
   ],
+  ["eslint(max-lines)", "packages/a-ui/src/long.ts", LONG, "export {};"],
+  ["eslint(max-lines)", "packages/a-ui/src/long.test.ts", LONG, "export {};"],
 ];
 
 /** The code the plugin's own `use…` functions look like, which are no React hooks. */
@@ -115,7 +119,7 @@ test("each rule reports its bad example, and the run fails", async () => {
   expect(reports).toEqual(
     expect.arrayContaining(EXAMPLES.map(([rule, file]) => `${rule} ${file}`)),
   );
-  expect(exitCodes).toEqual([1, 0]);
+  expect(exitCodes).toEqual([1, 1]);
 });
 
 test("no rule reports a good example, nor the plugin's own use… functions", async () => {

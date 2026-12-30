@@ -31,7 +31,7 @@ A test earns its place by failing on a real regression, and only then.
 - A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
 - Tests run with `bun test --isolate`, which each package's `test` script runs: each file gets a fresh global object, so a module mock, a stubbed global or a singleton one file leaves behind can't change another's result.
 - An import of another package by name loads its built `dist`. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
-- Split a file past about 600 lines, by subject.
+- Split a long file by subject.
 
 ## 3. Assertions
 

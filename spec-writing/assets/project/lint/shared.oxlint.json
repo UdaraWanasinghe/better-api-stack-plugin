@@ -3,5 +3,34 @@
   "categories": {
     "correctness": "off"
   },
-  "rules": {}
+  "rules": {
+    "eslint/max-lines": [
+      "error",
+      {
+        "max": 500
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.cases.tsx",
+        "**/test/**",
+        "**/test-utils/**",
+        "**/suites/**",
+        "e2e/tests/**",
+        "packages/*/e2e/**"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 600
+          }
+        ]
+      }
+    }
+  ]
 }
