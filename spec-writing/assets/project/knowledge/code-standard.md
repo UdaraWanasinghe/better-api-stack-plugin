@@ -48,9 +48,9 @@ Most code needs none. TSDoc and JSDoc are documentation, and [docs-writing.md](d
 
 ## 4. Types
 
-- **Precise types that infer well;** no `any`. `unknown` and narrowing at a boundary are fine.
+- **Precise types that infer well.** `unknown` and narrowing at a boundary are fine.
 - **Types from their one source.** A body's type is its validator's, a record's comes from the schema, an operation's name from the policies, an error code from `error-codes.ts`. Never write the same shape twice by hand.
-- **`!` and casts only with a reason** the code makes obvious, or a comment. No `as any` and no `as never`; a cast at a typed boundary says why.
+- **Casts only with a reason** the code makes obvious, or a comment. No `as never`; a cast at a typed boundary says why.
 - **No return type the compiler infers,** unless a public type must be named.
 - **No `Required<…>` on option types that grow:** each new option would break every caller.
 
@@ -89,7 +89,7 @@ An `if` on one role, `<tenant>`, locale or layout, a magic number, a fixed wait,
 
 Read the whole diff as a strict reviewer would:
 
-- [ ] **Clean.** Clear names, one job per function and file, nothing written twice, nothing dead, no stray `any` or unexplained cast, as few special cases as possible.
+- [ ] **Clean.** Clear names, one job per function and file, nothing written twice, nothing dead, no unexplained cast, as few special cases as possible.
 - [ ] **Placed.** Each piece is in the layer and folder [architecture.md](architecture.md) names, and its imports go downward.
 - [ ] **Its own checklist:** [plugin-writing.md](plugin-writing.md) §16 and [architecture.md](architecture.md#before-the-plugin-ships)'s for the plugin, [ui-writing.md](ui-writing.md) §18 for a component, [testing.md](testing.md) §9 for tests, [docs-writing.md](docs-writing.md) §8 for docs, [docs-site.md](docs-site.md) §7 for a docs page, and [security-practices.md](security-practices.md) §5 for a change on a boundary.
 - [ ] **Behavior** is unchanged apart from what the task changes and the bugs it fixes.

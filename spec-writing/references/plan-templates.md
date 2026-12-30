@@ -38,7 +38,11 @@ The directory structure and the tooling, with an app that starts and the first v
 
 - **Upstream dependencies** from SPEC §13.3 that block later rounds, each with its repository, its status and the round it blocks.
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
-- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests and `xstate` for the state machines, which the root also lists as a development dependency for the drawing script's types), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `draw-machines` in the root's `scripts` (`bun run ./scripts/<name>.ts`), with `draw-machines --check` in `validate`. `run-lane.sh` needs no wiring.
+- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests and `xstate` for the state machines, which the root also lists as a development dependency for the drawing script's types), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `draw-machines` in the root's `scripts` (`bun run ./scripts/<name>.ts`), with `draw-machines --check` in `validate`. `run-lane.sh` needs no wiring.
+- **The linters:** `lint/` holds the rules every project shares, and their test. The project's own configs extend them:
+  - `biome.json` has `"extends": ["./lint/shared.biome.json"]`, `recommended`, the formatter and the import order of `knowledge/code-standard.md` §1, and leaves out `knowledge`, `.agents`, `.claude` and `oxlint-suppressions.json`;
+  - `.oxlintrc.json` has `"extends": ["./lint/shared.oxlint.json"]`, and `"categories": { "correctness": "off" }`, which isn't inherited: Biome checks those, and no rule runs in both linters;
+  - `"lint": "biome check . --error-on-warnings && oxlint"` is the first step of `validate`, so a warning fails it. `oxlint`, pinned to one version, joins the catalog and the root's development dependencies.
 - **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
@@ -60,7 +64,7 @@ The directory structure and the tooling, with an app that starts and the first v
 - `bun run screens` captures every screen, in both themes and at both widths;
 - *(if landing page)* the landing page passes `knowledge/landing-page.md` §9, for what it holds so far;
 - SPEC §12's Phase 0 exit criteria hold;
-- `bun run validate`, including `deps:check`, and the browser tests are green.
+- `bun run validate`, including `lint`, `deps:check` and the tests in `lint/` and `scripts/`, and the browser tests are green.
 
 The user's approval of this round is a first look at the design direction *(if landing page)*. The final one comes with Phase 1, on the app's own screens.
 
