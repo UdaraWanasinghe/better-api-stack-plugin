@@ -44,6 +44,12 @@ const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
     'import { useId } from "react";\nexport const Field = ({ on }: { on: boolean }) => {\n  if (!on) return null;\n  return <p id={useId()} />;\n};',
     'import { useId } from "react";\nexport const Field = () => <p id={useId()} />;',
   ],
+  [
+    "shared(no-as-never)",
+    "packages/a-ui/src/never.ts",
+    "export const kind: string = undefined as never;",
+    'export const kinds = ["dog"] as const;',
+  ],
   ["eslint(max-lines)", "packages/a-ui/src/long.ts", LONG, "export {};"],
   ["eslint(max-lines)", "packages/a-ui/src/long.test.ts", LONG, "export {};"],
 ];

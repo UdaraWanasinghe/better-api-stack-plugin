@@ -51,7 +51,7 @@ Most code needs none. TSDoc and JSDoc are documentation, and [docs-writing.md](d
 
 - **Precise types that infer well.** `unknown` and narrowing at a boundary are fine.
 - **Types from their one source.** A body's type is its validator's, a record's comes from the schema, an operation's name from the policies, an error code from `error-codes.ts`. Never write the same shape twice by hand.
-- **Casts only with a reason** the code makes obvious, or a comment. No `as never`; a cast at a typed boundary says why.
+- **Casts only with a reason** the code makes obvious, or a comment; one at a typed boundary says why.
 - **No return type the compiler infers,** unless a public type must be named.
 - **No `Required<…>` on option types that grow:** each new option would break every caller.
 

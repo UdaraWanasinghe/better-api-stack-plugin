@@ -1,9 +1,11 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./shared-rules.ts"],
   "categories": {
     "correctness": "off"
   },
   "rules": {
+    "shared/no-as-never": "error",
     "eslint/max-lines": [
       "error",
       {
