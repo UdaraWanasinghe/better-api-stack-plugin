@@ -49,33 +49,33 @@ Every part of a plugin has a twin that already follows the rules. Open it before
 
 Then the neighbours:
 
-- The repository's own notes on its plugin: `AGENTS.md` and what it points to, such as `knowledge/architecture.md` or a spec. They say what the plugin adds to these rules, such as folders of its own or `createOperation`, and where they differ from `knowledge/plugin-writing.md`, they hold.
-- [`knowledge/testing.md`](../../../knowledge/testing.md) before writing or changing a test, §4 for a plugin's.
+- The repository's own notes on its plugin: `AGENTS.md` and what it points to, such as `knowledge/architecture.md` or a spec. They say what the plugin adds to these rules, such as folders of its own or `createOperation`.
+- [`knowledge/testing.md`](../../../knowledge/testing.md), §4 above all, for a test.
 - [`knowledge/security-practices.md`](../../../knowledge/security-practices.md) before changing a path that guards a boundary; a security review is the `security-auditing` skill.
 - [`knowledge/docs-writing.md`](../../../knowledge/docs-writing.md) §4 for an export's TSDoc, a route's doc comment and an endpoint's OpenAPI text. A docs page or example is the `write-docs` skill.
 
 ## 3. Write it
 
-The rules that go wrong most when missed, each stated in full in its section:
+The rules that go wrong most when missed, by the section that states each. Read it before you write that part:
 
-- **One endpoint per route file**, named from its registered path, entity first (§10, Route files).
-- **`Options` as a type parameter**, a declared handler return type and `<Options>` on each parser, for an endpoint whose input or response depends on the API's options, with its type test; its `body`, `query` or `openapi` built from the API's models is a function of `apiOptions` (§10).
-- **Defaults applied once**, in `resolve<Name>Options`; every builder takes the resolved options (§3, §4).
-- **Fail at startup**: options checked in `utils/asserts.ts`, the composition in `init` (§3, §5).
-- **Refusals carry the plugin's code**: `APIError.from(status, <NAME>_ERROR_CODES.Y)`, never a message string (§6).
+- **One endpoint per route file**, named from its registered path (§10, Route files).
+- **`Options`** through an endpoint's types, handler and parsers, when they depend on the API's options (§10, The endpoint creator).
+- **Defaults applied once** (§3, §4).
+- **Fail at startup** (§3, §5).
+- **Refusals carry the plugin's code** (§6).
 - **Permissions through a guard**, never a role compared inline (§8).
-- **Records only through an adapter**, the plugin's own or the other plugin's (§9).
-- **What a record's state allows is asked of its state machine** in `domain/`, in the operation's own transaction, never worked out from its dates or status ([`knowledge/state-machines.md`](../../../knowledge/state-machines.md)).
-- **Writes and their activity in one `runWithTransaction`**; an email or a cookie only after it commits (§7, §10).
-- **A body's validator is a builder** in `validators/`, which the route and the forms both call (§11).
+- **Records only through an adapter** (§9).
+- **What a record's state allows is asked of its state machine** ([`knowledge/state-machines.md`](../../../knowledge/state-machines.md) §3).
+- **Writes and their activity in one transaction** (§7, §10).
+- **A body's validator is a builder** (§11).
 - **Responses through `utils/parsers.ts`**, so a `returned: false` field never leaves the API (§10).
-- **`createEndpoints` returns an unannotated object literal**, each route imported by name (§10, The route index).
-- **Browser subpaths import no server code**, and `src/index.ts` never re-exports `client.ts` (§1).
-- **One plugin id** in `definePlugin`, `defineClientPlugin`, `defineEndpointCreator` and every `ctx.getPlugin` (§3).
+- **`createEndpoints` isn't annotated** (§10, The route index).
+- **Browser subpaths and the server entry** kept apart (§1).
+- **One plugin id** (§3).
 
 ## 4. Check it
 
-A named import of a package loads its built `dist` unless the importer turns the source condition on (§1), so build the plugin before testing or typechecking another package, or an app, against a change to it. In the plugin's package, run each and check the exit code (`$log` is a temporary file):
+Build the plugin before testing or typechecking another package, or an app, against a change to it ([`knowledge/testing.md`](../../../knowledge/testing.md) §2). In the plugin's package, run each and check the exit code (`$log` is a temporary file):
 
 ```bash
 bun run test <each test the change reaches>
@@ -86,20 +86,19 @@ bun run test > $log 2>&1; echo "exit=$?"; rg -A1 '^\(fail\)|^ *\d+ (pass|fail)$|
 bun run validate                                    # once before the work merges, where the repository has it
 ```
 
-- Pass Biome exact paths, never a folder: it rewrites files you didn't touch.
+- Pass Biome exact paths ([`knowledge/code-standard.md`](../../../knowledge/code-standard.md) §1).
 - Run the repository's other checks too, such as `bun run deps:check`, where it has them: its `package.json` scripts and `AGENTS.md` name them.
-- Read a failing test's error with `rg -B30 '^\(fail\)' $log`, never through a bare `tail` ([`knowledge/testing.md`](../../../knowledge/testing.md)).
-- A gap in better-api goes upstream, never a local copy that works around it.
+- Read a failing test's error as [`knowledge/testing.md`](../../../knowledge/testing.md) §8 says.
+- A gap in better-api goes upstream (`AGENTS.md`, Dependencies).
 
 ## 5. Read it cold
 
 Walk §16 "Before it ships" on the whole diff, and [`knowledge/testing.md`](../../../knowledge/testing.md)'s "Before it ships" on its tests. Then read it as a teammate who has never seen the plugin:
 
-- Is each file where §2 puts it, named for its resource?
 - Could an endpoint key, a path or an id disagree with another file's?
 - Does any route do a guard's, an adapter's or a parser's work inline?
-- Does every refusal name a code, and every export carry its TSDoc?
+- Does every refusal name a code?
 
 ## 6. Unslop
 
-Run `unslop` on the diff before every commit. It should find nothing; if it finds something, fix it and write the next change without that pattern.
+Run `unslop` on the diff, as `AGENTS.md`'s Workflow says. If it finds something, write the next change without that pattern.

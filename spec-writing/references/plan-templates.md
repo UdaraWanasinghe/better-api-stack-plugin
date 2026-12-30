@@ -38,8 +38,62 @@ The directory structure and the tooling, with an app that starts and the first v
 
 - **Upstream dependencies** from SPEC §13.3 that block later rounds, each with its repository, its status and the round it blocks.
 - **The folder tree** of SPEC §9.2, and `.gitignore` completed with what the tools write (`node_modules`, `dist`, `.env`, `e2e/.screens/`…).
-- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests and `xstate` for the state machines, which the root also lists as a development dependency for the drawing script's types), `biome.json` (with `noRestrictedImports` for the package rules), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `draw-machines` in the root's `scripts` (`bun run ./scripts/<name>.ts`), with `draw-machines --check` in `validate`. `run-lane.sh` needs no wiring.
-- **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
+- **The workspace:** the root `package.json` (workspaces, `examples/*` among them *(if example app)*, and the catalog, with `fast-check` for the property tests and `xstate` for the state machines, which the root also lists as a development dependency for the drawing script's types), `tsconfig.base.json`, `bunfig.toml`, and the scripts already in `scripts/`, wired in: `local-registry`, `refresh-local-deps` and `draw-machines` in the root's `scripts` (`bun run ./scripts/<name>.ts`), with `draw-machines --check` in `validate`. `run-lane.sh` needs no wiring.
+- **The linters:** `lint/` holds the rules every project shares, and their test. The project's own configs extend them:
+  - `biome.json` has `"extends": ["./lint/shared.biome.json"]`, `recommended`, the formatter and the import order of `knowledge/code-standard.md` §1, and leaves out `knowledge`, `.agents`, `.claude` and `oxlint-suppressions.json`;
+  - `.oxlintrc.json` has `"extends": ["./lint/shared.oxlint.json"]`, and `"categories": { "correctness": "off" }`, which isn't inherited: Biome checks those, and no rule runs in both linters. It also names where the primitives come from, `"settings": { "design-system": { "primitives": "@aureusapps/ui-kit/components/core/" } }`;
+  - `"lint": "biome check . --error-on-warnings && oxlint"` is the first step of `validate`, so a warning fails it. `oxlint` and `outtrue`, its design-system rules, each pinned to one version, join the catalog and the root's development dependencies.
+- **`deps:check`:** `scripts/deps-check.ts` is ready, with its test. Write its settings, `checks.config.ts` at the root, from SPEC §9.3, and add `"deps:check": "bun run ./scripts/deps-check.ts"` to `validate`. It fails with a message while the settings are missing or name no package. They're one object, typed as `ChecksConfig` in the script, which says what each field takes:
+
+  ```ts
+  import type { ChecksConfig } from "./scripts/deps-check";
+
+  export default {
+    packages: [
+      {
+        src: "packages/<app>-plugin/src",
+        // The package table's "May import".
+        packages: ["@betterapi/core", "@betterapi/client", "better-call", "xstate", "zod"],
+        testPackages: ["bun:test", "fast-check"],
+        testPlaces: ["suites", "test-utils"],
+        typePlaces: ["types"],
+        // A row per folder of the folder table. One that ships to browsers names its packages.
+        places: {
+          constants: { imports: [], packages: [] },
+          domain: { imports: ["constants"], packages: ["xstate"] },
+          "index.ts": { imports: "all" },
+        },
+        // The module layers, lowest first.
+        layers: { folder: "adapter", shared: [], modules: [["settings"], ["customers"]] },
+        // Who may reach a building block, a file, or one named import.
+        reaches: {
+          "./api/create-endpoint.ts": ["api/create-operation.ts"],
+          "@betterapi/core/context#runWithTransaction": ["api/create-operation.ts"],
+          "@betterapi/core/activity": ["record-activity.ts"],
+        },
+      },
+      {
+        src: "packages/<app>-ui/src",
+        isBrowser: true,
+        testPlaces: ["test"],
+        typePlaces: ["types"],
+        places: {
+          locales: { imports: [] },
+          lib: { imports: ["locales"] },
+          providers: { imports: ["locales", "lib"] },
+          hooks: { imports: ["locales", "lib", "providers"] },
+          "components/shared": { imports: ["locales", "lib", "providers", "hooks"] },
+          "components/*": { imports: "all" },
+          "components/index.ts": { imports: ["components/*"] },
+          "index.ts": { imports: "all" },
+        },
+      },
+    ],
+  } satisfies ChecksConfig;
+  ```
+
+  Phase 0 lists the packages and the folders it makes. Each later round adds the rows, layers and reaches of what it builds, the groundwork first: no rule in `knowledge/` repeats what these settings hold, so a folder with no row fails.
+- **The shared suites:** `suites/` is ready, with its tests, for the plugin's suites of Phase 2. The root's `tsconfig.json` includes it, as it does `lint/` and `scripts/`, and `validate` runs all three's tests (`bun test --isolate` from the root). The plugin's build takes a `tsconfig.build.json` that leaves out `src/suites` and the tests, or it writes their declarations into `suites/`.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
@@ -60,7 +114,7 @@ The directory structure and the tooling, with an app that starts and the first v
 - `bun run screens` captures every screen, in both themes and at both widths;
 - *(if landing page)* the landing page passes `knowledge/landing-page.md` §9, for what it holds so far;
 - SPEC §12's Phase 0 exit criteria hold;
-- `bun run validate`, including `deps:check`, and the browser tests are green.
+- `bun run validate`, including `lint`, `deps:check` and the tests in `lint/`, `scripts/` and `suites/`, and the browser tests are green.
 
 The user's approval of this round is a first look at the design direction *(if landing page)*. The final one comes with Phase 1, on the app's own screens.
 
@@ -106,7 +160,31 @@ What every other slice is built on, and nothing they don't all need.
   - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the entries' state machine, its drawing and its page (`knowledge/state-machines.md`), `policies/`, and `access/` with the role table;
   - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement;
   - `utils/entitlements.ts`, the entitlements service *(if billing)*;
-  - the generated suites in `src/suites/` (SPEC §9.5).
+  - the generated suites in `src/suites/` (SPEC §9.5), every one that `knowledge/testing.md` §4 lists. Four of them call the shared `suites/` at the root, with what's the product's own:
+
+    | Suite | Shared file | It passes |
+    | --- | --- | --- |
+    | `recorded-writes.test.ts` *(if audit)* | `recorded-writes.ts` | how to send the operation with an input that changes something, and the actions in the activity log. For two calls at once, also the later one's refusal: `RECORD_CHANGED`, or `null` for a move to a state |
+    | `customer-ids.test.ts` *(if portal)* | `customer-ids.ts` | the portal's policies, the fields of each one's validator, the ids that aren't a customer's, two customers' sample inputs, and how to send as each |
+    | `rate-limits.test.ts` | `rate-limits.ts` | the instance's limit, set to a few calls, and how to send the operation from one address |
+    | `allowances.test.ts` *(if billing)* | `allowances.ts` | what each test plan gives of the operation's allowance, and how to send it on a plan, with what it needed |
+
+    ```ts
+    import { expectRateLimit, selectRateLimited } from "../../../../suites/rate-limits";
+
+    test.each(selectRateLimited(POLICIES))(
+      "$surface/$name refuses the call past its limit",
+      async (policy) => {
+        const input = await sampleInput(scene, policy);
+        clearRateLimitMemory();
+
+        await expectRateLimit(MAX, () => sendOperation(t, policy, { input, headers }));
+      },
+    );
+    ```
+
+    A `select…` throws when no policy fits, so write each suite with the first operation it tries;
+  - the plugin's rows in `checks.config.ts`: every folder of SPEC §9.3's table, the module layers, and who reaches `create-endpoint.ts`, `runWithTransaction` and `recordActivity`.
 - **The plugin composed** into `compose<App>API`, in SPEC §9.4's order, with `billing({ organizationRoles: false })` *(if billing)*. The seed moves from the kits' default roles to the product's.
 - **One small thing to try,** which proves the whole path from the screen to the database: <the <tenant>'s own settings, as SPEC §12 gives them>, with its files, its tests, its journey and its seed records.
 

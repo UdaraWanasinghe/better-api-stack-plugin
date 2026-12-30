@@ -15,7 +15,7 @@ The new repository holds these files:
 | `SPEC.md` | The product and technical specification: the deliverable that matters most | Step 5 |
 | `TODO.md` | The build plan in rounds, each ending on a working app, with a **Try it** and a **Done when** line | Step 7, from a template |
 | `BACKLOG.md` | Open issues that need the user, by severity, empty at first | Step 7, from a template |
-| `AGENTS.md`, `knowledge/`, `.agents/`, `.claude/agents/`, `scripts/` | The rules, skills, subagents and workspace scripts its builders use. [assets/project/AGENTS.md](assets/project/AGENTS.md) is their index and says what each is for | Step 7, copied from [assets/project/](assets/project/) |
+| `AGENTS.md`, `knowledge/`, `.agents/`, `.claude/agents/`, `lint/`, `suites/`, `scripts/` | The rules, skills, subagents, shared lint rules, shared test suites and workspace scripts its builders use. [assets/project/AGENTS.md](assets/project/AGENTS.md) is their index and says what each is for | Step 7, copied from [assets/project/](assets/project/) |
 | `CLAUDE.md`, `.claude/skills`, `.gitignore` | One line, `@AGENTS.md`; a link to `../.agents/skills`; and `.claude/worktrees/`, where each round is built | Step 7, by the copy script |
 
 `SPEC.md` lays out the monorepo as [references/architecture.md](references/architecture.md#2-monorepo-layout-spec-92) does. This skill writes only the files above: creating the folder tree is Phase 0 of `TODO.md`, done when building starts, not now.

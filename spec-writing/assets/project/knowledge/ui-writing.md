@@ -4,7 +4,7 @@ How to write a component in this product's UI package. Read it before adding or 
 
 The package is built on seven others, and the rules name them:
 
-- **ui-kit**: the primitives. Its core is built on ui-sdk, plus what ui-sdk lacks: inputs such as `ImageInput`, and layouts such as `AdaptivePanel` and `PageLayout`. Built from that core are `QueryPaginator`, the form fields, the data list and the data table. Core is the only place that imports ui-sdk, and the only place that decides what a button, an input or a menu looks like.
+- **ui-kit**: the primitives. Its core is built on ui-sdk, plus what ui-sdk lacks: inputs such as `ImageInput`, and layouts such as `AdaptivePanel` and `PageLayout`. Built from that core are `QueryPaginator`, the form fields, the data list and the data table. Core alone decides what a button, an input or a menu looks like.
 - **auth-ui, admin-ui, organization-ui, activity-ui, vault-ui and billing-ui**: ready-made components and pages for accounts, platform administration, organizations and teams, the activity log, secrets, and billing. Each is built from ui-kit by these same rules.
 
 Atomic Design gives the levels names. It is a way of structuring components, not a set of rules. ui-kit's core elements, such as `Button` and `Input`, are the atoms. Its composites, such as `InputGroup` and `Select`, and its form fields are the molecules. The kits' ready-made components and this package's component groups, such as organization-ui's `Members` and an `Orders`, are the organisms. Pages are the kits' and this package's, and the app puts them on routes inside its layouts, the templates. A component composes only the levels below its own.
@@ -73,13 +73,13 @@ What one of the seven packages already does is rendered from that package, never
 - **Render it as it is.** Set it up through its props, its callbacks and its parts. A ready-made page goes on a route of the app as it ships. A part laid out among its children replaces or leaves out what the product does differently.
 - **Nearly right is still reused.** Replace the one part that differs, pass a callback in place of its default action, or wrap it in a component of this package's that adds what the product needs around it. Don't copy its code here: a copy misses every fix the package makes after.
 - **What it can't do is asked for upstream.** A need that none of its props, parts or callbacks meets is a change to that package, listed among the spec's upstream dependencies (SPEC §13.3). Until it lands, the spec says what the product does without it.
-- **Its words are its own.** Change them through its props and children, never by writing keys into its translation namespace.
+- **Its words are its own.** Change them through its props and children. A word they can't reach everywhere, such as "Organization" where the product says "Clinic", is changed through `TranslationProvider`'s typed `resources`, in the host app (SPEC D42).
 - **Its data is its own.** Sessions, the active organization and members are read through the kits' hooks, such as organization-ui's `useOrganizationSession`, never copied under a query key of this package's. A hook of this package's over theirs only narrows what it returns, so a sign-in, a switch of organization or a role change made anywhere reaches this package at once.
 - **Its provider wraps this package's.** The tree is `APIClientProvider`, auth-ui's `AuthProvider`, organization-ui's `OrganizationProvider` and the provider of each other kit the product uses, such as activity-ui's `ActivityProvider` and vault-ui's `VaultProvider`, then this package's `<App>Provider`, all over one query client.
 
 ## 2. Build from ui-kit's primitives
 
-What the kits don't have is built from ui-kit. A component never styles a bare `<button>` or `<input>`, and never imports ui-sdk itself.
+What the kits don't have is built from ui-kit. A component never imports ui-sdk itself.
 
 | For | Use |
 | --- | --- |
@@ -99,8 +99,6 @@ When a component must look like a core one without being it, it takes the look f
 ### What ui-kit lacks
 
 A piece only this product needs, such as a badge for its own statuses, is a component of this package, composed from core. A piece any app could use, such as a new kind of input or overlay, belongs in ui-kit: ask for it upstream, list it among the spec's upstream dependencies (SPEC §13.3), and compose it once it lands. Don't build it inline in the component that needs it.
-
-Logic that isn't JSX goes in `src/lib`, where it can be tested without rendering, and a hook goes in `src/hooks`, or beside its one caller ([§14](#14-react)).
 
 ## 3. Where components live
 
@@ -129,8 +127,8 @@ src/
 - In a folder, each component a caller can render alone is a file of its own: the root, the list item, each sheet, each dialog, each panel and each form. Parts that live only inside one of them, such as a root's toolbar, content, total and pagination, share a file named for it (`orders-parts.tsx`).
 - What only the folder uses, such as its contexts, its names and a hook only its components call, is a file in the folder that its `index.ts` doesn't export.
 - The folder's `index.ts` exports every component and part in it, each with its `…Props` type, and `components/index.ts` re-exports every folder's.
-- Code two folders need goes in `shared/`, which imports no component folder, except the shared test suites (`*.cases.tsx`), which run every member of a pattern. A folder imports another only to render that component, as a page renders its group.
-- What differs from a folder's pattern, and why, goes in `knowledge/ui-components.md`, under the folder's name: the root `CLAUDE.md` is the repository's only one. Leave it out when nothing does.
+- Code two folders need goes in `shared/`. A folder imports another only to render that component, as a page renders its group.
+- What differs from a folder's pattern, and why, goes in `knowledge/ui-components.md`, under the folder's name. Make the file with the first such note, and leave out a folder that has none.
 
 ### A component group's folder
 
@@ -204,11 +202,11 @@ A component group is a root and its parts, nested as a tree. The root holds the 
 
 ### Every part is exported
 
-Each part, at every level of the tree, is exported from its folder's `index.ts` and from the package, with its `…Props` type, so an app can lay out any level. What only the parts use stays inside: the contexts (but the types the root's props take), the names, a hook only the folder calls, and `shared/`.
+Each part, at every level of the tree, is exported ([§3](#a-file-per-component)), so an app can lay out any level. What only the parts use stays inside: the contexts (but the types the root's props take), the names, a hook only the folder calls, and `shared/`.
 
 ### The root's context
 
-- The root holds what its parts share in a context it renders: the scope it reads in, such as an organization's id; what the user may do (`canCreate`, `canUpdate`, `canDelete`); the functions that open its sheets and its dialog; and `onError`. The value is a `useMemo` ([§15](#15-re-renders)).
+- The root holds what its parts share in a context it renders: the scope it reads in, such as an organization's id; what the user may do (`canCreate`, `canUpdate`, `canDelete`); the functions that open its sheets and its dialog; and `onError`.
 - A part reads it through the root's hook, `useOrdersContext(part)`, which throws outside the root with an error that names both: `OrdersCreateButton must be used within an Orders`. Parts never pass shared state to each other through props, through module state or by making a second request.
 - A context is split where its parts change for different reasons. `Orders` gives its create sheet and its update sheet a context each, beside its own, so opening the delete dialog renders neither sheet again.
 - The rows aren't copied into it. `QueryPaginator` holds the list's query, search, filters, sorting, page and selection. A part reads them with `useQueryPaginatorData`, and an item's parts read its row with `useQueryPaginatorItem`.
@@ -224,7 +222,7 @@ Every list read from a list endpoint is a group whose root renders `QueryPaginat
 
 ### Default parts
 
-- The root alone is the whole group. Given no children, it renders its default parts, a module-level constant (`const DEFAULT_PARTS = (<>…</>)`), never JSX written in the default parameter ([§15](#15-re-renders)).
+- The root alone is the whole group. Given no children, it renders its default parts, a module-level constant (`const DEFAULT_PARTS = (<>…</>)`, [§15](#15-re-renders)).
 - So does every part: the toolbar renders its sections, the list its item, the item its title, description and actions, and a title its text.
 - The overlays the buttons and the rows open, the sheets and the delete dialog, are among the root's default children. A caller who leaves one out leaves what opens it opening nothing.
 - A part with nothing to show renders nothing, not an empty element: the create button for a user who may not create, the empty state while there are rows.
@@ -262,20 +260,19 @@ A page is a thin wrapper over core `PageLayout`, whose parts it names for itself
 </OrdersPage>
 ```
 
-- Each part renders `PageLayout`'s part of its role and passes its own name and the page's (`<PageLayoutTitle part="OrdersPageTitle" root={ROOT}>`), so it throws outside its page.
+- Each part renders `PageLayout`'s part of its role and passes its own name and the page's (`<PageLayoutTitle part="OrdersPageTitle" root={ROOT}>`).
 - **The content part is the group.** `OrdersPageContent` is `Orders`: it takes `Orders`' props, its children are `Orders`' parts, and it keeps `Orders`' `data-slot`. So the tree runs page, content, list, item, with no prop on the page for each thing a caller might change.
-- The page takes only what it shares with its parts: the scope it shows, such as an organization's id; the getters of the app's pages its records link to (`getOrderHref`); and `children`. A part's own prop wins over the page's: `OrdersPageContent`'s `organizationId` over `OrdersPage`'s.
+- The page takes only what it shares with its parts: the scope it shows, such as an organization's id; the getters of the app's pages its records link to (`getOrderHref`); and `children`.
 - A record's page reads its record once, in its context, and lays out its sections in `PageLayoutColumns`: a `PageLayoutColumn` for the main sections and one for the side. Each section is a part in a file of its own, on `PageLayoutSection` (`OrderPageItems`, with its `…Title`, `…Description` and `…Content`).
 - A link to another of the app's pages is core `PageLink`, and code opens one with the function `useOpenPage()` returns. Both hand the URL to the router of the app's `NavigationProvider`, or to the browser without one, so no page imports a router or takes an `onNavigate`. A record created on a list page opens its own page when the page has its getter.
-- **No plain anchor.** Every link, here and in the host app (its nav, menus and landing page), is core `PageLink`, never an `<a href>` or a part rendered as one (`render={<a href=… />}`). A link that looks like a button is core `PageLinkButton`; an `Item`, a `MenuItem` or a card that goes somewhere renders `PageLink` (`render={<PageLink href=… />}`). A link to another site, or with a `target`, is a `PageLink` too, which leaves it to the browser. Its look is its `underline` (`hover`, `always` or `none`), not an `underline` class.
-- A kit's page that does the job is used as it is ([§1](#1-reuse-before-you-build)): auth-ui's `UserAccountPage`, organization-ui's `MembersPage`, billing-ui's `ProductsPage`.
+- **Links.** A link that looks like a button is core `PageLinkButton`; an `Item`, a `MenuItem` or a card that goes somewhere renders `PageLink` (`render={<PageLink href=… />}`). A link to another site, a `tel:` or `mailto:` one, or one with a `target`, is a `PageLink` too, which leaves it to the browser. Its look is its `underline` (`hover`, `always` or `none`), not an `underline` class.
 
 ## 6. Sheets and dialogs
 
 ### Create and update open as sheets
 
-- Creating or editing a record is a panel on `AdaptivePanel` (`CreateOrder`, `UpdateOrder`) whose `variant` defaults to `"sheet"`: it slides in from the side of the window and leaves the page in view behind it. `AdaptivePanel`'s own default is `"dialog"`, so the panel sets it. A caller passes `"card"` to put the panel in a page, or `"dialog"` when the spec asks for one.
-- The sheet comes in from the right unless the caller passes another `side` to its content part. The side is physical, so an app in a right-to-left language passes `left` ([Logical properties](#logical-properties)).
+- Creating or editing a record is a panel on `AdaptivePanel` (`CreateOrder`, `UpdateOrder`) whose `variant` defaults to `"drawer"` at `side="end"`: it slides in from the window's end and leaves the page in view behind it. `AdaptivePanel`'s own defaults are `"dialog"` and, for a drawer, `side="bottom"`, so the panel sets both. A caller passes `"card"` to put the panel in a page, or `"dialog"` when the spec asks for one.
+- The sheet comes in from the end unless the caller passes another `side` to the panel. `start` and `end` follow the writing direction, so a right-to-left page needs no other side ([Logical properties](#logical-properties)).
 - Its parts are the panel's name and their role, each over `AdaptivePanel`'s part of that role: `CreateOrderTrigger`, `…Content`, `…Header`, `…Title`, `…Description`, `…Body` and `…Footer`. Its body holds its form, `CreateOrderForm`, which holds only the record's own: its validator, its mutation and its fields. A form inside a panel takes the panel's options unless given its own.
 - In a group, `OrdersCreateSheet` and `OrdersUpdateSheet` are thin wrappers over the panels as sheets, each part wrapping the panel's part of the same role. The root opens them, from the toolbar's create button and a row's edit action, and they stay mounted, so the sheet slides in and out.
 - The sheet closes once its form saves. While the request runs it stays open, ignoring Escape, a press outside it and Cancel, so its answer, saved or refused, shows in it.
@@ -286,7 +283,7 @@ By default, a dialog asks the user to confirm, and does nothing else.
 
 - An action that deletes data or can't be undone is confirmed first in core `AlertDialog` (`OrdersDeleteDialog`): a title that names what it acts on, the records it will act on listed above the button, then Cancel and the action ([Errors](#errors)).
 - It stays open while its request runs. When the server refuses some of the records, it stays open with those, and reports only the ones it acted on.
-- A create or an edit is a sheet, and a record shown in full is a sheet or a page. A form goes in a dialog only when the spec asks for one, by passing `variant="dialog"` to its panel.
+- A record shown in full is a sheet or a page.
 
 ## 7. Data
 
@@ -311,7 +308,7 @@ A component with more than one visible piece is a set of parts that share a cont
 
 Add a part before adding a prop. A prop per variation (`showIcon`, `iconPosition`, `renderFooter`…) grows without end; a part is replaced or left out by the caller.
 
-A part used outside its root throws an error that names the root. An error a part throws, from itself or from a hook it calls, names the component the app rendered, not the hook, and says how to fix it: `OrdersToolbar must be used within an Orders`, not an error that names `useOrdersContext`.
+An error a part throws, from itself or from a hook it calls, names the component the app rendered, not the hook, and says how to fix it: `OrdersToolbar must be used within an Orders`, not an error that names `useOrdersContext`.
 
 ### Components with the same parts share an internal root
 
@@ -323,8 +320,8 @@ ui-kit's shared roots work this way, and the package uses them rather than keepi
 
 A component that is a whole card, such as a record's summary, is a core `Card` of parts named for it, which render core's card parts (`OrderSummaryHeader` is a `CardHeader`, `OrderSummaryContent` a `CardContent`). `<OrderSummary />` alone is the whole card, and a caller who lays out the parts replaces one and keeps the rest.
 
-- Every part renders its defaults when given no children: the root its parts, the header its title and description, the title its text (`children ?? t("orderSummary.title")`).
-- The root's props are its core part's (`ComponentProps<typeof Card>`), the options its parts read and `children`. It hands the options to its parts in a memoized context, so a caller who lays out the parts doesn't pass them again.
+- Its parts have defaults, as a group's do ([Default parts](#default-parts)): the title renders `children ?? t("orderSummary.title")`.
+- The root's props are its core part's (`ComponentProps<typeof Card>`), the options its parts read and `children`. It hands the options to its parts in a context, so a caller who lays out the parts doesn't pass them again.
 - The root is a region named by its title ([Names and form linkage](#names-and-form-linkage)), and its width is a class the caller can override (`cn("w-full", className)`).
 - A row is built the same way over core's `Item`, in a short list or on its own: an `Item` whose layout parts are named for the row (`<Row>Media`, `<Row>Content`, `<Row>Title`, `<Row>Description` and `<Row>Actions`, over core's `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription` and `ItemActions`). A caller lays out a row from the component's parts alone and never imports core's.
 
@@ -347,7 +344,7 @@ A part's own prop wins over its root's, everywhere, buttons included, so an app 
 ### Callbacks
 
 - A default action an app may want to do its own way is replaced by a callback, not tuned with flags. Given one, the component hands over what it would act on, such as the record it created, or calls it in place of everything it would do next. A callback that hears each change lets an app keep the state somewhere of its own too.
-- Opening one of the app's pages isn't a callback of the component's: it's core `PageLink` or `useOpenPage()` ([§5](#5-pages)). A navigation after which the app's cache would show the session from before, such as starting or stopping an impersonation, is always a full load (`window.location.assign`).
+- Opening one of the app's pages isn't a callback of the component's ([§5](#5-pages)). A navigation after which the app's cache would show the session from before, such as starting or stopping an impersonation, is always a full load (`window.location.assign`).
 - `onError` hears each error once, from whichever part it came from, and the component shows it too. A validation error shows under its field and isn't reported.
 - A callback whose argument an app types with its own generic options is a method's type, whose parameters TypeScript checks both ways: `SuccessHandler<Options> = { handle(result: Result<Options>): void }["handle"]`. A handler typed for the app's options then fits the prop, which takes the default instantiation. A function type or a generic function refuses it. The component itself isn't generic.
 
@@ -384,7 +381,7 @@ To change the element a part renders, pass it to `render`:
 <AdaptivePanelTrigger render={<Button variant="outline" />} />
 ```
 
-There is no `asChild`. Don't wrap one interactive element in another to get the same effect: a button inside a button, or a link inside a button, is invalid HTML and reads twice to a screen reader.
+There is no `as` and no `asChild`. Don't wrap one interactive element in another to get the same effect: a button inside a button, or a link inside a button, is invalid HTML and reads twice to a screen reader.
 
 ## 9. Web standards and accessibility
 
@@ -448,7 +445,7 @@ Accessibility makes a component usable by everyone; these principles make it eas
 6. **Recognition rather than recall.** Choices are shown, not typed from memory, and the current value is in view: a select's trigger shows what's chosen, and a confirmation lists what it acts on.
 7. **Flexibility and efficiency of use.** Defaults fit the common case, and frequent users get shortcuts: keys for what's done often, and one action for many rows at once.
 8. **Aesthetic and minimalist design.** Show what the task needs and keep the rest a step away. A field few users need starts hidden. A toolbar button's text is a `QueryPaginatorToolbarLabel`, which folds away when the toolbar itself has no room, not by the screen's width, since a list in a sidebar layout or a card is narrow on a wide screen.
-9. **Help users recognize, diagnose and recover from errors.** An error says in plain words what happened and what to do next, and keeps what the user entered ([Errors](#errors)).
+9. **Help users recognize, diagnose and recover from errors,** as [Errors](#errors) says.
 10. **Help and documentation.** A field that needs explaining has a description under it, linked to its control. Help that appears in several places sits in the same place in each (3.2.6).
 
 ISO 9241-110 states the same ground as seven principles: suitability for the user's tasks, self-descriptiveness, conformity with user expectations, learnability, controllability, use error robustness and user engagement. The heuristics cover the first six. User engagement asks that a component answer each action, so the user knows it took, and keep its looks out of the task's way.
@@ -468,7 +465,6 @@ ISO 9241-161 names the user-interface elements and when each fits. Choose the co
 - Several of a list is a `Select` with `multiple`; several values the user types is a `TokenInput`.
 - A mode or a view the user switches between is a `ToggleGroup` or `Tabs`.
 - An action is a `Button`; going somewhere is a `PageLink`.
-- Creating or editing is a sheet; confirming is an `AlertDialog` ([§6](#6-sheets-and-dialogs)).
 
 ### Designed with its users
 
@@ -519,9 +515,9 @@ Write direction-relative classes, so the layout mirrors in a right-to-left langu
 | `text-left`, `text-right` | `text-start`, `text-end` |
 | `rounded-l-*`, `border-r` | `rounded-s-*`, `border-e` |
 
-An icon that points in a direction (a chevron, an arrow) flips with `rtl:rotate-180`. Read the direction, when code needs it, from `use<App>Translation().dir`, or from the element itself (`getComputedStyle(element).direction`) for code that measures the page.
+An icon that points in a direction (a chevron, an arrow) flips with `rtl:rotate-180`. Code that needs the direction reads it as [Direction](#direction) says.
 
-A side a prop names physically stays physical: a sheet's `side`, `AdaptivePanel`'s content's `side`, and a popup's `data-side=left`. Their classes and their slide keep `left` and `right`, and an app in a right-to-left language passes the other side. `start` and `end` in a prop follow the text instead.
+A side a prop names physically stays physical: a drawer's `side="left"` and a popup's `data-side=left`. Their classes and their slide keep `left` and `right`, and an app in a right-to-left language passes the other side. `start` and `end` in a prop follow the text instead, as a record panel's `side="end"` does.
 
 The keys follow the text too: the arrow that points the way it reads moves forward, in a carousel, a grid or a tree.
 
@@ -533,7 +529,7 @@ No text is written into a component: not a label, a placeholder, an empty state 
 2. Read it with the package's `use<App>Translation`: `t("orders.label")`.
 3. Where a caller will want different words, take a prop that defaults to the translation, as `placeholder` does on a select. A part whose content is its text takes the words as its children instead: `OrdersPageTitle` shows `t("ordersPage.title")` when given none.
 
-The keys live in the package's own `<app>` namespace. A kit's words are changed through its props and children, never by writing keys into its namespace ([§1](#1-reuse-before-you-build)).
+The keys live in the package's own `<app>` namespace. [§1](#1-reuse-before-you-build) says how a kit's words are changed.
 
 ### Naming keys
 
@@ -610,9 +606,8 @@ Text grows in translation: German, Russian and French often run a third longer t
 
 ### Direction
 
-- The direction comes from the language shown (`use<App>Translation().dir`). A root that may be shown inside a page of the other direction takes `dir` as well.
+- The direction comes from the language shown (`use<App>Translation().dir`), or, for code that measures the page, from the element itself (`getComputedStyle(element).direction`). A root that may be shown inside a page of the other direction takes `dir` as well.
 - Text the user wrote, or that comes from the server, such as a name or a title, may run the other way. Isolate it, with `dir="auto"` on its element or `<bdi>` inline, so an Arabic name doesn't reorder the English around it.
-- The layout mirrors through [Logical properties](#logical-properties).
 
 ## 13. Rendering on the server
 
@@ -633,7 +628,7 @@ Follow [React's own rules](https://react.dev/reference/rules) and use React 19's
 - **Avoid `useEffect` as much as possible.** Effects are an escape hatch from the React paradigm. If no external system is involved, there shouldn't be one: work the value out during render, act in the event handler, reset state with a `key`. Name the external system before you write an effect.
 - An effect keeps the component in step with something outside React: a subscription, a `ResizeObserver`. It cleans up after itself. What a press or a keystroke causes goes in its handler, not in an effect that watches for the state it set. `useLayoutEffect` is for measuring or placing something before the browser paints; everything else is `useEffect`.
 - A store outside React, the browser's included, is read with `useSyncExternalStore`, not copied into state by an effect.
-- **A flow with steps is a state machine,** not several `useState`s that must agree: one that waits, retries, goes offline, or whose next step depends on answers. [state-machines.md](state-machines.md) §4 says how a component runs one. A screen asks a record's machine what its state allows, and never compares the record's dates.
+- **A flow with steps is a state machine** ([state-machines.md](state-machines.md) §1), and its §4 says how a component runs one. A screen asks a record's machine what its state allows, and never compares the record's dates.
 - An update that depends on the state before it takes the updater form, and returns the same state when nothing changed, so React skips the render: `setOrder((previous) => previous.at(-1) === id ? previous : [...])`.
 - A value that doesn't show, such as a timer, a node or whether the user last typed, goes in a ref, read and written in handlers and effects.
 - A list's `key` is the item's own id (`getRowId(row)`), not its index, unless the list never reorders, adds or removes in the middle.
@@ -683,31 +678,29 @@ A page is good by the Core Web Vitals when, for three loads in four, its Largest
 
 ## 17. Tests
 
-A component's tests follow [testing.md](testing.md)'s §5: its cases beside it, its controls found by role and name and driven through ui-kit's `actAndSettle`, against the fake API, with a case in its pattern's shared suite.
-
-Each page is tried by hand on its route in the host app before it ships ([§10](#10-usability)). When the spec has an example app, each page also has a route there, and each component's cases show in its gallery.
+A component's tests follow [testing.md](testing.md)'s §5. When the spec has an example app, each page has a route there, and each component's cases show in its gallery.
 
 ## 18. Before it ships
 
-- [ ] **Reuse.** No kit already ships it, and what it takes from a kit is composed, not copied ([§1](#1-reuse-before-you-build)).
-- [ ] **Structure.** It has its own folder, a page apart from its group, each component a caller can render alone in its own file, and a folder `index.ts` that exports every part ([§3](#3-where-components-live)).
-- [ ] **Parts.** The root alone is the whole component, each part renders its defaults when given no children and nothing when it has nothing to show, a part outside its root throws, its parts share data through the root's context, and a part that stands alone takes its own props over its root's for itself alone ([§4](#4-component-groups), [§8](#8-composition-and-api)).
-- [ ] **Primitives.** A list from an endpoint is on `QueryPaginator` in the list layout, a page on `PageLayout`, a create or an edit is a sheet on `AdaptivePanel`, and a dialog only confirms ([§2](#2-build-from-ui-kits-primitives), [§5](#5-pages), [§6](#6-sheets-and-dialogs)).
-- [ ] **Links.** Every link is core `PageLink` or `PageLinkButton`, never a plain `<a>` or `render={<a />}` ([§5](#5-pages)).
-- [ ] **Data.** Requests go through the endpoint's hook and key function, writes read again through the table, and the server's settings come from the client, not props ([§7](#7-data)).
-- [ ] **Tests.** Its cases cover what it does, keyboard included, and it has a case in its shared suite ([§17](#17-tests)).
+- [ ] **Reuse.** No kit already ships it ([§1](#1-reuse-before-you-build)).
+- [ ] **Structure.** Its folder, its files and its `index.ts` ([§3](#3-where-components-live)).
+- [ ] **Parts.** The root alone, each part's defaults, a part with nothing to show, a part outside its root, and a part's own props ([§4](#4-component-groups), [§8](#8-composition-and-api)).
+- [ ] **Primitives.** The right one for a list, a page, a panel and a dialog ([§2](#2-build-from-ui-kits-primitives), [§5](#5-pages), [§6](#6-sheets-and-dialogs)).
+- [ ] **Links.** Core `PageLink` or `PageLinkButton` ([§5](#5-pages)).
+- [ ] **Data.** Its hooks and key functions, the reads-again table and the server's settings ([§7](#7-data)).
+- [ ] **Tests.** Its cases, keyboard included, and its shared suite ([§17](#17-tests)).
 - [ ] **TSDoc.** On the component, and on each prop that isn't passed straight through, written to [docs-writing.md](docs-writing.md)'s §4.
 - [ ] **Exports.** Every part and its `…Props` type reaches the package's entry point.
 - [ ] **Example.** If the project has an example app, a page has a route there, and each component's cases show in its gallery.
 - [ ] **Docs.** If the project has a docs site, a page written to [docs-site.md](docs-site.md)'s §3, with its previews.
 - [ ] **Accessibility.** Tried with the keyboard alone and with a screen reader, at 200% zoom and 320 CSS pixels wide, in both themes and in right-to-left, and meets each rule of [§9](#9-web-standards-and-accessibility).
-- [ ] **Usability.** It works as its users expect, shows what it's doing, confirms what can't be undone and offers no more choices at once than the task needs ([§10](#10-usability)).
-- [ ] **Styling.** It looks right in the product's skin and in `ui-sdk`, a person's picture is round and any other a rounded square, its colors, radii and shadows are theme tokens, its sizes come from core or are in rem, its variants are `cva`, and its classes are logical ([§11](#11-styling)).
-- [ ] **Design.** Its screens were captured, looked at and improved, and pass [ui-design.md](ui-design.md)'s §8.
+- [ ] **Usability.** It works as its users expect and confirms what can't be undone ([§10](#10-usability)).
+- [ ] **Styling.** It looks right in the product's skin and in `ui-sdk`: pictures, tokens, sizes, variants and logical classes ([§11](#11-styling)).
+- [ ] **Design.** Its screens pass [ui-design.md](ui-design.md)'s §8.
 - [ ] **Words.** They pass [ui-copy.md](ui-copy.md)'s §8.
-- [ ] **Locales.** Its text is in every language, an action's label is its verb where its row, its menu or its dialog's title names what it acts on ([Action labels](#action-labels)), its numbers and dates go through `Intl`, and its layout holds in the longest language and in right-to-left ([§12](#12-text-and-locales)).
-- [ ] **Server rendering.** It renders on the server and hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
-- [ ] **React.** Render is pure, `useEffect` is avoided and each effect left names the external system it syncs with, keys are ids, and what the component works out before it renders is a hook ([§14](#14-react)).
-- [ ] **Re-renders.** Context values and the functions in them are memoized, and default children are constants ([§15](#15-re-renders)).
+- [ ] **Locales.** Every language, action labels, `Intl`, and the longest language and a right-to-left one ([§12](#12-text-and-locales)).
+- [ ] **Server rendering.** It hydrates without a mismatch ([§13](#13-rendering-on-the-server)).
+- [ ] **React.** Pure render, an external system for each effect, keys, and hooks ([§14](#14-react)).
+- [ ] **Re-renders.** Context values, their functions and default children are stable ([§15](#15-re-renders)).
 - [ ] **Performance.** Nothing shifts as it loads, its handlers stay light, and a long list renders only what's in view ([§16](#16-performance)).
 - [ ] **Checks.** `bun run validate` passes.

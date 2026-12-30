@@ -1,6 +1,6 @@
 # Plugin conventions
 
-How a better-api plugin is laid out and written, whichever repository it lives in. better-api's own plugins are the reference: admin-plugin and organization-plugin follow every rule here, and admin-plugin's files are the examples below. The `plugin-writing` skill is the procedure that applies these rules: load it before adding or changing anything in a plugin's package.
+How a better-api plugin is laid out and written, whichever repository it lives in. better-api's own plugins are the reference: admin-plugin and organization-plugin follow every rule here, and admin-plugin's files are the examples below. The `plugin-writing` skill is the procedure that applies these rules.
 
 `<name>` is the plugin's name in kebab-case, as in its package and paths (`<name>-plugin`), and in camelCase in code (`<name>Plugin`); `<Name>` is the same name in PascalCase, and `<NAME>` in SCREAMING_SNAKE_CASE.
 
@@ -38,8 +38,8 @@ A plugin is a package of its own, `<name>-plugin` under its owner's npm scope, a
 | `./access` | The statements and the roles, when the plugin has roles | Both |
 | `./constants` | The fixed values, when the browser needs them | Both |
 
-- Each subpath leads with the repository's source condition, `@<name>/source`, pointing at its file in `src/`, as better-api's packages lead with `@betterapi/source`. Then come `types` and `default`, pointing at the build in `dist/`. An importer that turns the condition on, such as an app's dev server, loads the source. One that doesn't, such as a test, the typecheck or an installed copy, loads the build: build it after a change. The plugin's own code and tests import its files by relative path.
-- A subpath the browser loads imports no server code, no database adapter and no Node built-in at runtime. `import type` from anywhere is fine, since it's erased.
+- Each subpath leads with the repository's source condition, `@<name>/source`, pointing at its file in `src/`, as better-api's packages lead with `@betterapi/source`. Then come `types` and `default`, pointing at the build in `dist/`. An importer that turns the condition on, such as an app's dev server, loads the source. One that doesn't, such as a test, the typecheck or an installed copy, loads the build. The plugin's own code and tests import its files by relative path.
+- A subpath the browser loads imports no server code and no database adapter at runtime. `import type` from anywhere is fine, since it's erased.
 - `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` and its fetch stack into every server bundle. A comment at its top says so.
 
 ## 2. The layout
@@ -126,7 +126,7 @@ export const admin = adminPlugin;
 ## 4. Options
 
 - **`AdminOptions`**, in `types/options.ts`, holds only what varies by deployment: `basePath`, `schema`, `rateLimit`, the app's callbacks, and the plugin's settings.
-  - Every key is optional, with an explicit `| undefined`, and has its TSDoc, its `@defaultValue` included ([docs-writing.md](docs-writing.md) §4).
+  - Every key is optional, with an explicit `| undefined`, and has its TSDoc ([docs-writing.md](docs-writing.md) §4).
   - A duration is in seconds, named `…ExpiresIn` or `…Duration`. A callback is named for what it does: `sendInvitationEmail`, not `onInvite`.
   - A feature with settings of its own is a group, `{ enabled, … }`, as organization's `teams` is.
   - `schema` is `InferOptionSchema<AdminBaseSchema>`: the app renames models and fields and adds its own through it.
@@ -146,7 +146,7 @@ export const admin = adminPlugin;
 ## 6. Constants, errors and schema
 
 - **`constants.ts`** holds every fixed value: a default (`DEFAULT_ADMIN_BASE_PATH`), a limit (`MAX_REMOVE_USERS`), a list (`ADMIN_PROTECTED_USER_FIELDS`). Each has a doc comment that says what it's for and its unit ("in seconds"). Served as `./constants`, it imports nothing.
-- **`error-codes.ts`** exports `ADMIN_ERROR_CODES = defineErrorCodes({ … })` from `@betterapi/core/utils/define-error-codes`, and its type. It's served as `./errors` and imports nothing else.
+- **`error-codes.ts`** exports `ADMIN_ERROR_CODES = defineErrorCodes({ … })` from `@betterapi/core/utils/define-error-codes`, and its type. It's served as `./errors`.
   - A code is SCREAMING_SNAKE_CASE, named for the condition. Its message is a short sentence.
   - A refusal is thrown as `APIError.from("NOT_FOUND", ADMIN_ERROR_CODES.X)`, never with a message string of its own.
   - A refusal another plugin already names uses that plugin's code, as admin's `update-user` throws `AUTH_ERROR_CODES.USER_NOT_FOUND`.
@@ -165,7 +165,7 @@ export const admin = adminPlugin;
 - **Nothing to check.** Without the activity plugin the call does nothing, so the route never checks for it. It never passes the actor, which the recorder reads from the session.
 - **One entry per record changed.** `users-remove` records one per user. An endpoint that changes only a session's preference (`set-active`) records nothing.
 - **What an entry holds.** A target's `label` is what the record showed then (an email, a name, a slug). `metadata` holds facts, such as the roles from and to or the fields changed, never a secret or a field's full old value.
-- **After the commit.** Cookies are set and emails sent only after `runWithTransaction` returns, so a change that rolls back sends nothing. A fail-closed action whose entry can't be written rolls back this way (`ACTIVITY_NOT_RECORDED`).
+- **After the commit.** Cookies are set and emails sent only once the transaction commits, so a change that rolls back sends nothing: after `runWithTransaction` returns, or queued inside it with core's `queueAfterTransactionHook`. A fail-closed action whose entry can't be written rolls back this way (`ACTIVITY_NOT_RECORDED`).
 
 ## 8. Access
 
@@ -187,13 +187,13 @@ export const admin = adminPlugin;
 - **Another plugin's records** are read and written through that plugin's adapter, such as `getAuthAdapter(ctx)` or `getOrgAdapter`, never from its tables.
 - **Request-scoped accessors** go in `hooks/` once several routes need the same one ([§2](#2-the-layout)).
 - **Database hooks** come from `createDatabaseHooks(adminOptions)`, which closes over the resolved options.
-- **Server functions for other plugins.** What another plugin calls server-side is a function that takes the endpoint's context, in `server/`, exported from the root: vault's `createVaultSecrets(ctx)`. Something several plugins share belongs in better-api's core, served as a core subpath, as `@betterapi/core/storage` is. Outside better-api's repository, that's a change upstream, never a copy.
+- **Server functions for other plugins.** What another plugin calls server-side ([§2](#2-the-layout)) takes the endpoint's context. Something several plugins share belongs in better-api's core, served as a core subpath, as `@betterapi/core/storage` is. Outside better-api's repository, that's a change upstream.
 
 ## 10. Endpoints
 
 ### The endpoint creator
 
-- **`api/create-endpoint.ts`** exports one creator, `createAdminEndpoint`, from core's `defineEndpointCreator<Context>("admin")` (`@betterapi/core/api`). Every route of the plugin is built with it. It takes what `createAPIEndpoint` takes, a path, options and a handler, types the handler's `ctx.context` as `Context`, and gives the endpoint the plugin's impersonation scopes. `Context` is `AuthRequestContext<APIOptions, AdminSessionData<APIOptions>>` for a plugin whose endpoints have a session.
+- **`api/create-endpoint.ts`** exports one creator, `createAdminEndpoint`, from core's `defineEndpointCreator<Context>("admin")` (`@betterapi/core/api`). It takes what `createAPIEndpoint` takes, a path, options and a handler, types the handler's `ctx.context` as `Context`, and gives the endpoint the plugin's impersonation scopes. `Context` is `AuthRequestContext<APIOptions, AdminSessionData<APIOptions>>` for a plugin whose endpoints have a session.
 - **`body`, `query` and `metadata.openapi` are values or functions.** Give one as a function of the API's options, `(apiOptions) => …`, when it's built from the API's models: a body from `buildUpdateUserValidator(getResolvedDBSchema(apiOptions))`, a list query, a response documented with `buildOpenAPISchema(apiOptions, …)`. Give it as a plain value otherwise. Each API the endpoint is registered in calls the function once, as it starts, so two APIs can share one plugin instance with different fields. The function returns a schema, and never throws for a model the options lack, since the CLI builds endpoints from the plugins it's given alone.
 - **Only core resolves them.** An endpoint called with its `body` or `query` still a function throws an `APIConfigError` instead of skipping validation, and so does a function that returns no schema, as the API starts. A test that reads a route's schema calls `resolveEndpoint(endpoint, apiOptions)` from `@betterapi/core/utils`.
 - **`Options`, the API's options as a type.** A route whose body, query, response or session contains a type that depends on the API's options takes a type parameter `Options extends APIOptions = APIOptions`, after `PluginOptions` when it has one: a model the app can extend, such as `InferAdminUserOutput<Options>`, or a body built from the schema. It's a type only, with no argument beside it. A route whose types don't change with the API's options has no `Options`, as storage's `object-delete.ts`, which answers `{ success: true }`.
@@ -217,7 +217,6 @@ export const admin = adminPlugin;
   - **A nested entity keeps its outer noun first:** `/organization/add-team-member` is `team-member-add.ts`.
   - **A qualifier trails the action,** which keeps one entity's files together: `/organization/list-user-invitations` is `invitations-list-user.ts`, `/organization/get-active-member` is `member-get-active.ts`.
   - **Supply the entity when the path has none:** `/admin/set-role` is `user-set-role.ts`, `/admin/stop-impersonating` is `user-impersonate-stop.ts`. An endpoint with no entity at all takes one that names its check: `has-permission` is `permission-check.ts` in organization, which also keeps it apart from the `has-permission.ts` helper.
-  - **A colocated test takes its route file's name:** `user-set-role.ts` is tested by `user-set-role.test.ts`, never `set-role.test.ts`.
 - **The rule renames files only.** The exported function keeps its verb-first camelCase name, which stays the endpoint key (`invitations-list-user.ts` exports `listUserInvitations`), and the registered path is untouched. A rename is never a breaking change to the client.
 - **A doc that maps endpoints to route files** changes in the same commit.
 - **Its shape,** abridged from admin's `user-update.ts`:
@@ -268,16 +267,16 @@ export const admin = adminPlugin;
   ```
 
 - **It's a function of the plugin's options,** `(adminOptions) => createAdminEndpoint(…)`, which its body, documentation and handler read. A route that reads no options takes none: `impersonateUser()`.
-- **Its doc comment** opens with the method and the full path, then says what it does, the permissions it requires, what it refuses and its edge cases.
+- **Its doc comment** opens with the method and the full path, then says what it does, the permissions it requires unless a policy holds them, what it refuses and its edge cases.
 - **Its OpenAPI metadata** comes from `createOpenAPIBuilder()`: `operationId` is the endpoint key, the summary and description follow [docs-writing.md](docs-writing.md) §4, and a response that holds a model takes its schema from `buildOpenAPISchema(apiOptions, { model, action: "output" })`.
-- **Its handler** runs in this order: the guards and the loads they need, the writes and their activity inside one `runWithTransaction`, then the response. An email or a cookie goes only after the transaction commits ([§7](#7-activity)).
+- **Its handler** runs in this order: the guards and the loads they need, the writes and their activity inside one `runWithTransaction`, what waits for the commit ([§7](#7-activity)), then the response.
 - **Its response** is an object keyed by what it returns, `{ user }` or `{ users, total }`, each record passed through `utils/parsers.ts` so a `returned: false` field never leaves the API.
 
 ### Steps and helpers
 
 - **A long handler is a list of named steps,** in `api/routes/helpers/<route-file>-steps.ts`: functions named for what they do, each with its JSDoc, which the handler calls in order. Admin's `user-create-steps.ts` and organization's `invitation-create-steps.ts` show it.
 - **A check or a read several routes share** is a helper named for what it does, in `api/routes/helpers/<concept>.ts`: organization's `member-query.ts`, `role-lookup.ts`, `invitation-ownership.ts`.
-- **A single-use request schema** stays in the one route file that uses it. A body derived from the schema is a validator ([§11](#11-validators-and-types)).
+- **A single-use request schema** stays in the one route file that uses it, unless it's derived from the schema ([§11](#11-validators-and-types)).
 
 ### The route index
 
@@ -342,39 +341,38 @@ A plugin whose types never depend on the API's options needs none of this.
 
 `client.ts` exports `adminClientPlugin(options?)`, built with `defineClientPlugin` from `@betterapi/client`:
 
-- `id` is the plugin's id.
 - `pathMethods` names the method of each endpoint whose call doesn't say it, under the configured `basePath`. A call without a body is sent as a GET and one with a body as a POST, so the map lists the GETs that take a query, such as `/list-users`, and the POSTs that take no body, such as `/stop-impersonating`.
 - `getActions` holds only helpers that answer without calling the server, such as `checkRolePermission`.
 - `$ERROR_CODES` is `ADMIN_ERROR_CODES`, which `client.ts` also re-exports.
 
-Its options, `AdminClientOptions`, mirror the server options the client needs, `basePath` first, each with its TSDoc. Its alias, `adminClient`, sits beside it. It imports `@betterapi/client`, the error codes, the access statements, and the types, type-only.
+Its options, `AdminClientOptions`, mirror the server options the client needs, `basePath` first, each with its TSDoc. It imports `@betterapi/client`, the error codes, the access statements, and the types, type-only.
 
 ## 14. Tests
 
-Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`. A route that takes `Options` has a type test ([§10](#10-endpoints)), and each boundary the plugin guards has its security tests ([§2](#2-the-layout)).
+Tests follow [testing.md](testing.md): §2 names their files, and §4 holds the plugin's test instance in `src/test-utils/`. Each boundary the plugin guards has its security tests ([§2](#2-the-layout)).
 
 ## 15. Adding an endpoint
 
-1. **Its route,** in `api/routes/<entity>-<action>.ts`, named from its path, with an `Options` type parameter when its input or response depends on the API's options ([§10](#10-endpoints)).
-2. **Its validator,** in `validators/<route-file>.ts`, when its body comes from the schema ([§11](#11-validators-and-types)).
-3. **Its types,** in `types/<resource>-endpoints.ts`, with their type test.
-4. **Its endpoint key,** in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method ([§13](#13-the-client-plugin)).
+1. **Its route,** with `Options` when its types depend on the API's options ([§10](#10-endpoints)).
+2. **Its validator,** when its body comes from the schema ([§11](#validators)).
+3. **Its types,** with their type test ([§11](#types)).
+4. **Its endpoint key,** in `createEndpoints` ([§10](#the-route-index)), and in `pathMethods` when its call doesn't say its method ([§13](#13-the-client-plugin)).
 5. **Its permission,** when it needs a new one: the statement in `access/statement.ts`, and the built-in roles that grant it.
-6. **Its error codes,** in `error-codes.ts`, when it refuses with a new one.
-7. **Its activity action,** in `activity.ts`, when it changes data ([§7](#7-activity)).
-8. **Its words:** the route's doc comment, its OpenAPI metadata and the TSDoc of its types ([docs-writing.md](docs-writing.md) §4).
+6. **Its error codes,** when it refuses with a new one ([§6](#6-constants-errors-and-schema)).
+7. **Its activity action,** when it changes data ([§7](#7-activity)).
+8. **Its words:** its doc comment, OpenAPI metadata and TSDoc ([docs-writing.md](docs-writing.md) §4).
 9. **Its tests** ([testing.md](testing.md)), and its place in the docs, when the repository has a docs site.
 
 ## 16. Before it ships
 
-- [ ] **Layout.** Each file is in the folder this file names, named for its resource ([§2](#2-the-layout)).
-- [ ] **One endpoint per file,** named from its path, keyed in `createEndpoints` ([§10](#10-endpoints)).
+- [ ] **Layout.** Each file's folder and name ([§2](#2-the-layout)).
+- [ ] **One endpoint per file,** its name and its key ([§10](#10-endpoints)).
 - [ ] **Permission through a guard,** with the plugin's error code, and no role compared inline ([§8](#8-access)).
-- [ ] **Data through the adapter.** No route reads a table, its own plugin's or another's ([§9](#9-data)).
-- [ ] **Writes in one transaction,** with their activity, and no email or cookie before the commit ([§7](#7-activity)).
-- [ ] **Browser subpaths stay browser-safe,** and the server entry doesn't re-export the client ([§1](#1-the-package)).
+- [ ] **Data through the adapter** ([§9](#9-data)).
+- [ ] **Writes in one transaction,** with their activity, and what waits for the commit ([§7](#7-activity)).
+- [ ] **Browser subpaths and the server entry** kept apart ([§1](#1-the-package)).
 - [ ] **Impersonation scopes.** An endpoint that only reads but is sent as a POST declares its read scope ([§10](#10-endpoints)).
-- [ ] **Types from the app.** An endpoint whose input or response depends on the API's options takes `Options`, declares its handler's return type and has its type test ([§10](#the-endpoint-creator), [§11](#11-validators-and-types)).
-- [ ] **Typed for the app.** When a route takes `Options`, the plugin's interface declares `$apiOptions`, and its type test names what `UntypedPluginEndpointKeys` lists ([§10](#the-route-index)).
-- [ ] **Words.** Its TSDoc and OpenAPI metadata follow [docs-writing.md](docs-writing.md) §4.
+- [ ] **Types from the app:** `Options`, the handler's return type and the type test ([§10](#the-endpoint-creator), [§11](#11-validators-and-types)).
+- [ ] **Typed for the app,** when a route takes `Options` ([§10](#the-route-index)).
+- [ ] **Words.** TSDoc and OpenAPI metadata ([docs-writing.md](docs-writing.md) §4).
 - [ ] **Checks.** The package's tests, lint, typecheck and build pass, through `bun run validate` where the repository has it.

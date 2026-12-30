@@ -1,6 +1,6 @@
 # State machines
 
-How business logic with steps is written: as a state machine, in XState 5, with a drawing made from its code. Read it before adding or changing anything that has states: a record's lifecycle, or a flow that waits, retries or goes offline. The examples use a product named `shop`, with an `Order` record.
+How business logic with steps is written: as a state machine, in XState 5, with a drawing made from its code. The examples use a product named `shop`, with an `Order` record.
 
 **Why.** A machine puts in one place what is allowed when, by name, so a state nobody thought of has nowhere to hide. The user reviews the business logic from its drawing, without reading code.
 
@@ -18,7 +18,7 @@ How business logic with steps is written: as a state machine, in XState 5, with 
 
 | The logic | Write it as |
 | --- | --- |
-| A record that moves through steps: an order, an invitation, a payment | A machine in the plugin's `domain/<resource>-machine.ts` ([§2](#2-a-records-machine)). It decides, and never runs |
+| A record that moves through steps: an order, an invitation, a payment | A machine in the plugin's `domain/<resource>-machine.ts` ([§2](#2-a-records-machine)) |
 | A flow that goes on by itself: a queue that sends and retries, an upload, a wizard whose steps depend on answers | A machine in the UI package's `src/lib/<flow>-machine.ts`, which a component runs ([§4](#4-a-flow-that-runs)) |
 | Several records with the same life, as SPEC §5.0's entries have | One machine they share. A type with steps of its own gets its own |
 | A calculation, a format, an order of things | A plain function |
@@ -302,7 +302,7 @@ Each machine has a page, `docs/state-machines/<name>.md`, two pages at most, wri
 1. the drawing, in the `mermaid` block the script writes, with a link to the `.mmd`;
 2. a table of the states: what can be done in each, and what can't and why;
 3. how a rule is changed;
-4. what this machine doesn't prevent.
+4. what this machine doesn't prevent ([§7](#7-what-a-machine-doesnt-prevent)), so nobody relies on it for that.
 
 **The user reviews the drawing** of each new machine, and of each one whose rules a round changes. Hand it over as a picture, and look at it yourself first: an arrow that seems to leave the wrong box misleads whoever reviews it. Render it with any Mermaid renderer on this computer, kept out of the repository's dependencies.
 
@@ -344,8 +344,6 @@ test("every event in every state has an answer, and moves to what its operation 
 
 ## 7. What a machine doesn't prevent
 
-Say this in its page too, so nobody relies on it for these:
-
 | Mistake | What prevents it |
 | --- | --- |
 | A rule that's written wrong or forgotten | The user's review of the drawing, and a test per refusal |
@@ -356,9 +354,9 @@ Say this in its page too, so nobody relies on it for these:
 
 ## 8. Before it ships
 
-- [ ] **It's a machine** where [§1](#1-what-gets-a-machine) says so, and no table, `switch` or pair of booleans decides the same beside it.
-- [ ] **Every state answers every event,** each refusal with its code, and the guards' names read as plain sentences in the drawing.
-- [ ] **One reader, one place to ask.** `rg` finds no other code that works the state out from the record's dates or status.
+- [ ] **It's a machine** where [§1](#1-what-gets-a-machine) says so, and nothing else decides the same beside it.
+- [ ] **Every state answers every event,** with refusals' codes and guards' names ([§2](#2-a-records-machine)).
+- [ ] **One reader, one place to ask** ([§2](#2-a-records-machine), [§3](#3-asking-it)). `rg` finds no other.
 - [ ] **Asked in the transaction** that writes, against the `version` that was read or under a lock.
 - [ ] **Tested:** every state with every event, each refusal, and two at once where it must happen once.
 - [ ] **Drawn and looked at.** `bun run draw-machines --check` passes, the page is up to date, and the hand-over shows the user the picture.

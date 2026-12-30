@@ -94,6 +94,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 │   └── <app>-ui-example/               a showcase, a workspace depending on both packages
 │                                       (if example app)
 ├── docs/, docs-examples/, landing/     the docs site (if docs site)
+├── suites/                             what the plugin's suites check in every product: copied by the skill
 └── scripts/                            the workspace scripts: copied by the skill, wired in by Phase 0
 ```
 
@@ -109,7 +110,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 
 ## 3. Dependency rules (spec §9.3)
 
-**Between packages.** Biome's `noRestrictedImports` and a dependency-graph check in `validate` both fail on any import this table forbids:
+**Between packages.** `deps:check`, in `validate`, fails on any import this table forbids:
 
 | Package | May import | Must not import |
 | --- | --- | --- |
@@ -145,6 +146,8 @@ Any folder may also `import type` from `types/`, whatever its row says. A type-o
 | `client.ts` | `@betterapi/client`, `constants`, `error-codes.ts`, `access/`, and the types (type-only) |
 | `plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts` | Everything |
 | `suites/`, `test-utils/` | Everything, and the building blocks' test helpers. Only tests import them. |
+
+**Inside `<app>-ui`.** The folders run `types/`, `locales/`, `lib/`, `providers/`, `hooks/`, `components/shared/`, then the component folders. Each imports only what's before it, except that a component folder may import another to render it. The spec names any other exception.
 
 **Module layers.** List them in the spec, lowest first. To place each module ([§4](#4-shared-record-rules-spec-50) defines registers and entries):
 1. Registers that others refer to go at the bottom: tenant settings, catalogs, staff, then customers and the main subject (members, projects, orders…).
@@ -276,7 +279,8 @@ The operation catalog goes in spec §9.6. Everything else here, including the ge
 - the **security matrix**: every operation against another tenant, another customer *(if portal)*, a missing permission, read-only and a used-up allowance *(if billing)*;
 - *(if platform admin)* in the security matrix, an impersonated session against the special capability, and an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes;
 - the **lifecycle matrix**: every operation in every state of each machine ([spec §5.0](#4-shared-record-rules-spec-50)), through the endpoints, so an operation that doesn't ask its machine fails;
-- the **agreement test**: `get-<app>-access` agrees with what the endpoints decide, for every role.
+- the **agreement test**: `get-<app>-access` agrees with what the endpoints decide, for every role;
+- the four built on the shared `suites/` at the root, which the skill copies: the **recorded writes** *(if audit)*, the **customers' ids** *(if portal)*, the **rate limits** and the **allowances** *(if billing)*.
 
 **`get-<app>-access`** returns the operations a member may perform right now, plus the allowances and the access mode *(if billing)*. The UI's `can(operation)` is a lookup in it, so the UI never works out a rule again.
 

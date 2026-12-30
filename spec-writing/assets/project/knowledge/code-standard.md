@@ -12,19 +12,20 @@ How every file is written: the plugin, the UI package, the host app, tests, the 
 
 ## 1. Style
 
-- **Biome 2 formats every file,** given exact paths, never a folder: `recommended`, with `style.useImportType: "error"`, two-space indents and double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
+- **Biome 2 formats every file,** given exact paths, never a folder, which would rewrite files you didn't touch: `recommended`, with `style.useImportType: "error"`, two-space indents and double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
+- **No lint rule is switched off for old code.** Fix what it finds. Never run `oxlint --suppress-all`, whatever oxlint's message says.
 - **`tsconfig.base.json` is `strict`,** with `verbatimModuleSyntax` (import types with `import type`) and `noUncheckedIndexedAccess`.
 - **TSDoc on every export, JSDoc on every other function,** written to [docs-writing.md](docs-writing.md) §4.
 - **Never write markup or a URL from a string.** No `innerHTML` or `dangerouslySetInnerHTML`, and no `href` or `src` built from text the product didn't write ([security-practices.md](security-practices.md) §3).
 
 ## 2. Structure
 
-- **One job per module.** One endpoint, one component a caller renders alone, one concern per file. Split a module rather than let it grow: past about 500 lines, or earlier when it holds two ideas, since a long file costs context every time it's read.
+- **One job per module.** One endpoint, one component a caller renders alone, one concern per file. Split a module that holds two ideas, however short it is.
 - **A barrel (`index.ts`) only at a public boundary:** a package's entry point, a subpath export, a component's folder. Sibling files import each other directly.
 - **Reuse before you write.** Look first in the building blocks ([ui-writing.md](ui-writing.md) §1, [plugin-writing.md](plugin-writing.md)), then in this repository's shared code: `constants.ts`, `domain/` and `utils/` in the plugin; `src/lib`, `src/hooks` and `components/shared/` in the UI. Logic two places need moves to one shared module in the same change.
-- **Missing functionality goes where it belongs.** A gap in a building block goes upstream, as one of SPEC §13.3's dependencies, never as a copy or a workaround here. A piece only this product needs is built once, in the layer [architecture.md](architecture.md) names, general enough for its second caller.
+- **Missing functionality goes where it belongs.** A gap in a building block goes upstream (`AGENTS.md`, Dependencies). A piece only this product needs is built once, in the layer [architecture.md](architecture.md) names, general enough for its second caller.
 - **Side effects at the edges.** Decisions are pure functions with plain inputs, in `domain/` where the browser needs them too. Handlers, hooks, adapters and effects call them.
-- **Logic with steps is a state machine,** in XState 5, with a drawing the user reviews ([state-machines.md](state-machines.md)). Never two booleans or dates that must agree, nor a `switch` over a status.
+- **Logic with steps is a state machine** ([state-machines.md](state-machines.md) §1).
 - **No dead code:** no commented-out code, unused exports, unread translation keys, leftover probes or `console.log`.
 - **No dependency without a reason.** Write a helper before adding a package; dev tooling is fine. A vendor SDK is the host app's, and reaches the plugin as a callback.
 
@@ -48,9 +49,9 @@ Most code needs none. TSDoc and JSDoc are documentation, and [docs-writing.md](d
 
 ## 4. Types
 
-- **Precise types that infer well;** no `any`. `unknown` and narrowing at a boundary are fine.
+- **Precise types that infer well.** `unknown` and narrowing at a boundary are fine.
 - **Types from their one source.** A body's type is its validator's, a record's comes from the schema, an operation's name from the policies, an error code from `error-codes.ts`. Never write the same shape twice by hand.
-- **`!` and casts only with a reason** the code makes obvious, or a comment. No `as any` and no `as never`; a cast at a typed boundary says why.
+- **Casts only with a reason** the code makes obvious, or a comment; one at a typed boundary says why.
 - **No return type the compiler infers,** unless a public type must be named.
 - **No `Required<…>` on option types that grow:** each new option would break every caller.
 
@@ -69,7 +70,7 @@ Every structural choice answers one question: **should these pieces change toget
 **Needless links,** pieces tied together that change for different reasons:
 
 - A module that reads a higher layer, or a `utils/` service that imports `adapter/`: a composed read, a workflow or a port does the job ([architecture.md](architecture.md#inside-the-plugin)).
-- A component tied to a router: links go through `PageLink` and `useOpenPage()`.
+- A component tied to a router ([ui-writing.md](ui-writing.md) §5).
 - A flag only one caller understands (`{ forAdminPage: true }`), or a prop per variation where a replaceable part would do.
 
 **Surplus,** pieces with no reason of their own: a renaming wrapper, a prop no app sets, a plugin option no deployment varies (a constant or a `<tenant>` setting does), an option kept for one test, a stored value that can be derived, state an effect keeps in step.
@@ -83,14 +84,14 @@ An `if` on one role, `<tenant>`, locale or layout, a magic number, a fixed wait,
 1. List them all before changing anything.
 2. Redesign as if today's requirements were known from the start; look for one fix behind several problems.
 3. Fix, remove what the fix makes unnecessary, and search for the old names.
-4. A tangle whose fix needs the user's decision goes in `BACKLOG.md` (`AGENTS.md`, Backlog); a gap in a building block, upstream, as one of SPEC §13.3's dependencies.
+4. A tangle whose fix needs the user's decision or that's a gap in a building block goes where `AGENTS.md` says (Backlog, Dependencies).
 
 ## 6. Before it ships
 
 Read the whole diff as a strict reviewer would:
 
-- [ ] **Clean.** Clear names, one job per function and file, nothing written twice, nothing dead, no stray `any` or unexplained cast, as few special cases as possible.
+- [ ] **Clean.** Clear names, one job per function and file, nothing written twice, nothing dead, no unexplained cast, as few special cases as possible.
 - [ ] **Placed.** Each piece is in the layer and folder [architecture.md](architecture.md) names, and its imports go downward.
-- [ ] **Its own checklist:** [plugin-writing.md](plugin-writing.md) §16 and [architecture.md](architecture.md#before-the-plugin-ships)'s for the plugin, [ui-writing.md](ui-writing.md) §18 for a component, [testing.md](testing.md) §9 for tests, [docs-writing.md](docs-writing.md) §8 for docs, [docs-site.md](docs-site.md) §7 for a docs page, and [security-practices.md](security-practices.md) §5 for a change on a boundary.
+- [ ] **Its own checklist:** [plugin-writing.md](plugin-writing.md) §16 and [architecture.md](architecture.md#before-the-plugin-ships)'s for the plugin, [ui-writing.md](ui-writing.md) §18 for a component, [ui-design.md](ui-design.md) §8 for a screen, [ui-copy.md](ui-copy.md) §8 for its words, [landing-page.md](landing-page.md) §9 for the landing page, [testing.md](testing.md) §9 for tests, [docs-writing.md](docs-writing.md) §8 for docs, [docs-site.md](docs-site.md) §7 for a docs page, and [security-practices.md](security-practices.md) §5 for a change on a boundary.
 - [ ] **Behavior** is unchanged apart from what the task changes and the bugs it fixes.
 - [ ] **Checks.** `bun run validate` passes, `deps:check` among it.

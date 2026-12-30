@@ -40,16 +40,16 @@ For every behavior the page states or you change, read the exported types, the i
 
 - **Access comes from the policies,** never from a route or a page: who may call an operation is its policy's requirement (`knowledge/architecture.md`, Policies and access).
 - **A component built on a kit's** takes much of its behavior from the kit's component: check the kit's types for a prop the product passes through, not only the product's own.
-- **An environment variable** is checked against what the host app reads, so `configuration.md` lists every one and only those (§7).
-- **A command** is checked against the `package.json` or the CLI's help it comes from (§6).
+- **An environment variable** is checked against what the host app reads (§7).
+- **A command** is checked as §6 says.
 
 ## 3. Write it
 
 Apply the guide to the requested scope. The parts that look wrong when missed:
 
-- **The API reference is the TSDoc.** A prop's or an option's description, its default (`@defaultValue`) and the error codes a call fails with change in the source, and the generated tables follow (§4).
-- **Summaries are short:** one sentence of 12 words or fewer, a component's of 10 to 12, starting with a verb in the present tense where §4 asks for one.
-- **A renamed or removed export** gets §5's deprecation: its replacement and the version.
+- **The API reference is the TSDoc:** a fix goes in the source, and the generated tables follow (§4).
+- **Summaries are short** (§4, Summaries).
+- **A renamed or removed export** gets §5's deprecation.
 - **A change to deploying, configuring or running the app** reaches `apps/<app>-app/docs/` in the same commit (§7).
 - **A component page follows docs-site.md §3's layout,** like shadcn/ui's: the top example with its code, Usage (the imports and the least JSX, no prose), Composition, one `##` per example with its preview and code, Accessibility, API reference, Related. A sentence or two per section, since readers skim.
 - **With a docs site, a page's text and its previews are one change.** Each preview is in `DOCS_COMPONENTS`, named `<App><Page><Section>Demo`, with its code in a `PreviewCode` and the sentence before it saying what to try (docs-site.md §5).
@@ -81,9 +81,8 @@ Reread the changed section, page or doc as its reader would: a developer skimmin
 
 - Can the reader do the task from this page alone?
 - Is every sentence true of the code you read in step 2?
-- Is anything explained here that a linked page, or a building block's docs, already explains?
 - Does every heading still match the links that point at it?
 
 ## 6. Unslop
 
-Run `unslop` on the diff before every commit, and commit only once it finds nothing.
+Run `unslop` on the diff, as `AGENTS.md`'s Workflow says.

@@ -79,8 +79,8 @@ Each language is written, not converted. The reader should never suspect the pro
 Users don't know which screens come from a kit, so the kits' words meet the same bar.
 
 - **Read them on the screen,** in every language the product offers.
-- **A word that's right for a kit and wrong for this product,** such as "Organization" where the product says "Clinic", is changed through the component's props and children, never by writing keys into its namespace ([ui-writing.md](ui-writing.md) §12).
-- **A sentence that's clumsy in any product,** a word no prop reaches, or a language the kit lacks is fixed in the kit, as one of SPEC §13.3's dependencies.
+- **A word that's right for a kit and wrong for this product,** such as "Organization" where the product says "Clinic", is changed as [ui-writing.md](ui-writing.md) §1 says.
+- **A sentence that's clumsy in any product,** a word nothing there reaches, or a language the kit lacks is fixed in the kit, as one of SPEC §13.3's dependencies.
 
 ## 7. Read it as a user
 
@@ -93,11 +93,11 @@ Read the words where they show, in the screenshots `bun run screens` takes ([ui-
 
 ## 8. Before it ships
 
-- [ ] **Natural:** each sentence is one a person would say.
-- [ ] **Specific:** each button names what it does, and each message what happened.
-- [ ] **Useful errors:** each says what happened and what to do next.
+- [ ] **Natural** when said aloud ([§1](#1-the-voice)).
+- [ ] **Specific** buttons and messages ([§1](#1-the-voice), [§2](#2-each-kind-of-text)).
+- [ ] **Useful errors** ([§2](#2-each-kind-of-text)).
 - [ ] **Nothing from [§3](#3-what-never-appears).**
-- [ ] **One name per thing,** as the glossary has it, on every screen and in every email.
-- [ ] **Every language** written from the meaning, in its register, and read on its own.
-- [ ] **The kits' words** on the screens touched were read, and fixed where they fell short.
-- [ ] **Unread languages** are in `BACKLOG.md` until a native speaker has read them.
+- [ ] **One name per thing,** as the glossary has it ([§4](#4-the-glossary)).
+- [ ] **Every language** written, not converted, and read on its own ([§5](#5-other-languages)).
+- [ ] **The kits' words** on the screens touched ([§6](#6-the-kits-words)).
+- [ ] **Unread languages** in `BACKLOG.md` ([§5](#5-other-languages)).

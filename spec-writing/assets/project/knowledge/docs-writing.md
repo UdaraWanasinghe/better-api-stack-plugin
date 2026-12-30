@@ -261,14 +261,13 @@ When there's no direct replacement, say how to get the same result. Keep the ent
 
 - **A file is a set of tasks.** Each task says in one line what it's for, what the operator needs before starting, the numbered steps, and how to check it worked, with the expected result. What to do when a step fails sits beside that step.
 - **Configuration is complete.** The table lists every variable the app reads, and only those. A variable added to the code is added to the table in the same commit.
-- **No real secrets.** A secret's example value is a placeholder, such as `<your-signing-secret>`, and an address is at `example.com`.
-- **Commands are labeled** with who runs them ([§6](#6-commands)).
+- **No real secrets.** A secret's example value is a placeholder, such as `<your-signing-secret>`.
 
 ## 8. Before it ships
 
-- [ ] **Writing.** A sentence or two per section, with nothing its code or a linked page already says, short sentences, "you" for the reader and "users" for theirs, sentence-case headings, and the words of the word list ([§1](#1-voice-and-tone) to [§3](#3-formatting-and-typography)).
-- [ ] **TSDoc.** Every export, prop, option and endpoint documented to [§4](#4-the-api-reference-and-tsdoc)'s rules, defaults in `@defaultValue`, error codes in the description, each locale key with its comment, and anything exported that apps don't use tagged `@internal`.
-- [ ] **Deprecations.** Each names its replacement and its version ([§5](#5-deprecations)).
-- [ ] **Commands.** Each labeled with who runs it, and checked against the `package.json` or the CLI's help ([§6](#6-commands)).
-- [ ] **Host app's docs.** A change to deploying, configuring or running the app is in `apps/<app>-app/docs/` in the same commit, and every environment variable is in `configuration.md` ([§7](#7-the-host-apps-docs)).
+- [ ] **Writing.** Short, with nothing its code or a linked page already says, "you" and "users", headings in sentence case, and the word list ([§1](#1-voice-and-tone) to [§3](#3-formatting-and-typography)).
+- [ ] **TSDoc.** Exports, props, options, endpoints and locale keys, with defaults, error codes and `@internal` ([§4](#4-the-api-reference-and-tsdoc)).
+- [ ] **Deprecations.** Replacement and version ([§5](#5-deprecations)).
+- [ ] **Commands.** Labeled and checked ([§6](#6-commands)).
+- [ ] **Host app's docs.** A change to deploying, configuring or running the app is in `apps/<app>-app/docs/` in the same commit ([§7](#7-the-host-apps-docs)).
 - [ ] **Checks.** `bun run validate` passes.

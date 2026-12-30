@@ -86,10 +86,8 @@ Use the running app, as each role the round serves, from signing in to the task 
 
 - **Designed by a professional:** each screen passes [ui-design.md](ui-design.md) §8 on its screenshots, and suits its users, its task and SPEC §9's direction.
 - **Easy to understand with little effort.** For each screen, ask what the user must read, remember, compare or decide:
-  - someone new says what it's for and what to do next within five seconds;
   - nothing has to be remembered from another screen, or worked out when the app could work it out;
-  - a choice has a sensible default, and options few people need are a step away;
-  - familiar things look and behave as they do in other software ([ui-writing.md](ui-writing.md) §10).
+  - the choices and conventions of [ui-writing.md](ui-writing.md) §10's Laws of UX hold.
 - **Whatever takes effort without helping the task is removed,** not explained with more text.
 
 ## 6. The speed
@@ -106,19 +104,19 @@ Record the numbers. A page that misses a target is a finding, with its cause.
 
 Read every text the round adds or changes on the screen, in every language, and check it against [ui-copy.md](ui-copy.md) §8.
 
-- **Natural, professional and easy to understand.** Each sentence is one a person who does this work would say. One that's stiff, vague, padded or cheerful for no reason is rewritten.
-- **A translation says what's meant,** in the words people use in that language, not what the English sentence says word for word. Read each language alone, then compare it with the English for meaning only: nothing lost, added or turned around.
+- **Natural, professional and easy to understand.** A sentence that's stiff, vague, padded or cheerful for no reason is rewritten.
+- **A translation says what's meant** ([ui-copy.md](ui-copy.md) §5). Once you've read it alone, compare it with the English for meaning only: nothing lost, added or turned around.
 - **Complete:** no missing key, no language left in English, and the right plurals, dates and amounts.
 - **An agent's reading isn't a native speaker's.** The language stays in `BACKLOG.md` as ui-copy.md §5 says, which doesn't hold up the round.
 
 ## 8. Before the review is through
 
-- [ ] **Logic and algorithms** match the spec, hold at the edges, and are proved by property tests.
-- [ ] **Tests** catch a broken rule, and the redundant ones are gone.
-- [ ] **The flow** was walked in the running app, by pointer, by keyboard and at phone width, and is seamless.
-- [ ] **The screens** look professionally designed and take little effort to understand.
-- [ ] **The speed** was measured as [§6](#6-the-speed) says and meets its targets.
-- [ ] **The words** read naturally in every language, and the translations mean what they should.
+- [ ] **Logic and algorithms** hold ([§2](#2-the-logic)).
+- [ ] **Tests** catch a mistake, and none is redundant ([§3](#3-the-tests)).
+- [ ] **The flow** was walked in the running app ([§4](#4-the-flow)).
+- [ ] **The screens** were judged ([§5](#5-the-screens)).
+- [ ] **The speed** was measured and meets its targets ([§6](#6-the-speed)).
+- [ ] **The words** were read in every language ([§7](#7-the-words)).
 - [ ] **Every confirmed finding** is fixed and checked again. One that waits for the user is in `BACKLOG.md`, and no later round depends on it.
 - [ ] **`bun run validate` and the browser tests** are green after the last fix.
 - [ ] **The record** is in `TODO.md`, with whatever couldn't be checked.

@@ -31,7 +31,7 @@ A test earns its place by failing on a real regression, and only then.
 - A test sits beside what it tests, named for it: `order-create.ts` is tested by `order-create.test.ts`, and a concern big enough for a file of its own is `order-create.<concern>.test.ts` (`.access`, `.fields`, `.hooks`, `.search`). A steps file's test is `order-cancel-steps.test.ts`. A type's test is `order-endpoints.test-d.ts`.
 - Tests run with `bun test --isolate`, which each package's `test` script runs: each file gets a fresh global object, so a module mock, a stubbed global or a singleton one file leaves behind can't change another's result.
 - An import of another package by name loads its built `dist`. Build that package after changing it: a stale `dist` fails as an ordinary assertion.
-- Split a file past about 600 lines, by subject.
+- Split a long file by subject.
 
 ## 3. Assertions
 
@@ -40,7 +40,7 @@ A test earns its place by failing on a real regression, and only then.
 - **One behavior per test**, each with its own instance, so no test depends on another's state or order.
 - **A matrix is `test.each`:** each role, each state, each input, not a loop inside a test or a copy per case.
 - **No snapshots.** Once accepted, a snapshot passes whatever the code does. Write the expected value out.
-- **Time is faked, never waited for:** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
+- **Fake time with** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
 
 ## 4. The plugin
 
@@ -69,7 +69,8 @@ A test that reads the schema or the OpenAPI block a route builds from the API's 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations/<resource>.ts`, joined by `suites/operations/index.ts`:
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
 - the lifecycle matrix, every operation in every state of each machine (SPEC §5.0), through the endpoints;
-- the agreement of `get-<app>-access` with what the endpoints decide, for every role.
+- the agreement of `get-<app>-access` with what the endpoints decide, for every role;
+- four whose logic every product shares, in `suites/` at the root, with its own tests: `recorded-writes.ts`, when the spec has audit; `customer-ids.ts`, when it has a portal; `rate-limits.ts`; and `allowances.ts`, when it has billing. Each exports a `select…`, which picks the policies to try, and an `expect…`, which tries one and says what to do when it fails. The plugin's suite passes them only what's the product's own, and never repeats or edits what they check.
 
 A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
 
@@ -81,7 +82,7 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 
 ### Domain logic
 
-`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A state machine is tested as [state-machines.md](state-machines.md) §6 says: every event in every state, then each refusal.
+`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A state machine is tested as [state-machines.md](state-machines.md) §6 says.
 
 ### Property tests
 
@@ -113,8 +114,7 @@ test("a split amount adds up to the whole", () => {
 
 ### Cases
 
-- A component's DOM tests are its `x.cases.tsx`, run by `x.test.tsx` after `src/test/register-dom.ts`, which sets up happy-dom. Its server render is `x.server.test.tsx`, without a DOM.
-- A test that types into inputs keeps its cases in the `*.cases.tsx` file and loads them with `await import()`, once the DOM is registered.
+- A component's DOM tests are its `x.cases.tsx`. `x.test.tsx` imports `src/test/register-dom.ts`, which sets up happy-dom, then loads them with `await import()`. Its server render is `x.server.test.tsx`, without a DOM. Every page the package exports has a row in `components/pages.server.test.tsx`, whose type asks for the missing ones.
 - Find a control by its role and accessible name, as a user does: `getByRole("button", { name: "New order" })`. Not by a class, a position or an id.
 - Where no role, name or text tells an element apart, such as a value every row repeats, give it `data-test="<part>"`, the part's name in kebab case (`data-test="price-list-item-status"`), and select it with `[data-test='price-list-item-status']`. Never an attribute of its own like `data-price-list-item-status`, which reads as the component's API.
 - Drive it with the pointer and with the keyboard: a component's keys are tested as its APG pattern lists them.
@@ -171,9 +171,9 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 ## 9. Before it ships
 
 - [ ] **It fails without the fix.** Break the behavior it guards, see it fail, and put it back.
-- [ ] **Public surfaces.** It reaches the code as a caller does, and asserts values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
-- [ ] **Suites extended, not copied.** A new policy, record type or panel adds its row or case to its suite ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
-- [ ] **Rules proved.** Each calculation or ordering rule in `domain/` has a property test ([§4](#4-the-plugin)), and each state machine the tests of [state-machines.md](state-machines.md) §6.
+- [ ] **Public surfaces,** values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
+- [ ] **Suites extended, not copied** ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
+- [ ] **Rules proved** by property tests ([§4](#property-tests)), and each state machine by the tests of [state-machines.md](state-machines.md) §6.
 - [ ] **Nothing redundant.** No other test already fails for the same mistake.
 - [ ] **Nothing live or slow.** No live vendor, no temporary directory, no sleep, no retry and no skip.
 - [ ] **Checks.** `bun run validate` passes.
