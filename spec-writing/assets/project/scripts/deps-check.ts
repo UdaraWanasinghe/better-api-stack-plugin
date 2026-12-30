@@ -183,7 +183,7 @@ function checkPlaces(
   }
   return row.imports === "all" || row.imports.includes(toPlace)
     ? null
-    : `${fromPlace} may import only ${row.imports.join(", ") || "nothing"}`;
+    : `${fromPlace} may import ${row.imports.length > 0 ? `only ${row.imports.join(", ")}` : "nothing"}`;
 }
 
 /** Checks an import between two files of a package, answering the rule it breaks. */
@@ -194,10 +194,11 @@ function checkInside(
   edge: ImportEdge,
 ): string | null {
   const { typePlaces = [], places } = rules;
+  if (isTest(rules, from)) return null;
   if ([from, to].some((rel) => isInside(rel, typePlaces))) {
     return edge.isTypeOnly ? null : "types are reached with `import type` only";
   }
-  if (isTest(rules, from) || !places) return null;
+  if (!places) return null;
   return isTest(rules, to)
     ? "only tests import what tests use"
     : checkPlaces(rules, from, to, edge);
@@ -256,7 +257,9 @@ function checkReach(
   for (const key of keys) {
     const allowed = reaches[key] ?? [];
     if (!isInside(rel, allowed)) {
-      return `only ${allowed.join(", ") || "tests"} may reach ${key}`;
+      return allowed.length > 0
+        ? `only ${allowed.join(", ")} may reach ${key}`
+        : `nothing but a test may reach ${key}`;
     }
   }
   return null;
@@ -398,7 +401,9 @@ if (import.meta.main) {
   const problems = checkDependencies(root, config);
   if (problems.length > 0) {
     console.error(problems.join("\n"));
-    console.error(`\n${problems.length} broken dependency rules (SPEC §9.3).`);
+    console.error(
+      `\n${problems.length} broken dependency rules. checks.config.ts holds them.`,
+    );
     process.exit(1);
   }
   console.log("Dependency rules hold.");

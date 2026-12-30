@@ -86,7 +86,7 @@ test.each([
     "a place imports one above it",
     "constants/a.ts",
     'import "../adapter/orders";',
-    "constants may import only nothing",
+    "constants may import nothing",
   ],
   [
     "a shared component imports a component folder",
@@ -205,6 +205,7 @@ test.each([
   ],
   ["api/a.ts", 'import type { call } from "better-call";'],
   ["api/a.test.ts", 'import { create } from "./create-endpoint";'],
+  ["types/order.test-d.ts", 'import { create } from "../api/create-endpoint";'],
   ["adapter/invoices.ts", 'import "./orders";\nimport "./records";'],
   ["components/orders/a.tsx", 'import "../shared/panel";\nimport "./list";'],
   ["index.ts", 'export const load = () => import("./editor");'],
