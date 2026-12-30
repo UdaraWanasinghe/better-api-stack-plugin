@@ -267,12 +267,12 @@ On top of plugin-writing.md §16:
 | --- | --- |
 | `src/lib` | React-free logic: the query keys, the reads-again table, what a status shows, and the machine of a flow that runs by itself ([state-machines.md](state-machines.md) §4). Tested without rendering |
 | `src/hooks` | A hook per endpoint family, and the hooks components share. Exported |
-| `src/components/shared/` | Code several component folders share. It imports no component folder |
+| `src/components/shared/` | Code several component folders share |
 | `src/components/<folder>/` | A component group, a page, or a component that stands alone, a folder each |
 | `src/providers/` | `<App>Provider`, rendered inside the kits' providers |
 | `src/locales/` | Every word the package shows, in its own namespace: a folder per language, with a file per component folder |
 
-Imports go downward: `lib`, `hooks`, `components/shared/`, the component folders. A component folder imports another only to render it, as a page renders its group. Logic or a hook only one component uses lives in its folder, unexported. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: links go through core `PageLink`, and requests through the typed client.
+A component folder imports another only to render it, as a page renders its group. Logic or a hook only one component uses lives in its folder, unexported. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: links go through core `PageLink`, and requests through the typed client.
 
 ## Package entries
 

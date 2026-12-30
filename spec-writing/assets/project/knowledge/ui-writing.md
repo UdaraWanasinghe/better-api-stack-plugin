@@ -129,7 +129,7 @@ src/
 - In a folder, each component a caller can render alone is a file of its own: the root, the list item, each sheet, each dialog, each panel and each form. Parts that live only inside one of them, such as a root's toolbar, content, total and pagination, share a file named for it (`orders-parts.tsx`).
 - What only the folder uses, such as its contexts, its names and a hook only its components call, is a file in the folder that its `index.ts` doesn't export.
 - The folder's `index.ts` exports every component and part in it, each with its `…Props` type, and `components/index.ts` re-exports every folder's.
-- Code two folders need goes in `shared/`, which imports no component folder, except the shared test suites (`*.cases.tsx`), which run every member of a pattern. A folder imports another only to render that component, as a page renders its group.
+- Code two folders need goes in `shared/`. A folder imports another only to render that component, as a page renders its group.
 - What differs from a folder's pattern, and why, goes in `knowledge/ui-components.md`, under the folder's name: the root `CLAUDE.md` is the repository's only one. Leave it out when nothing does.
 
 ### A component group's folder

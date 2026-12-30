@@ -146,6 +146,8 @@ Any folder may also `import type` from `types/`, whatever its row says. A type-o
 | `plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts` | Everything |
 | `suites/`, `test-utils/` | Everything, and the building blocks' test helpers. Only tests import them. |
 
+**Inside `<app>-ui`.** The folders run `types/`, `lib/`, `hooks/`, `components/shared/`, then the component folders. Each imports only what's before it, except that a component folder may import another to render it. The spec names any other exception.
+
 **Module layers.** List them in the spec, lowest first. To place each module ([§4](#4-shared-record-rules-spec-50) defines registers and entries):
 1. Registers that others refer to go at the bottom: tenant settings, catalogs, staff, then customers and the main subject (members, projects, orders…).
 2. A module sits above every module it reads or validates. An appointment that names a case sits above cases.
