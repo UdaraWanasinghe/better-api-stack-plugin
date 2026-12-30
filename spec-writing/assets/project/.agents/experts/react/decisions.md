@@ -10,7 +10,6 @@ What's already decided about the product's React code, and what's known and open
 - **The kits' data is read through their hooks,** such as organization-ui's `useOrganizationSession`, never copied under a query key of `<app>-ui`'s (`knowledge/ui-writing.md` §1).
 - **Requests go through the typed client,** the endpoint's hook and key function, and the reads-again table (`knowledge/ui-writing.md` §7).
 - **What the user may do comes from `useAccess()`'s `can(operation)`,** never a rule worked out again in a component (`knowledge/ui-writing.md` §7).
-- **No router in `<app>-ui`** (`knowledge/architecture.md`, Inside the UI package; `knowledge/ui-writing.md` §5).
 - **Every word comes from `use<App>Translation`,** and the direction from its `dir` (`knowledge/ui-writing.md` §12).
 - **A look is the skin's,** through theme tokens and core's class names, never a React context (`knowledge/ui-writing.md` §11).
 

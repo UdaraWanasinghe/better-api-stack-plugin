@@ -32,14 +32,14 @@ A plugin is a package of its own, `<name>-plugin` under its owner's npm scope, a
 | --- | --- | --- |
 | `.` | The plugin, its adapter, its public helpers and types (`src/index.ts`) | The server |
 | `./client` | The client plugin ([§13](#13-the-client-plugin)) | Both |
-| `./errors` | The error codes, importing nothing but core's `defineErrorCodes` | Both |
+| `./errors` | The error codes | Both |
 | `./types` | The public types | Both, types only |
 | `./validators` | The body builders ([§11](#11-validators-and-types)) | Both |
 | `./access` | The statements and the roles, when the plugin has roles | Both |
 | `./constants` | The fixed values, when the browser needs them | Both |
 
-- Each subpath leads with the repository's source condition, `@<name>/source`, pointing at its file in `src/`, as better-api's packages lead with `@betterapi/source`. Then come `types` and `default`, pointing at the build in `dist/`. An importer that turns the condition on, such as an app's dev server, loads the source. One that doesn't, such as a test, the typecheck or an installed copy, loads the build. The plugin's own code and tests import its files by relative path.
-- A subpath the browser loads imports no server code and no database adapter at runtime. `import type` from anywhere is fine, since it's erased.
+- Each subpath leads with the repository's source condition, `@<name>/source`, pointing at its file in `src/`, as better-api's packages lead with `@betterapi/source`. Then come `types` and `default`, pointing at the build in `dist/`. An importer that turns the condition on, such as an app's dev server, loads the source. One that doesn't, such as a test, the typecheck or an installed copy, loads the build.
+- `import type` from anywhere is fine in a subpath the browser loads, since it's erased.
 - `src/index.ts` never re-exports `client.ts`, which would pull `@betterapi/client` and its fetch stack into every server bundle. A comment at its top says so.
 
 ## 2. The layout
@@ -145,9 +145,9 @@ export const admin = adminPlugin;
 
 ## 6. Constants, errors and schema
 
-- **`constants.ts`** holds every fixed value: a default (`DEFAULT_ADMIN_BASE_PATH`), a limit (`MAX_REMOVE_USERS`), a list (`ADMIN_PROTECTED_USER_FIELDS`). Each has a doc comment that says what it's for and its unit ("in seconds"). Served as `./constants`, it imports nothing.
+- **`constants.ts`** holds every fixed value: a default (`DEFAULT_ADMIN_BASE_PATH`), a limit (`MAX_REMOVE_USERS`), a list (`ADMIN_PROTECTED_USER_FIELDS`). Each has a doc comment that says what it's for and its unit ("in seconds"). It's served as `./constants`.
 - **`error-codes.ts`** exports `ADMIN_ERROR_CODES = defineErrorCodes({ … })` from `@betterapi/core/utils/define-error-codes`, and its type. It's served as `./errors`.
-  - A code is SCREAMING_SNAKE_CASE, named for the condition. Its message is a short sentence.
+  - A code is named for the condition. Its message is a short sentence.
   - A refusal is thrown as `APIError.from("NOT_FOUND", ADMIN_ERROR_CODES.X)`, never with a message string of its own.
   - A refusal another plugin already names uses that plugin's code, as admin's `update-user` throws `AUTH_ERROR_CODES.USER_NOT_FOUND`.
 - **`schema.ts`** declares the plugin's models, and the fields it adds to other plugins' models, with `defineSchema`: `adminBaseSchema` and its types.
@@ -305,7 +305,6 @@ A plugin whose types never depend on the API's options needs none of this.
   - its form default, with `withDefaultInput(schema, value)` inside it: the value the handler assumes when the field is omitted (`rememberMe` is `true`, a flag `false`), or `""` for a string. A form reads it back with `getDefaultInput`;
   - for a field a form shows, `withFormMeta(schema, { label, placeholder, autoComplete, format })`: its label and placeholder keyed `<pluginId>.<endpointKey>.<field>.label` and `.placeholder`, `autoComplete` the HTML token, `format: "password"` for a secret.
 - **A value only the server's options know,** such as the password's length, is a description parameter the route fills in, and a form gets it, with the checks, through the builder's last argument, `resolveField`.
-- **Browser-safe.** These files ship to browsers: at runtime they import only `zod`, `@betterapi/core/utils/input-validator` and import-free constants.
 
 ### Types
 
@@ -345,7 +344,7 @@ A plugin whose types never depend on the API's options needs none of this.
 - `getActions` holds only helpers that answer without calling the server, such as `checkRolePermission`.
 - `$ERROR_CODES` is `ADMIN_ERROR_CODES`, which `client.ts` also re-exports.
 
-Its options, `AdminClientOptions`, mirror the server options the client needs, `basePath` first, each with its TSDoc. It imports `@betterapi/client`, the error codes, the access statements, and the types, type-only.
+Its options, `AdminClientOptions`, mirror the server options the client needs, `basePath` first, each with its TSDoc.
 
 ## 14. Tests
 

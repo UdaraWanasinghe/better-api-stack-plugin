@@ -79,7 +79,7 @@ What one of the seven packages already does is rendered from that package, never
 
 ## 2. Build from ui-kit's primitives
 
-What the kits don't have is built from ui-kit. A component never imports ui-sdk itself.
+What the kits don't have is built from ui-kit.
 
 | For | Use |
 | --- | --- |
@@ -264,7 +264,7 @@ A page is a thin wrapper over core `PageLayout`, whose parts it names for itself
 - **The content part is the group.** `OrdersPageContent` is `Orders`: it takes `Orders`' props, its children are `Orders`' parts, and it keeps `Orders`' `data-slot`. So the tree runs page, content, list, item, with no prop on the page for each thing a caller might change.
 - The page takes only what it shares with its parts: the scope it shows, such as an organization's id; the getters of the app's pages its records link to (`getOrderHref`); and `children`.
 - A record's page reads its record once, in its context, and lays out its sections in `PageLayoutColumns`: a `PageLayoutColumn` for the main sections and one for the side. Each section is a part in a file of its own, on `PageLayoutSection` (`OrderPageItems`, with its `…Title`, `…Description` and `…Content`).
-- A link to another of the app's pages is core `PageLink`, and code opens one with the function `useOpenPage()` returns. Both hand the URL to the router of the app's `NavigationProvider`, or to the browser without one, so no page imports a router or takes an `onNavigate`. A record created on a list page opens its own page when the page has its getter.
+- A link to another of the app's pages is core `PageLink`, and code opens one with the function `useOpenPage()` returns. Both hand the URL to the router of the app's `NavigationProvider`, or to the browser without one, so no page takes an `onNavigate`. A record created on a list page opens its own page when the page has its getter.
 - **Links.** A link that looks like a button is core `PageLinkButton`; an `Item`, a `MenuItem` or a card that goes somewhere renders `PageLink` (`render={<PageLink href=… />}`). A link to another site, a `tel:` or `mailto:` one, or one with a `target`, is a `PageLink` too, which leaves it to the browser. Its look is its `underline` (`hover`, `always` or `none`), not an `underline` class.
 
 ## 6. Sheets and dialogs
@@ -287,7 +287,7 @@ By default, a dialog asks the user to confirm, and does nothing else.
 
 ## 7. Data
 
-- **Through the typed client only.** Every request goes through the API client from `useAPI()`, never through `fetch`.
+- **Through the typed client only.** Every request goes through the API client from `useAPI()`.
 - **A hook per endpoint family**, in `src/hooks` (`use-orders.ts`: `useOrders`, `useOrder`, `useCreateOrder`, `useUpdateOrder`, `useDeleteOrders`). These are the hooks the package exports.
 - **A key function per endpoint**, in `src/lib` (`getOrdersQueryKey`, `getOrderQueryKey`, each with its prefix), never a key built inline or from a model's name. They're exported, so an app can prefetch.
 - **Writes read again through one table**, `src/lib/reads-again.ts`: a row per write, naming the queries it makes stale, with groups for what several writes share and each row's reasons in its TSDoc. A write's hook reads its row.
@@ -381,7 +381,7 @@ To change the element a part renders, pass it to `render`:
 <AdaptivePanelTrigger render={<Button variant="outline" />} />
 ```
 
-There is no `as` and no `asChild`. Don't wrap one interactive element in another to get the same effect: a button inside a button, or a link inside a button, is invalid HTML and reads twice to a screen reader.
+Don't wrap one interactive element in another to get the same effect: a button inside a button, or a link inside a button, is invalid HTML and reads twice to a screen reader.
 
 ## 9. Web standards and accessibility
 
@@ -389,9 +389,7 @@ Follow the HTML and WAI-ARIA standards, and meet WCAG 2.2 at level AA ([Standard
 
 ### Native elements before ARIA
 
-Use the element that already has the behavior, as the HTML Living Standard defines it: `button` for an action, `a` for navigation, `input`, `select` and `textarea` for input, `label` for a label, `form` around fields that submit together, `dialog` for a modal. That is the first rule of ARIA use: no ARIA where an element does the job. Reach for an ARIA role only when no element fits, and then follow the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for that widget in full: its roles, its states and its keys. A `div` with an `onClick` is never the answer.
-
-Buttons that aren't submit buttons say `type="button"`.
+Use the element that already has the behavior, as the HTML Living Standard defines it: `button` for an action, `a` for navigation, `input`, `select` and `textarea` for input, `label` for a label, `form` around fields that submit together, `dialog` for a modal. That is the first rule of ARIA use: no ARIA where an element does the job. Reach for an ARIA role only when no element fits, and then follow the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for that widget in full: its roles, its states and its keys.
 
 ### Keyboard and focus
 
@@ -400,7 +398,7 @@ Buttons that aren't submit buttons say `type="button"`.
 - Nothing the component keeps on screen covers the element that has focus (2.4.11). A sticky header, a toolbar or a toast leaves it in view: the scroll container's `scroll-padding` (`scroll-pt-*`) makes room for what sticks.
 - An overlay moves focus inside when it opens, keeps it there while it is modal, closes on Escape and returns focus to its trigger. Core's sheet, dialog, popover and menus, and `AdaptivePanel` over them, do this already, so compose them rather than positioning a `div`.
 - Content that shows on hover or focus, such as a tooltip or a hover card, closes on Escape without the pointer moving, stays while the pointer moves onto it, and stays until it is dismissed or loses both hover and focus (1.4.13). Core's `Tooltip` and `HoverCard` do this; compose them rather than showing a `div` on `onMouseEnter`.
-- Tab order follows the order on screen (2.4.3). Don't set a positive `tabIndex`.
+- Tab order follows the order on screen (2.4.3).
 - A composite widget is one stop in the tab order, which the arrow keys move inside, as its pattern says. ui-kit's list and table layouts do this for their rows and cells; compose them rather than wiring a grid by hand.
 - What a drag does can also be done without one (2.5.7): by a single click or tap, such as a button that moves an item, and by the keyboard. A keyboard alternative alone falls short, since someone who can point but can't drag needs the click.
 
@@ -623,7 +621,7 @@ Every component renders on the server, without a DOM, and hydrates without a mis
 Follow [React's own rules](https://react.dev/reference/rules) and use React 19's APIs.
 
 - Render is pure: it reads props, state and context and returns elements. It doesn't change a prop, state, a ref or anything outside the component; that happens in an event handler or an effect. Treat state as read-only: copy it to change it (`new Map(previous).set(id, item)`, `[...tags, tag]`).
-- Hooks run at the top level, in the same order each render, never after an early return. A component that renders nothing in some state and needs hooks in the other is two components: the outer returns `null`, and the inner holds the hooks.
+- A component that renders nothing in some state and needs hooks in the other is two components: the outer returns `null`, and the inner holds the hooks.
 - Keep the least state, and work out the rest during render: `open` is `openProp ?? ownOpen`, not a copy of the prop kept in step by an effect. To reset state when a prop changes, set it during render against the value last seen, or give the component a `key`.
 - **Avoid `useEffect` as much as possible.** Effects are an escape hatch from the React paradigm. If no external system is involved, there shouldn't be one: work the value out during render, act in the event handler, reset state with a `key`. Name the external system before you write an effect.
 - An effect keeps the component in step with something outside React: a subscription, a `ResizeObserver`. It cleans up after itself. What a press or a keystroke causes goes in its handler, not in an effect that watches for the state it set. `useLayoutEffect` is for measuring or placing something before the browser paints; everything else is `useEffect`.
@@ -631,7 +629,6 @@ Follow [React's own rules](https://react.dev/reference/rules) and use React 19's
 - **A flow with steps is a state machine** ([state-machines.md](state-machines.md) §1), and its §4 says how a component runs one. A screen asks a record's machine what its state allows, and never compares the record's dates.
 - An update that depends on the state before it takes the updater form, and returns the same state when nothing changed, so React skips the render: `setOrder((previous) => previous.at(-1) === id ? previous : [...])`.
 - A value that doesn't show, such as a timer, a node or whether the user last typed, goes in a ref, read and written in handlers and effects.
-- A list's `key` is the item's own id (`getRowId(row)`), not its index, unless the list never reorders, adds or removes in the middle.
 - A component is defined at module level, never inside another component: one made in render is a new type each time, so React remounts it and its state is lost.
 - Use React 19's forms: `ref` as a prop, `<Context value>` in place of `<Context.Provider>`, and `use(Context)` in place of `useContext`.
 - A component renders and answers events. A custom hook does what the component works out before it renders, from its props, its context and the server's settings. Logic two components share is a hook too, not a copy in each: `useOrdersColumns` turns the root's options into the list's columns, and the root only passes them on.

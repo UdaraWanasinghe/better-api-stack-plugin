@@ -12,9 +12,8 @@ How every file is written: the plugin, the UI package, the host app, tests, the 
 
 ## 1. Style
 
-- **Biome 2 formats every file,** given exact paths, never a folder, which would rewrite files you didn't touch: `recommended`, with `style.useImportType: "error"`, two-space indents and double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
+- **Biome formats every file** and orders its imports. Give it exact paths, never a folder, which would rewrite files you didn't touch.
 - **No lint rule is switched off for old code.** Fix what it finds. Never run `oxlint --suppress-all`, whatever oxlint's message says.
-- **`tsconfig.base.json` is `strict`,** with `verbatimModuleSyntax` (import types with `import type`) and `noUncheckedIndexedAccess`.
 - **TSDoc on every export, JSDoc on every other function,** written to [docs-writing.md](docs-writing.md) §4.
 - **Never write markup or a URL from a string.** No `innerHTML` or `dangerouslySetInnerHTML`, and no `href` or `src` built from text the product didn't write ([security-practices.md](security-practices.md) §3).
 
@@ -69,8 +68,6 @@ Every structural choice answers one question: **should these pieces change toget
 
 **Needless links,** pieces tied together that change for different reasons:
 
-- A module that reads a higher layer, or a `utils/` service that imports `adapter/`: a composed read, a workflow or a port does the job ([architecture.md](architecture.md#inside-the-plugin)).
-- A component tied to a router ([ui-writing.md](ui-writing.md) §5).
 - A flag only one caller understands (`{ forAdminPage: true }`), or a prop per variation where a replaceable part would do.
 
 **Surplus,** pieces with no reason of their own: a renaming wrapper, a prop no app sets, a plugin option no deployment varies (a constant or a `<tenant>` setting does), an option kept for one test, a stored value that can be derived, state an effect keeps in step.

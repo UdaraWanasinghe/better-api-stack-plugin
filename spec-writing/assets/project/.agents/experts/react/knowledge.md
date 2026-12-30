@@ -71,7 +71,6 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 Whatever breaks `knowledge/ui-writing.md` §14 or §15, above all state copied from props, an effect with no external system or no cleanup, a context value made anew each render, `key={index}` and `ref.current` read in render. And:
 
-- An object or function created in render passed as a dependency, so the effect runs every render.
 
 ## 2. How the product is built on React
 

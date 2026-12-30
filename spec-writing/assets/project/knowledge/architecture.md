@@ -9,7 +9,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Layer | Path | Owns |
 | --- | --- | --- |
 | Building blocks | `@betterapi/*`, the plugins, the UI kits | Sign-in, organizations and roles, billing, secrets, storage, activity; ui-kit's primitives and the kits' ready-made screens |
-| Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: the state machines that hold each lifecycle ([state-machines.md](state-machines.md)), what a status means. They import no package but `xstate`, in `domain/`, and the browser and the server share them |
+| Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: the state machines that hold each lifecycle ([state-machines.md](state-machines.md)), what a status means. The browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
 | UI | `packages/<app>-ui` | Every screen and component of the product |
 | Host app | `apps/<app>-app` | The wiring: the API instance, composed in one function, and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, its scripts (migrate, scheduled, seed, bootstrap), and its e2e mode: the same composition over memory and fakes, seeded, which its `dev:e2e` script serves. No business rule, no database call outside better-api, no endpoint besides the mount |
@@ -19,7 +19,7 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
 | Shared suites | `suites/` | What the plugin's suites check in every product ([testing.md](testing.md#the-generated-suites)). They import nothing of the product's |
 
-Imports go downward only: building blocks, constants and domain, the plugin, the UI, the host app. The UI imports only the plugin's browser subpaths, never its server entry. Nothing imports the host app, the example app or e2e, except that `e2e/` imports the host app's `src/e2e/seeded-accounts.ts`, which imports nothing. SPEC §9.3's package table is the exact rule, and Biome's `noRestrictedImports` and `deps:check` both enforce it.
+Imports go downward only: building blocks, constants and domain, the plugin, the UI, the host app. Nothing imports the host app, the example app or e2e, except that `e2e/` imports the host app's `src/e2e/seeded-accounts.ts`, which imports nothing. SPEC §9.3's package table is the exact rule, and Biome's `noRestrictedImports` and `deps:check` both enforce it.
 
 ## Where a piece goes
 
@@ -85,12 +85,12 @@ The activity wrapper (plugin-writing.md §7) is `record-activity.ts` at the root
 
 Every import in the plugin passes two checks, and `deps:check` fails on either and on any cycle:
 
-1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything. A folder imports only what its row in SPEC §9.3's folder table allows.
+1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything.
 2. **Module layers.** A module reads only the modules in lower layers, as SPEC §9.3 ranks them. A reference points down: the record that holds it is the higher one.
 
 Any folder may also `import type` from `types/`: a type-only import is erased from the build, so the cycle check ignores it.
 
-`utils/` never imports `adapter/`. A service that needs an answer only a module has declares a port, a function in `<App>Ports` (`types/options.ts`), and `resolve-options.ts` fills it from that module's adapter reads. So the services never depend on the domain's tables.
+A service in `utils/` that needs an answer only a module has declares a port, a function in `<App>Ports` (`types/options.ts`), and `resolve-options.ts` fills it from that module's adapter reads. So the services never depend on the domain's tables.
 
 ### Options and startup
 
@@ -258,7 +258,7 @@ On top of plugin-writing.md §16:
 | `src/providers/` | `<App>Provider` |
 | `src/locales/` | Every word the package shows |
 
-A component folder imports another only to render it, as a page renders its group. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: [ui-writing.md](ui-writing.md) §5 and §7 say how links and requests go.
+A component folder imports another only to render it, as a page renders its group. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). [ui-writing.md](ui-writing.md) §5 and §7 say how links and requests go.
 
 ## Package entries
 
