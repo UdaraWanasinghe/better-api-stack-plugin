@@ -102,7 +102,7 @@ The kits' pages are the product's pages too. Phase 1 makes them one product:
 - **Navigation follows the user's work,** not the list of kits. Group what's used together, in the order it's needed, and keep settings and administration out of the way of daily work.
 - **Only what works is in it.** A page that isn't built has no link, no disabled item and no "Coming soon".
 - **Each kit page is set up for this product** through its props, callbacks and parts: columns nobody needs are off, defaults fit the users, and its words are the product's ([ui-copy.md](ui-copy.md) §6).
-- **A look a kit gets wrong** is fixed in the kit, as an upstream dependency, never with an override here.
+- **A look a kit gets wrong** is fixed in the kit ([ui-writing.md](ui-writing.md) §11).
 
 ## 7. Look at it, then make it better
 
@@ -118,12 +118,12 @@ Where subagents are available, give the images and SPEC's design direction to a 
 
 ## 8. Before it ships
 
-- [ ] **Five seconds:** what the screen is for and what to do next are clear at a glance.
-- [ ] **One primary action,** and one thing seen first.
-- [ ] **The direction** of SPEC §9 shows, through the skin and the theme's tokens.
-- [ ] **One product:** spacing, type and density match the screens beside it, the kits' among them.
+- [ ] **Five seconds** are enough ([§1](#1-the-bar)).
+- [ ] **One primary action,** and one thing seen first ([§3](#3-before-you-build-a-screen)).
+- [ ] **The direction** of SPEC §9 shows ([§2](#2-the-direction)).
+- [ ] **One product** with the screens beside it, the kits' among them ([§1](#1-the-bar)).
 - [ ] **Every state** of [§5](#5-every-state-is-designed) that can happen here is designed.
 - [ ] **Both themes and both widths** captured and looked at, and the longest language and a right-to-left one where the product has them.
 - [ ] **Nothing unfinished:** no dead link, disabled placeholder, lorem ipsum or "Coming soon".
-- [ ] **Nothing decorative** that could be removed without losing anything.
+- [ ] **Nothing decorative** ([§1](#1-the-bar)).
 - [ ] **The last pass** over the screenshots found nothing to fix.

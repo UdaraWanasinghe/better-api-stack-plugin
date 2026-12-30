@@ -81,7 +81,7 @@ A new policy or record type adds its row to them, not a copy of their checks. An
 
 ### Domain logic
 
-`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A state machine is tested as [state-machines.md](state-machines.md) §6 says: every event in every state, then each refusal.
+`domain/` functions are pure, so they're tested directly, with `test.each` over their cases. A state machine is tested as [state-machines.md](state-machines.md) §6 says.
 
 ### Property tests
 
@@ -113,8 +113,7 @@ test("a split amount adds up to the whole", () => {
 
 ### Cases
 
-- A component's DOM tests are its `x.cases.tsx`, run by `x.test.tsx` after `src/test/register-dom.ts`, which sets up happy-dom. Its server render is `x.server.test.tsx`, without a DOM.
-- A test that types into inputs keeps its cases in the `*.cases.tsx` file and loads them with `await import()`, once the DOM is registered.
+- A component's DOM tests are its `x.cases.tsx`. `x.test.tsx` imports `src/test/register-dom.ts`, which sets up happy-dom, then loads them with `await import()`. Its server render is `x.server.test.tsx`, without a DOM.
 - Find a control by its role and accessible name, as a user does: `getByRole("button", { name: "New order" })`. Not by a class, a position or an id.
 - Where no role, name or text tells an element apart, such as a value every row repeats, give it `data-test="<part>"`, the part's name in kebab case (`data-test="price-list-item-status"`), and select it with `[data-test='price-list-item-status']`. Never an attribute of its own like `data-price-list-item-status`, which reads as the component's API.
 - Drive it with the pointer and with the keyboard: a component's keys are tested as its APG pattern lists them.
@@ -171,9 +170,9 @@ cd packages/<app>-plugin && bun test --isolate <file>                           
 ## 9. Before it ships
 
 - [ ] **It fails without the fix.** Break the behavior it guards, see it fail, and put it back.
-- [ ] **Public surfaces.** It reaches the code as a caller does, and asserts values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
-- [ ] **Suites extended, not copied.** A new policy, record type or panel adds its row or case to its suite ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
-- [ ] **Rules proved.** Each calculation or ordering rule in `domain/` has a property test ([§4](#4-the-plugin)), and each state machine the tests of [state-machines.md](state-machines.md) §6.
+- [ ] **Public surfaces,** values and whole refusals ([§1](#1-what-earns-a-test), [§3](#3-assertions)).
+- [ ] **Suites extended, not copied** ([§4](#4-the-plugin), [§5](#5-the-ui-package)).
+- [ ] **Rules proved** by property tests ([§4](#property-tests)), and each state machine by the tests of [state-machines.md](state-machines.md) §6.
 - [ ] **Nothing redundant.** No other test already fails for the same mistake.
 - [ ] **Nothing live or slow.** No live vendor, no temporary directory, no sleep, no retry and no skip.
 - [ ] **Checks.** `bun run validate` passes.

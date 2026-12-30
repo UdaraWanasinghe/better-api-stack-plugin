@@ -11,7 +11,6 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 - **Refs are not read or written during render**, except lazy init (`if (ref.current === null) ref.current = ...`).
 - **Hooks are called at the top level of a component or custom hook**, unconditionally and in the same order. Never in loops, conditions, after an early return, in event handlers or in class components. `use()` is the one exception: it can be called conditionally.
 - **React calls components; you don't.** Never call a component as a function. Never pass hooks around as values.
-- **Side effects run in effects or event handlers**, never in render.
 
 ### Strict Mode (development)
 
@@ -31,14 +30,10 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 ### Effects
 
-- **Avoid `useEffect` as much as possible.** Effects are an escape hatch from the React paradigm: they let you step outside React and keep a component in step with an external system, such as the DOM, a browser API, a timer, a subscription or a widget that isn't React's. If no external system is involved, there shouldn't be an effect.
-- Before writing or passing one, name its external system. When you can't, use what fits instead ([You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)):
-  - a value worked out from props or state: work it out during render, with `useMemo` only when it's slow;
-  - something a press, a keystroke or a submit causes: its event handler;
-  - state to reset when a prop changes: a `key`;
+- **Avoid `useEffect`:** `knowledge/ui-writing.md` §14 says when one is right, and what to use in its place. The external system an effect names is the DOM, a browser API, a timer, a subscription or a widget that isn't React's. When you write one or pass one and can't name it, use what §14 gives, or one of these ([You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)):
+  - a value worked out during render: `useMemo` only when it's slow;
   - state that follows other state: one update in the handler, never a chain of effects;
   - telling a parent about a change: call its callback in the same handler;
-  - a store outside React: `useSyncExternalStore`;
   - data from the server: the app's query library or the framework's loader.
 - `useLayoutEffect` runs before paint; use it to measure or to sync something the user would otherwise see a frame of. React 19 no longer warns about it on the server.
 - `useEffectEvent` (19.2) reads the latest props and state from inside an effect without making them dependencies.
@@ -50,7 +45,7 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 - `<Context value={...}>` renders a provider; `Context.Provider` still works.
 - `use(promise)` and `use(context)`.
 - Forms: `<form action={fn}>`, `useActionState(action, initial)`, `useFormStatus()` from `react-dom`, `useOptimistic`. After a successful action React resets the form's uncontrolled fields (`requestFormReset`), so a custom control must take part in form reset (a native input with a `defaultValue`, or listening for `reset`).
-- `useId` gives a stable id across server and client; valid in CSS selectors. Never build ids from counters or `Math.random`.
+- `useId` gives a stable id across server and client; valid in CSS selectors.
 
 ### Server rendering and hydration
 
@@ -61,7 +56,7 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 ### Component API conventions React developers expect
 
 - **Controlled and uncontrolled**: `value` + `onValueChange` for controlled, `defaultValue` for uncontrolled, same for `open`/`defaultOpen`, `checked`/`defaultChecked`. Switching between the two after mount warns in React's own inputs. A controlled component whose parent ignores the change keeps showing the parent's value.
-- **Events**: `onX` props, called with the value first. Handlers the user passes compose with the library's: the user's runs first and `event.preventDefault()` skips the library's.
+- **Events**: `onX` props, called with the value first. The user's handlers compose with the library's (`knowledge/ui-writing.md` §8).
 - **Rendering your own element**: the user's element gets the merged props, the ref and the handlers.
 - **Refs**: every component that renders a DOM element takes `ref` and gives the element.
 - **Generics**: `<Select<string>>` or inferred from `value`, `defaultValue` or `onValueChange`. Generic components need no `forwardRef` cast in 19.
@@ -74,41 +69,36 @@ What the React expert knows. Part 1 is React itself, part 2 is how the product i
 
 ### Common mistakes to flag
 
-- State derived from props copied into state in an effect.
+Whatever breaks `knowledge/ui-writing.md` §14 or §15, above all state copied from props, an effect with no external system or no cleanup, a context value made anew each render, `key={index}` and `ref.current` read in render. And:
+
 - An object or function created in render passed as a dependency, so the effect runs every render.
-- Context values recreated every render, re-rendering every consumer.
-- `key={index}` on lists that reorder.
-- Reading `ref.current` in render to decide what to render.
-- Effects without cleanup for subscriptions, timers or listeners.
-- An effect with no external system to name: `useEffect` used where a value worked out in render, an event handler, a `key` or `useSyncExternalStore` belongs.
 
 ## 2. How the product is built on React
 
-`knowledge/ui-writing.md` holds the rules in full; this is what a React review leans on.
+`knowledge/ui-writing.md` holds the rules. You read its §13 to §16 before every task. Read these too when the scope touches them:
 
-- **Levels.** ui-kit's core, built on ui-sdk, is the atoms, and the only code that imports ui-sdk. The kits (auth-ui, admin-ui, organization-ui, activity-ui, vault-ui, billing-ui) are built from it, and `<app>-ui`'s component groups and pages are built from both. A component composes only the levels below its own.
-- **Providers.** `APIClientProvider`, then each kit's provider (`AuthProvider`, `OrganizationProvider`, and the others the product uses), then `<App>Provider`, all over one query client. The host app renders them.
-- **Component groups.** A root, `<Name>`, holds the data and shares it through its context; each part, `<Name><Part>`, reads it, renders its defaults when given no children, and throws outside its root. A list's root is ui-kit's `QueryPaginator`, which holds the query, search, filters, sorting, page and selection; parts read them with `useQueryPaginatorData` and `useQueryPaginatorItem`. A create or update is a sheet on `AdaptivePanel`, and a dialog only confirms.
-- **Data.** TanStack Query through the typed client from `useAPI()`: a hook per endpoint family in `src/hooks`, a key function per endpoint in `src/lib`, and one table, `src/lib/reads-again.ts`, naming what each write makes stale. The server's settings come from the client (`$options`, `$schema`), never from props.
-- **Hooks.** What a component works out before it renders is a custom hook, beside its one caller or in `src/hooks`; logic worth testing without React is in `src/lib`.
-- **Re-renders.** Context values are a `useMemo`, their functions a `useCallback`, a root's default children a module-level constant, and a part likely to sit in a busy tree is `memo`, with array props through ui-kit's `useShallowStable` (`knowledge/ui-writing.md` §15).
-- **Server rendering.** Every component renders on the server and hydrates without a mismatch; `"use client"` starts every module with hooks, context or handlers (`knowledge/ui-writing.md` §13). The host app's framework, in SPEC §9, renders the pages.
-- **Tests.** A component's cases run in happy-dom, find controls by role and name, and fire every interaction through ui-kit's `actAndSettle`, against the fake API in `src/test/` (`knowledge/testing.md` §5).
+- **Levels:** its introduction and §2.
+- **Providers:** §1. The host app renders them.
+- **Component groups, pages and panels:** §4 to §6, and §8 for a component's API.
+- **Data:** §7. It's TanStack Query underneath.
+- **Tests:** `knowledge/testing.md` §5.
+
+The host app's framework, in SPEC §9, renders the pages.
 
 ## 3. Review checklist
 
 Walk the scope against each line. Prove anything you flag, as `expert.md`'s Proof says.
 
-1. Purity: does anything in render write to a store, a module variable or a ref? Run the change under `<StrictMode>`.
+1. Purity (§1, Rules of React). Run the change under `<StrictMode>`.
 2. Throwaway renders: does an initializer or a render register, subscribe or attach anything?
 3. Transitions: does a value changed in a transition show early, or tear between parts?
 4. Suspense and Activity: does hiding and showing keep state and let go of outside work?
-5. Effects: avoided as much as possible. Each one left names the external system it syncs with, or it's a finding; cleanup undoes setup; no effect copies props into state; layout effect only when the user would see a frame.
-6. SSR: same HTML on server and client, no `window` in render, locale- and time-zone-independent text, `useId` ids.
+5. Effects (§1, Effects): each one names the external system it syncs with, or it's a finding; cleanup undoes setup; layout effect only when the user would see a frame.
+6. SSR (§1, Server rendering and hydration): the same HTML on server and client, whatever the locale and the time zone.
 7. API: controlled and uncontrolled both work; handlers compose and can cancel; `ref` and `render` reach the element; types infer the value.
-8. Re-renders: context values and the functions in them are stable, default children are constants, and nothing renders again when what it shows didn't change.
-9. Data: requests go through the endpoint's hook and key function, writes read again through the table, and no query copies a kit's data.
+8. Re-renders (`knowledge/ui-writing.md` §15): nothing renders again when what it shows didn't change.
+9. Data (`knowledge/ui-writing.md` §7): the endpoint's hook, key function and reads-again row, and no query that copies a kit's data (§1 there).
 10. Compiler: no new bailout in user-facing code without a reason.
 11. Upstream: is the product redoing, or working around, what a kit or ui-kit already does?
-12. Performance: what renders, runs, loads or is requested more than before, measured, and within `knowledge/ui-writing.md` §15 and §16.
+12. Performance (`expert.md`, Performance): measured, and within `knowledge/ui-writing.md` §15 and §16.
 13. Docs and examples (`docs-examples`, `examples`) teach the idiomatic way: no effects to sync state, `render` for custom elements.

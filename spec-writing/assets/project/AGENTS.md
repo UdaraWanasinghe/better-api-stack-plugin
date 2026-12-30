@@ -136,7 +136,7 @@ A subagent doesn't ask the user or settle a decision like these: it returns the 
 
 ## Untangled code
 
-Every structural choice answers one question: **should these pieces change together?** Pieces that change together live together, pieces that change for different reasons stay untied, and everything depends on what changes less. `knowledge/code-standard.md` §5 says how to spot a tangle and fix it.
+Every structural choice answers one question: **should these pieces change together?** `knowledge/code-standard.md` §5 says how to spot a tangle and fix it.
 
 ## Naming
 
@@ -145,7 +145,7 @@ Follow SOLID. Code is open for extension and closed for modification: adding a m
 ## Dependencies
 
 - Every version lives in the root `catalog`, referenced as `catalog:`. The UI takes the UI kits' `zod` from the named `ui` catalog.
-- better-api, the UI kits and the plugins install from the local Verdaccio registry (`http://localhost:4873`). `bun install` fails with `ConnectionRefused` while it's down, and a change upstream reaches this repository only once it's republished there. `bun run refresh-local-deps` picks a republish up, which a bare `bun install` doesn't, and `bun run local-registry` publishes this repository's packages there. The `local-registry` skill says how to use both.
+- better-api, the UI kits and the plugins install from the local Verdaccio registry (`http://localhost:4873`). `bun install` fails with `ConnectionRefused` while it's down, and a change upstream reaches this repository only once it's republished there. The `local-registry` skill says how to pick a republish up, which a bare `bun install` doesn't, and how to publish this repository's packages there.
 - A gap in better-api or a UI kit goes upstream, as one of SPEC §13.3's dependencies. This repository never carries a copy that works around it.
 
 ## Backlog

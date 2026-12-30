@@ -89,7 +89,7 @@ Write the words before designing anything. A beautiful page with a weak message 
 - **Each feature section sells an outcome, then shows the feature.** The heading is what the buyer gets; the body and the visual are how. Each traces to a module of SPEC §5, so nothing is promised that v1 doesn't build, and it goes on the page once that module works ([How it grows](#how-it-grows)).
 - **Answer the objections before they're raised:** what it costs, whether their data is safe, how long it takes to start, how they move from what they use now, what happens if they leave. A short FAQ catches the rest.
 - **Proof is real or absent.** Never invent a customer, a logo, a testimonial, a rating or a number. Use what's true today: the product itself shown working, what it replaces, the standards it meets, the founder's own story. Where real proof will come later (the first customers' quotes), the spec names the slot, and the page ships without it rather than with a fake. An empty slot is an item in `BACKLOG.md`, since only the user can supply the proof.
-- **Plain and short.** Short sentences, active voice, the buyer's words over the product's jargon. `knowledge/ui-copy.md` applies, its §3 and §5 above all.
+- **Plain and short,** as `knowledge/ui-copy.md` says, its §1, §3 and §5 above all.
 
 ## 4. Show the product
 
@@ -105,15 +105,13 @@ The product is the best argument for itself. Show it, real and working, more tha
 
 Before writing a component, settle the direction, and write it at the top of `apps/<app>-app/src/landing/README.md`: the concept in one sentence, the palette, the type, the motif, and the motion. Build from that, and check each section against it.
 
-- **The skin and the product's design direction are the starting point** (SPEC §9, `knowledge/ui-design.md` §2). The page wears the ui-kit skin the spec names, like every screen, so the page and the product feel like one thing. Extend its language (its borders, shadows, shapes, type and surface) into the page's own visuals; don't paint over it with a look of another kind.
+- **The skin and the product's design direction are the starting point** (SPEC §9), and `knowledge/ui-design.md` §2 to §4 hold here too. Extend the skin's language (its borders, shadows, shapes, type and surface) into the page's own visuals; don't paint over it with a look of another kind.
 - **One idea, from the domain.** A clinic's page might take its rhythm from a calendar's grid; a logistics product from routes and maps; a finance tool from ledger lines. The idea sets the motif, the shapes, the illustrations and the motion, so the page feels made for this product.
-- **Typography carries it.** A display face with character for headlines, paired with a readable text face, both self-hosted. A clear scale, with the headline large enough to own the first screen, and line lengths of 60 to 75 characters for reading.
+- **Typography carries it.** A display face with character for headlines, paired with a readable text face, both self-hosted. A clear scale, with the headline large enough to own the first screen.
 - **A restrained palette, one accent.** The accent marks what to click and what matters most. Gradients, glows and texture, where the style calls for them, serve the idea, not fill space.
 - **Space and rhythm.** Generous whitespace, a consistent grid, and sections that vary their layout (wide visual, split, grid, full-bleed quote) so the scroll has a rhythm rather than a repeat.
-- **Hierarchy decides the eye's path.** On each screen, one thing is seen first, one second, one third. If everything is bold, nothing is.
 - **Motion with a purpose.** Entrances that reveal a section's point, a demo that plays the product's moment, hover states that answer. Under `prefers-reduced-motion`, everything shows at once and nothing moves.
 - **Details are the craft.** Aligned edges, optical balance, consistent radii, real hover and focus states, crisp images at every density, and a favicon and social image that match.
-- **Light and dark** both designed, from the same tokens.
 
 ## 6. Where it lives
 
@@ -128,8 +126,8 @@ apps/<app>-app/src/landing/
 
 - The route at `/` renders `landing-page.tsx`. It's public, and needs no session; the only thing it reads is whether a visitor is signed in, to swap the primary action for "Open `<App>`".
 - **It's the host app's, not `<app>-ui`'s.** The UI package holds the screens other hosts install; the landing page is this product's own marketing. It imports `<app>-ui`'s components only to show them, never to change them.
-- **Built from ui-kit's primitives**, and from the theme's tokens, as `knowledge/ui-writing.md` §2 and §11 say. A color, gradient, font or shadow the page needs and the theme lacks is a new token in the host app's theme, named for its role and set in both themes, never a value written in a component.
-- **Links are core `PageLink`,** and one that looks like a button `PageLinkButton`, as `knowledge/ui-writing.md` §5 says: the nav, a section's link (`#pricing`) and the primary action alike. Never a plain `<a>`.
+- **Built from ui-kit's primitives**, and from the theme's tokens, as `knowledge/ui-writing.md` §2 and §11 say. A color, gradient, font or shadow the page needs and the theme lacks is a new token in the host app's theme, named for its role and set in both themes.
+- **Links** follow `knowledge/ui-writing.md` §5: the nav, a section's link (`#pricing`) and the primary action alike.
 - **Every word in `content.ts`**, so the copy is reviewed in one file and the sections hold only layout. With more than one language, it's the host app's locale files instead, as `knowledge/ui-writing.md` §12 says.
 - **The pricing section reads the plans** from the same source billing does, when the spec has billing, so a price is never written twice.
 - **The primary action's target** is the one the spec names: auth-ui's sign-up page, a demo-booking link from an environment variable, or the email capture the spec designs. The page never stores an email or calls a vendor of its own.
@@ -139,7 +137,7 @@ apps/<app>-app/src/landing/
 The page is designed in Phase 0 and changes with the app. After every round, it's a finished page for what the app is that day.
 
 - **Phase 0 designs it for real:** the direction, the hero and the sections that are already true. With no product screens yet, its visuals come from the domain and the page's motif, never from an imitation of the UI.
-- **Every later round updates it,** in the same worktree as the feature. A new feature adds its section or its place in one, a changed feature changes its words and visuals, and a removed one leaves the page. When a round changes nothing a buyer cares about, the page stays as it is, and the hand-over says so.
+- **Every later round updates it.** A new feature adds its section or its place in one, a changed feature changes its words and visuals, and a removed one leaves the page. When a round changes nothing a buyer cares about, the page stays as it is, and the hand-over says so.
 - **Only what works is on it.** The headline may say the outcome the whole product is for. Every other claim, section and link waits for the round that makes it true, with no "Coming soon". The primary action is "Sign in" until its target in SPEC §5 exists.
 - **Real screens replace drawn visuals** as soon as there are screens worth showing.
 - **Fit the new section into the whole.** Read the headings in order, and look at the sections beside it. Reorder, merge or cut, so the page never becomes a list of features in the order they were built.
@@ -162,16 +160,16 @@ A page isn't designed until it's been looked at. Code that compiles says nothing
 
 ## 9. Before it ships
 
-- [ ] **The five-second test** passes on the first screen at every width.
-- [ ] **This product only:** no line or visual would fit another product unchanged.
+- [ ] **The five-second test** at every width ([§1](#1-the-bar)).
+- [ ] **This product only** ([§1](#1-the-bar)).
 - [ ] **The direction** in `README.md` shows in every section.
-- [ ] **One primary action**, the same words and target everywhere; "Open `<App>`" for a signed-in visitor.
-- [ ] **Up to date:** it shows what the app does today, nothing that isn't built, and nothing that has changed since ([How it grows](#how-it-grows)).
-- [ ] **Every claim** is a feature of SPEC §5 that works, and **every proof** is real; empty proof slots are in `BACKLOG.md`.
-- [ ] **The product is shown**, from real components or regenerated screenshots, with domain demo data.
-- [ ] **Tokens only:** no color, font or shadow value in a component; light and dark both designed.
+- [ ] **One primary action** everywhere, and "Open `<App>`" for a signed-in visitor ([§3](#3-the-message)).
+- [ ] **Up to date** with what the app does today ([How it grows](#how-it-grows)).
+- [ ] **Every claim** works and **every proof** is real ([§3](#3-the-message)).
+- [ ] **The product is shown** ([§4](#4-show-the-product)).
+- [ ] **Tokens only,** in light and dark ([§6](#6-where-it-lives)).
 - [ ] **Words** are all in `content.ts` (or the locale files).
-- [ ] **Links** are all `PageLink` or `PageLinkButton`, none a plain `<a>`.
+- [ ] **Links** are all `PageLink` or `PageLinkButton`.
 - [ ] **Core Web Vitals** meet [§7](#7-fast-accessible-and-found)'s targets on a throttled mobile run.
 - [ ] **Accessibility:** keyboard, focus, contrast, headings, alt text, 320 px, 200 % text, reduced motion.
 - [ ] **Search and sharing:** title, description, social images, canonical, sitemap, structured data.

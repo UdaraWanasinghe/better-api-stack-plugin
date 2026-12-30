@@ -1,6 +1,6 @@
 # Architecture
 
-How the code is shaped: the layers, where a piece goes, the direction of imports, the plugin's design and the packages' entries. Read it before a new file, folder, module or package, or a new dependency between pieces. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and `<App>` the same name in PascalCase, as `SPEC.md`'s header gives them.
+How the code is shaped: the layers, where a piece goes, the direction of imports, the plugin's design and the packages' entries. `<app>` is the product's name in kebab-case, as in package names and paths (`@<scope>/<app>-plugin`), and `<App>` the same name in PascalCase, as `SPEC.md`'s header gives them.
 
 SPEC §9 holds this product's own shape: its layout (§9.2), its import tables and module layers (§9.3), its composition (§9.4) and its plugin's design (§9.5). This file says how the pieces fit in every product on the stack; where the two differ, the spec holds. [code-standard.md](code-standard.md) says how each file is written.
 
@@ -8,13 +8,13 @@ SPEC §9 holds this product's own shape: its layout (§9.2), its import tables a
 
 | Layer | Path | Owns |
 | --- | --- | --- |
-| Building blocks | `@betterapi/*`, the plugins, the UI kits | Sign-in, organizations and roles, billing, secrets, storage, activity; ui-kit's primitives and the kits' ready-made screens. Reused, never copied |
+| Building blocks | `@betterapi/*`, the plugins, the UI kits | Sign-in, organizations and roles, billing, secrets, storage, activity; ui-kit's primitives and the kits' ready-made screens |
 | Constants and domain | `packages/<app>-plugin/src/constants.ts`, `src/domain/` | Every fixed value, and the pure domain logic: the state machines that hold each lifecycle ([state-machines.md](state-machines.md)), what a status means. They import no package but `xstate`, in `domain/`, and the browser and the server share them |
 | Plugin | `packages/<app>-plugin` | Every rule, model, operation, policy and error code. The only code that reads or writes the product's records |
-| UI | `packages/<app>-ui` | Every screen and component of the product, reading the plugin through the typed client |
+| UI | `packages/<app>-ui` | Every screen and component of the product |
 | Host app | `apps/<app>-app` | The wiring: the API instance, composed in one function, and its mount, the database adapter, drivers, vendor SDKs, routes, layouts, page guards, the theme and skin it wears, the landing page when the spec has one, its scripts (migrate, scheduled, seed, bootstrap), and its e2e mode: the same composition over memory and fakes, seeded, which its `dev:e2e` script serves. No business rule, no database call outside better-api, no endpoint besides the mount |
 | Browser tests | `e2e/` | The Playwright tests, which start the host app in its e2e mode and drive it |
-| Example app, when the spec has one | `examples/<app>-ui-example` | A showcase in the workspace, depending on both packages as `workspace:*`, with a route per page and a gallery of component states. The browser tests never drive it |
+| Example app, when the spec has one | `examples/<app>-ui-example` | A showcase in the workspace, depending on both packages, with a route per page and a gallery of component states. The browser tests never drive it |
 | Docs site, when the spec has one | `docs/`, `docs-examples/`, `landing/` | The pages, and the samples and previews they include |
 | Workspace scripts | `scripts/` | Publishing to the local registry and refreshing local packages |
 
@@ -28,13 +28,13 @@ Imports go downward only: building blocks, constants and domain, the plugin, the
 | Is a fixed value, or pure logic, that the browser needs too | `constants.ts` or `domain/`, reached through the plugin's browser subpaths |
 | Says what a record allows in each of its states | Its machine, `domain/<resource>-machine.ts` ([state-machines.md](state-machines.md)) |
 | Reads or writes one module's records | The module's file in the plugin's `adapter/` |
-| Reads across modules, or writes across them | A composed read in `api/routes/helpers/`, or a workflow in a route's steps file, calling each module's commands |
-| Is a service several operations share | A file in the plugin's `utils/`, reaching the records through ports |
+| Reads across modules, or writes across them | A composed read in `api/routes/helpers/`, reading each module's adapter, or a workflow in a route's steps file there, `<route-file>-steps.ts`, calling each module's commands |
+| Is a service several operations share | A file in the plugin's `utils/` named for it, such as `storage.ts`, `entitlements.ts` or `notify.ts` |
 | Is a screen or a component | The UI package, in the folder [ui-writing.md](ui-writing.md) §3 names |
-| Is a section, a word or a visual of the landing page | The host app's `src/landing/`, as [landing-page.md](landing-page.md) §6 says. It shows the UI package's components, and never changes them |
+| Is a section, a word or a visual of the landing page | The host app's `src/landing/`, as [landing-page.md](landing-page.md) §6 says |
 | Is the UI's logic that isn't JSX, or a hook other components call | The UI package's `src/lib`, or `src/hooks` |
 | Varies by deployment: an environment variable, a driver, a vendor SDK, a schedule | The host app, handed to the plugin as an option or a callback |
-| Is missing from a building block | Upstream, as one of SPEC §13.3's dependencies, never a copy here |
+| Is missing from a building block | Upstream (`AGENTS.md`, Dependencies) |
 | Is missing from the design, and needs the user to decide it | `BACKLOG.md` |
 
 ## Inside the plugin
@@ -76,36 +76,25 @@ src/
 └── test-utils/            getShopTestInstance, refused
 ```
 
-A module, one resource in its layers, is spread across the layout by kind: its models in `schema.ts`, its reads and writes in `adapter/<resource>.ts`, its policies in `policies/<resource>.ts`, its routes as `api/routes/<surface>/<entity>-*.ts`, and its types in `types/<resource>.ts` and `types/<resource>-endpoints.ts`. Every file is named for its resource, so one module's files sort together in each folder. Where SPEC §9.2 names a folder differently, such as `domain/` after the domain, the spec's name holds.
+A module, one resource in its layers, is spread across the layout by kind: its models in `schema.ts`, its reads and writes in `adapter/<resource>.ts`, its policies in `policies/<resource>.ts`, its routes as `api/routes/<surface>/<entity>-*.ts`, and its types in `types/<resource>.ts` and `types/<resource>-endpoints.ts`. Where SPEC §9.2 names a folder differently, the spec's name holds.
 
-The design's other pieces each have one home:
-
-| The spec's | Lives in |
-| --- | --- |
-| A write across modules (a workflow) | A route's steps, `api/routes/helpers/<route-file>-steps.ts`, calling each resource's commands |
-| A read across modules (a composed read) | A helper in `api/routes/helpers/`, reading each resource's adapter |
-| `createOperation` and its enforcement | `api/create-operation.ts` ([Operations](#operations)) |
-| A service the operations share, such as storage or the allowance ledger | A file in `utils/` named for it: `storage.ts`, `entitlements.ts`, `notify.ts` |
-| A port | `<App>Ports` in `types/options.ts`, filled in `resolve-options.ts` |
-| The activity wrapper (plugin-writing.md §7) | `record-activity.ts` at the root, not `utils/`: the commands in `adapter/` call it, and `adapter/` imports no `utils/` |
-| A lifecycle | Its state machine in `domain/<resource>-machine.ts`, asked by the operations and the screens ([state-machines.md](state-machines.md)); its record history written by the adapter |
+The activity wrapper (plugin-writing.md §7) is `record-activity.ts` at the root, not in `utils/`: the commands in `adapter/` call it, and `adapter/` imports no `utils/`. The adapter also writes a lifecycle's record history.
 
 ### Imports
 
 Every import in the plugin passes two checks, and `deps:check` fails on either and on any cycle:
 
 1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything. A folder imports only what its row in SPEC §9.3's folder table allows.
-2. **Module layers.** A module reads only the modules in lower layers, as SPEC §9.3 ranks them. A reference points down: the record that holds it is the higher one. An operation that needs a higher layer is a composed read or a workflow.
+2. **Module layers.** A module reads only the modules in lower layers, as SPEC §9.3 ranks them. A reference points down: the record that holds it is the higher one.
 
 Any folder may also `import type` from `types/`: a type-only import is erased from the build, so the cycle check ignores it.
 
-`utils/` never imports `adapter/`. A service that needs an answer only a module has declares a port, a function in `<App>Ports`, and `resolve-options.ts` fills it from that module's adapter reads. So the services never depend on the domain's tables.
+`utils/` never imports `adapter/`. A service that needs an answer only a module has declares a port, a function in `<App>Ports` (`types/options.ts`), and `resolve-options.ts` fills it from that module's adapter reads. So the services never depend on the domain's tables.
 
 ### Options and startup
 
-- **`<App>Options`** holds only what varies by deployment (SPEC §9.5): `basePath`, `schema`, `rateLimit`, the product's callbacks (`notify`, the vendor callbacks), and the building blocks' settings it needs.
-- **`resolve<App>Options`**, in `resolve-options.ts`, applies the defaults as plugin-writing.md §4 says, and fills the ports.
-- **`init` checks the composition** SPEC §9.4 lists: the plugins the product needs are registered, in order, with the options it depends on.
+- **`<App>Options`** adds to plugin-writing.md §4's the product's callbacks (`notify`, the vendor callbacks) and the building blocks' settings it needs (SPEC §9.5).
+- **`init` checks the composition** SPEC §9.4 lists, the plugins' order included, as plugin-writing.md §5 says.
 - **`init` installs the role table** through organization-plugin's `extendOrganizationAccessControl`:
 
   ```ts
@@ -167,7 +156,7 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
 
 ### Data
 
-- **`adapter/index.ts`** exports `get<App>Adapter(context)`, with a part per resource: `getShopAdapter(ctx).orders.findOrderById(orderId)`. A resource's file reads only the resources in layers below its own.
+- **`adapter/index.ts`** exports `get<App>Adapter(context)`, with a part per resource: `getShopAdapter(ctx).orders.findOrderById(orderId)`.
 - **`database-hooks/<rule>.ts`** holds the hooks that enforce one rule, such as a seat count on organization's `member` model, joined by `database-hooks/index.ts`.
 - **A secret is a vault id** (SPEC §9.1). A field that holds a credential is `<name>SecretId`, a string naming a vault-plugin secret, never the value, and the validator takes the id. Only the resource's adapter file calls vault-plugin's `createVaultSecrets`:
   - **When a secret is chosen,** on create or on an update that names another, it checks the secret is the caller's with `revealSecret({ owner: userId, secretId })`. Vault's `SECRET_NOT_FOUND` becomes the plugin's own code, such as `SHOP_SECRET_NOT_FOUND`, which the UI words.
@@ -184,10 +173,10 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
   4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
   5. builds the OpenAPI metadata from `description`, the policy's endpoint key and `response`.
 
-  So a route checks no permission its policy declares. An operation that writes several resources declares no activity action of its own: each command it calls records its own, so every changed record gets exactly one entry.
+  So a route checks no permission its policy declares. An operation that writes several resources declares no activity action of its own: each command it calls records its own.
 - **After the commit.** The handler runs inside the transaction, so it never sends anything directly. `utils/notify.ts` queues each notification with core's `queueAfterTransactionHook` (`@betterapi/core/context`), which runs it once the transaction commits and drops it on a rollback, so a handler just calls it. Anything else that must wait for the commit, such as a cookie, is queued the same way. A queued hook that throws is logged and doesn't fail the request.
-- **Values or functions.** An operation's `input` and `response` are values, or functions of the API's options, `(apiOptions) => …`, when they're built from the API's models. `createOperation` passes `input` on as the endpoint's `body` or `query` and reads `response` as it builds `metadata.openapi`, so each API calls them once, as it starts (plugin-writing.md §10).
-- **`Options`.** An operation whose input or response depends on the API's options takes the type parameter plugin-writing.md §10 describes, declares its handler's return type with it, and passes `<Options>` to its parsers. Any other operation has none.
+- **Values or functions.** An operation's `input` and `response` are values or functions of the API's options, as plugin-writing.md §10 says. `createOperation` passes `input` on as the endpoint's `body` or `query` and reads `response` as it builds `metadata.openapi`.
+- **`Options`.** An operation takes, names and passes it on as plugin-writing.md §10 says of a route.
 - **Impersonation scopes.** An operation that only reads but is sent as a POST, such as one that hands out a presigned download link, passes `method: "POST"`. Its policy's `effect` stays `read`, so `createOperation` gives the endpoint `impersonationScopesFor("shop", "read")` in its metadata, and the route declares no scopes itself.
 - **Route files** sit in their surface's folder, `api/routes/<surface>/<entity>-<action>.ts`, when there's more than one surface, and the endpoint key starts with the surface: `staffCancelOrder`. Its types are named from the key less its surface: `CancelOrderInput` and `CancelOrderResponse`.
 - **A route's shape:**
@@ -231,33 +220,29 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
     });
   ```
 
-  Its doc comment doesn't repeat the permission: the policy holds it. It's a function, of the resolved options when it reads them, `(shopOptions) => createOperation(…)`, and of none here. A route that needs neither the resolved options nor `Options` exports the endpoint itself. `createEndpoints` calls each function, `staffCancelOrder: staffCancelOrder<PluginOptions, Options>()`, so every value it returns is an endpoint.
-- **A write across resources** is a steps file calling each resource's commands. Otherwise a route writes one resource at most.
+  Its doc comment doesn't repeat the permission or the activity action: the policy holds them. It's a function, of the resolved options when it reads them, `(shopOptions) => createOperation(…)`, and of none here. A route that needs neither the resolved options nor `Options` exports the endpoint itself. `createEndpoints` calls each function, `staffCancelOrder: staffCancelOrder<PluginOptions, Options>()`, so every value it returns is an endpoint.
+- **A route writes one resource at most,** unless it's a workflow ([Where a piece goes](#where-a-piece-goes)).
 
 ### Tests
 
-The plugin's test instance is `get<App>TestInstance()`, served as `./testing`, and the generated suites are in `src/suites/` ([testing.md](testing.md) §4). A new operation adds its sample input to its resource's file in `suites/operations/`, not a copy of what the suites check.
+The plugin's test instance is `get<App>TestInstance()`, served as `./testing`, and the generated suites are in `src/suites/` ([testing.md](testing.md) §4). A new operation adds its sample input to its resource's file in `suites/operations/`.
 
 ### Adding an operation
 
-plugin-writing.md §15, with the product's steps:
+plugin-writing.md §15, with these steps of the product's in place of its own:
 
-1. **Its policy**, in `policies/<resource>.ts`. A new activity action goes in `policies/actions.ts`.
-2. **Its validator**, in `validators/<route-file>.ts`, when it takes a body.
-3. **Its route**, in `api/routes/<surface>/<entity>-<action>.ts`, built by `createOperation`, with an `Options` type parameter when its input or response depends on the API's options.
-4. **Its types**, in `types/<resource>-endpoints.ts`.
-5. **Its endpoint key**, in `createEndpoints`, and in `client.ts`'s `pathMethods` when its call doesn't say its method.
-6. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
-7. **Its sample input**, in `suites/operations/<resource>.ts`.
-8. **Its error codes**, in `error-codes.ts`, when it refuses with a new one.
-9. **Its words**: the route's doc comment, its `description` and the TSDoc of its types, to [docs-writing.md](docs-writing.md) §4.
+1. **Its policy** comes first, with its activity action when that's new ([Policies and access](#policies-and-access)).
+2. **Its validator** is there whenever it takes a body.
+3. **Its route** is built by `createOperation`, in its surface's folder ([Operations](#operations)).
+4. **Its permission**, when it needs a new one: the statement in `access/statement.ts`, and the roles that grant it in the role table.
+5. **Its sample input** goes in `suites/operations/<resource>.ts`.
 
 ### Before the plugin ships
 
 On top of plugin-writing.md §16:
 
 - [ ] **Policy first.** The operation has a policy, and its route checks no permission the policy declares, opens no transaction and records no activity ([Operations](#operations)).
-- [ ] **Placed.** Each file is in the folder [The layout](#the-layout) names, and its imports pass both [checks](#imports): no route or service reads a table, and `utils/` imports no `adapter/`.
+- [ ] **Placed.** Each file is in its folder ([The layout](#the-layout)), and its imports pass both [checks](#imports).
 - [ ] **Secrets.** A credential is a `<name>SecretId`, checked as the caller's when it's chosen and read by id, and its value is in no response, log, error or activity entry ([Data](#data)).
 - [ ] **Suites.** The operation has its sample input in `suites/operations/<resource>.ts` ([Tests](#tests)).
 
@@ -269,15 +254,15 @@ On top of plugin-writing.md §16:
 | `src/hooks` | A hook per endpoint family, and the hooks components share. Exported |
 | `src/components/shared/` | Code several component folders share |
 | `src/components/<folder>/` | A component group, a page, or a component that stands alone, a folder each |
-| `src/providers/` | `<App>Provider`, rendered inside the kits' providers |
-| `src/locales/` | Every word the package shows, in its own namespace: a folder per language, with a file per component folder |
+| `src/providers/` | `<App>Provider` |
+| `src/locales/` | Every word the package shows |
 
-A component folder imports another only to render it, as a page renders its group. Logic or a hook only one component uses lives in its folder, unexported. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: links go through core `PageLink`, and requests through the typed client.
+A component folder imports another only to render it, as a page renders its group. A component composes only the levels below its own, from ui-kit's atoms to the kits' organisms ([ui-writing.md](ui-writing.md)'s introduction). The UI imports no router and calls no `fetch`: [ui-writing.md](ui-writing.md) §5 and §7 say how links and requests go.
 
 ## Package entries
 
-- **The plugin:** `.` for the server, and the browser subpaths `/client`, `/types`, `/errors`, `/constants`, `/domain`, `/policies`, `/validators` and `/access`, which ship to browsers and so import no server code or database adapter. `/testing` is for tests only. [plugin-writing.md](plugin-writing.md) §1 lists what a plugin's subpaths hold; `/domain` holds the pure domain logic, `/policies` the policies, and `/testing` the test instance.
+- **The plugin:** `.` for the server, and the browser subpaths `/client`, `/types`, `/errors`, `/constants`, `/domain`, `/policies`, `/validators` and `/access`, which ship to browsers. `/testing` is for tests only. [plugin-writing.md](plugin-writing.md) §1 says what a plugin's subpaths hold and may import; `/domain` holds the pure domain logic, `/policies` the policies, and `/testing` the test instance.
 - **The UI package:** `.`, which re-exports every component folder's `index.ts`, the hooks, the provider and the public types, and `/testing`, the fake API of `src/test/`, which the landing page's demo and the docs' previews run. The test harness isn't in it.
 - **Every export is public API.** What an app doesn't use is tagged `@internal` ([docs-writing.md](docs-writing.md) §4), and a removed export is a breaking change.
-- **What an import of another package by name loads.** Each package's `exports` lead every subpath with a `@<app>/source` condition pointing at its `src/`, then its built `dist`. The host app and the example app turn the condition on, so their dev servers and e2e run the packages' source with no build. Tests and the typecheck don't, so they load `dist`: build a package after changing it, before testing the packages that import it.
+- **What an import of another package by name loads.** Each package's `exports` lead every subpath with a `@<app>/source` condition pointing at its `src/`, then its built `dist`. The host app and the example app turn the condition on, so their dev servers and e2e run the packages' source with no build. Tests and the typecheck don't, so they load `dist` ([testing.md](testing.md) §2).
 - **Between workspaces, a dependency is `workspace:*`,** never a version from the registry.
