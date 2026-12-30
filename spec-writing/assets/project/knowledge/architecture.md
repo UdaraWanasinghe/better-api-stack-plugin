@@ -177,14 +177,14 @@ Any folder may also `import type` from `types/`: a type-only import is erased fr
 
 ### Operations
 
-- **`api/create-operation.ts`** exports **`createOperation(policy, { description, input, response, handler, activity, method })`**, built on `createShopEndpoint`, the only way an operation is made. `input` is the endpoint's validator. `response` names the model the answer holds, `{ model: "order", key: "order" }`, with `shape: "page"` for a list's. `activity`, when the spec has audit, maps the result to the entry of the policy's action. It:
+- **`api/create-operation.ts`** exports **`createOperation(policy, { description, input, response, handler, activity, method })`**, built on `createShopEndpoint`. `input` is the endpoint's validator. `response` names the model the answer holds, `{ model: "order", key: "order" }`, with `shape: "page"` for a list's. `activity`, when the spec has audit, maps the result to the entry of the policy's action. It:
   1. takes the path from the policy's surface and name, and the method from the policy's `effect`: a `read` is GET, with its input as the query, and any other is POST, with its input as the body. `method: "POST"` sends a read as a POST;
   2. mounts the surface's session middleware and enforces the policy's requirement, its effect and its allowance;
   3. runs the handler inside `runWithTransaction(ctx.context.adapter, …)`;
   4. writes the allowance ledger and records the operation's activity entry in that transaction, when the spec has billing or audit;
   5. builds the OpenAPI metadata from `description`, the policy's endpoint key and `response`.
 
-  So a route checks no permission its policy declares, opens no transaction and never calls `recordActivity` itself. An operation that writes several resources declares no activity action of its own: each command it calls records its own, so every changed record gets exactly one entry.
+  So a route checks no permission its policy declares. An operation that writes several resources declares no activity action of its own: each command it calls records its own, so every changed record gets exactly one entry.
 - **After the commit.** The handler runs inside the transaction, so it never sends anything directly. `utils/notify.ts` queues each notification with core's `queueAfterTransactionHook` (`@betterapi/core/context`), which runs it once the transaction commits and drops it on a rollback, so a handler just calls it. Anything else that must wait for the commit, such as a cookie, is queued the same way. A queued hook that throws is logged and doesn't fail the request.
 - **Values or functions.** An operation's `input` and `response` are values, or functions of the API's options, `(apiOptions) => …`, when they're built from the API's models. `createOperation` passes `input` on as the endpoint's `body` or `query` and reads `response` as it builds `metadata.openapi`, so each API calls them once, as it starts (plugin-writing.md §10).
 - **`Options`.** An operation whose input or response depends on the API's options takes the type parameter plugin-writing.md §10 describes, declares its handler's return type with it, and passes `<Options>` to its parsers. Any other operation has none.
