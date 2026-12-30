@@ -31,6 +31,25 @@
           {
             "max": 600
           }
+        ],
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "name": "setTimeout",
+            "message": "A fixed wait is slow, and fails on a slow day. Fake the timers, or wait for what arrives: findByRole, waitFor or expect.poll."
+          }
+        ],
+        "eslint/no-restricted-properties": [
+          "error",
+          {
+            "object": "Bun",
+            "property": "sleep",
+            "message": "A fixed wait is slow, and fails on a slow day. Fake the timers, or wait for what arrives: findByRole, waitFor or expect.poll."
+          },
+          {
+            "property": "waitForTimeout",
+            "message": "A fixed wait is slow, and fails on a slow day. Fake the timers, or wait for what arrives: findByRole, waitFor or expect.poll."
+          }
         ]
       }
     }

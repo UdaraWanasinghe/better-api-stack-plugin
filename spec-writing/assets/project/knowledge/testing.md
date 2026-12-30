@@ -40,7 +40,7 @@ A test earns its place by failing on a real regression, and only then.
 - **One behavior per test**, each with its own instance, so no test depends on another's state or order.
 - **A matrix is `test.each`:** each role, each state, each input, not a loop inside a test or a copy per case.
 - **No snapshots.** Once accepted, a snapshot passes whatever the code does. Write the expected value out.
-- **Time is faked, never waited for:** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
+- **Fake time with** `jest.useFakeTimers()` and `jest.advanceTimersByTime()` from `bun:test`, restored in `afterEach`.
 
 ## 4. The plugin
 

@@ -52,6 +52,24 @@ const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
   ],
   ["eslint(max-lines)", "packages/a-ui/src/long.ts", LONG, "export {};"],
   ["eslint(max-lines)", "packages/a-ui/src/long.test.ts", LONG, "export {};"],
+  [
+    "eslint(no-restricted-properties)",
+    "packages/a-ui/src/sleep.test.ts",
+    "await Bun.sleep(50);",
+    "await Promise.resolve();",
+  ],
+  [
+    "eslint(no-restricted-properties)",
+    "e2e/tests/wait.e2e.ts",
+    "export const settle = (page: { waitForTimeout(ms: number): void }) => page.waitForTimeout(200);",
+    "export const settle = (page: { waitForURL(url: string): void }) => page.waitForURL('/');",
+  ],
+  [
+    "eslint(no-restricted-globals)",
+    "packages/a-ui/src/timer.cases.tsx",
+    "await new Promise((resolve) => setTimeout(resolve, 300));",
+    "export const later = (run: () => void) => queueMicrotask(run);",
+  ],
 ];
 
 /** The code the plugin's own `use…` functions look like, which are no React hooks. */
