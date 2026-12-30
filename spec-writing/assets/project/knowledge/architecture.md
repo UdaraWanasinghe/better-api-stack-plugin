@@ -94,7 +94,7 @@ The design's other pieces each have one home:
 
 Every import in the plugin passes two checks, and `deps:check` fails on either and on any cycle:
 
-1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything. A folder imports only what its row in SPEC §9.3's folder table allows, and reaches a building block only where that row names it.
+1. **Folder order.** The folders run from `constants`, which changes least, up to the composition root (`plugin.ts`, `init.ts`, `resolve-options.ts`, `activity.ts`, `index.ts`), which alone imports everything. A folder imports only what its row in SPEC §9.3's folder table allows.
 2. **Module layers.** A module reads only the modules in lower layers, as SPEC §9.3 ranks them. A reference points down: the record that holds it is the higher one. An operation that needs a higher layer is a composed read or a workflow.
 
 Any folder may also `import type` from `types/`: a type-only import is erased from the build, so the cycle check ignores it.

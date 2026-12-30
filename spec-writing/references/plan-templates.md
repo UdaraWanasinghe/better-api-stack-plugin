@@ -52,25 +52,41 @@ The directory structure and the tooling, with an app that starts and the first v
     packages: [
       {
         src: "packages/<app>-plugin/src",
-        packages: ["@betterapi/core", "zod" /* the package table's "May import" */],
+        // The package table's "May import".
+        packages: ["@betterapi/core", "@betterapi/client", "better-call", "xstate", "zod"],
         testPackages: ["bun:test", "fast-check"],
         testPlaces: ["suites", "test-utils"],
-        // A row per folder of the folder table.
-        places: {
-          constants: { imports: [] },
-          domain: { imports: ["constants"], packages: ["xstate"] },
-        },
         typePlaces: ["types"],
+        // A row per folder of the folder table. One that ships to browsers names its packages.
+        places: {
+          constants: { imports: [], packages: [] },
+          domain: { imports: ["constants"], packages: ["xstate"] },
+          "index.ts": { imports: "all" },
+        },
         // The module layers, lowest first.
         layers: { folder: "adapter", shared: [], modules: [["settings"], ["customers"]] },
-        // Who may reach a building block, or one named import of it.
-        reaches: { "@betterapi/core/context#runWithTransaction": ["api/create-operation.ts"] },
+        // Who may reach a building block, a file, or one named import.
+        reaches: {
+          "./api/create-endpoint.ts": ["api/create-operation.ts"],
+          "@betterapi/core/context#runWithTransaction": ["api/create-operation.ts"],
+          "@betterapi/core/activity": ["record-activity.ts"],
+        },
+      },
+      {
+        src: "packages/<app>-ui/src",
+        isBrowser: true,
+        places: {
+          lib: { imports: [] },
+          hooks: { imports: ["lib"] },
+          "components/shared": { imports: ["lib", "hooks"] },
+          "components/*": { imports: "all" },
+        },
       },
     ],
   } satisfies ChecksConfig;
   ```
 
-  Phase 0 lists the packages and the folders it makes. Each later round adds its own rows, layers and reaches as it adds the folders.
+  Phase 0 lists the packages and the folders it makes. Each later round adds the rows, layers and reaches of what it builds, the groundwork first: no rule in `knowledge/` repeats what these settings hold, so a folder with no row fails.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
@@ -137,7 +153,8 @@ What every other slice is built on, and nothing they don't all need.
   - the constants, `error-codes.ts`, `schema.ts`, `domain/` with the entries' state machine, its drawing and its page (`knowledge/state-machines.md`), `policies/`, and `access/` with the role table;
   - `api/create-endpoint.ts`, and `api/create-operation.ts` with enforcement;
   - `utils/entitlements.ts`, the entitlements service *(if billing)*;
-  - the generated suites in `src/suites/` (SPEC §9.5).
+  - the generated suites in `src/suites/` (SPEC §9.5), every one that `knowledge/testing.md` §4 lists;
+  - the plugin's rows in `checks.config.ts`: every folder of SPEC §9.3's table, the module layers, and who reaches `create-endpoint.ts`, `runWithTransaction` and `recordActivity`.
 - **The plugin composed** into `compose<App>API`, in SPEC §9.4's order, with `billing({ organizationRoles: false })` *(if billing)*. The seed moves from the kits' default roles to the product's.
 - **One small thing to try,** which proves the whole path from the screen to the database: <the <tenant>'s own settings, as SPEC §12 gives them>, with its files, its tests, its journey and its seed records.
 
