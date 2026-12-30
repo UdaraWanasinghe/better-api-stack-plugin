@@ -194,11 +194,11 @@ function checkInside(
   edge: ImportEdge,
 ): string | null {
   const { typePlaces = [], places } = rules;
-  if (isTest(rules, from)) return null;
+  if (isTest(rules, from) && isInside(from, typePlaces)) return null;
   if ([from, to].some((rel) => isInside(rel, typePlaces))) {
     return edge.isTypeOnly ? null : "types are reached with `import type` only";
   }
-  if (!places) return null;
+  if (isTest(rules, from) || !places) return null;
   return isTest(rules, to)
     ? "only tests import what tests use"
     : checkPlaces(rules, from, to, edge);

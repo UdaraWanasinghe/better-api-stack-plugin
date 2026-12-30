@@ -161,6 +161,12 @@ test.each([
     "types are reached with `import type` only",
   ],
   [
+    "a test imports types at runtime",
+    "api/a.test.ts",
+    'import { Order } from "../types";',
+    "types are reached with `import type` only",
+  ],
+  [
     "a lazy place is loaded at once",
     "index.ts",
     'export * from "./editor";',
