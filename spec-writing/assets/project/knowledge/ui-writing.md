@@ -79,7 +79,7 @@ What one of the seven packages already does is rendered from that package, never
 
 ## 2. Build from ui-kit's primitives
 
-What the kits don't have is built from ui-kit. A component never styles a bare `<button>` or `<input>`, and never imports ui-sdk itself.
+What the kits don't have is built from ui-kit. A component never imports ui-sdk itself.
 
 | For | Use |
 | --- | --- |
@@ -267,7 +267,7 @@ A page is a thin wrapper over core `PageLayout`, whose parts it names for itself
 - The page takes only what it shares with its parts: the scope it shows, such as an organization's id; the getters of the app's pages its records link to (`getOrderHref`); and `children`. A part's own prop wins over the page's: `OrdersPageContent`'s `organizationId` over `OrdersPage`'s.
 - A record's page reads its record once, in its context, and lays out its sections in `PageLayoutColumns`: a `PageLayoutColumn` for the main sections and one for the side. Each section is a part in a file of its own, on `PageLayoutSection` (`OrderPageItems`, with its `…Title`, `…Description` and `…Content`).
 - A link to another of the app's pages is core `PageLink`, and code opens one with the function `useOpenPage()` returns. Both hand the URL to the router of the app's `NavigationProvider`, or to the browser without one, so no page imports a router or takes an `onNavigate`. A record created on a list page opens its own page when the page has its getter.
-- **No plain anchor.** Every link, here and in the host app (its nav, menus and landing page), is core `PageLink`, never an `<a href>` or a part rendered as one (`render={<a href=… />}`). A link that looks like a button is core `PageLinkButton`; an `Item`, a `MenuItem` or a card that goes somewhere renders `PageLink` (`render={<PageLink href=… />}`). A link to another site, or with a `target`, is a `PageLink` too, which leaves it to the browser. Its look is its `underline` (`hover`, `always` or `none`), not an `underline` class.
+- **Links.** A link that looks like a button is core `PageLinkButton`; an `Item`, a `MenuItem` or a card that goes somewhere renders `PageLink` (`render={<PageLink href=… />}`). A link to another site, a `tel:` or `mailto:` one, or one with a `target`, is a `PageLink` too, which leaves it to the browser. Its look is its `underline` (`hover`, `always` or `none`), not an `underline` class.
 - A kit's page that does the job is used as it is ([§1](#1-reuse-before-you-build)): auth-ui's `UserAccountPage`, organization-ui's `MembersPage`, billing-ui's `ProductsPage`.
 
 ## 6. Sheets and dialogs

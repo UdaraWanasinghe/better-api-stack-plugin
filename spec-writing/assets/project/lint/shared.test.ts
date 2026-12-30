@@ -50,6 +50,12 @@ const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
     "export const kind: string = undefined as never;",
     'export const kinds = ["dog"] as const;',
   ],
+  [
+    "design-system(no-rebuilt-primitives)",
+    "packages/a-ui/src/link.tsx",
+    'export const Home = () => <a href="/">Home</a>;',
+    'import { PageLink } from "@aureusapps/ui-kit/components/page-layout";\nexport const Home = () => <PageLink href="/">Home</PageLink>;',
+  ],
   ["eslint(max-lines)", "packages/a-ui/src/long.ts", LONG, "export {};"],
   ["eslint(max-lines)", "packages/a-ui/src/long.test.ts", LONG, "export {};"],
   [

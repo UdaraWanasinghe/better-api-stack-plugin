@@ -1,6 +1,12 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
-  "jsPlugins": ["./shared-rules.ts"],
+  "jsPlugins": [
+    "./shared-rules.ts",
+    {
+      "name": "design-system",
+      "specifier": "outtrue"
+    }
+  ],
   "categories": {
     "correctness": "off"
   },
@@ -10,6 +16,18 @@
       "error",
       {
         "max": 500
+      }
+    ],
+    "design-system/no-rebuilt-primitives": [
+      "error",
+      {
+        "elements": {
+          "a": "PageLink",
+          "button": "Button",
+          "input": "Input",
+          "select": "Select",
+          "textarea": "Textarea"
+        }
       }
     ]
   },
@@ -50,7 +68,8 @@
             "property": "waitForTimeout",
             "message": "A fixed wait is slow, and fails on a slow day. Fake the timers, or wait for what arrives: findByRole, waitFor or expect.poll."
           }
-        ]
+        ],
+        "design-system/no-rebuilt-primitives": "off"
       }
     }
   ]

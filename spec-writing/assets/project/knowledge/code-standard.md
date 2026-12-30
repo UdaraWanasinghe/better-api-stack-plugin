@@ -13,7 +13,7 @@ How every file is written: the plugin, the UI package, the host app, tests, the 
 ## 1. Style
 
 - **Biome 2 formats every file,** given exact paths, never a folder: `recommended`, with `style.useImportType: "error"`, two-space indents and double quotes. Let `bun run format` order the imports: builtins, packages, `@betterapi/**`, the UI kits, then paths.
-- **An old violation is counted, never added to.** `oxlint-suppressions.json` holds how many of each rule a file had when the rule came. After fixing one, run `bunx oxlint --prune-suppressions`. Never run `--suppress-all` for a new one, whatever oxlint's message says.
+- **No lint rule is switched off for old code.** Fix what it finds. Never run `oxlint --suppress-all`, whatever oxlint's message says.
 - **`tsconfig.base.json` is `strict`,** with `verbatimModuleSyntax` (import types with `import type`) and `noUncheckedIndexedAccess`.
 - **TSDoc on every export, JSDoc on every other function,** written to [docs-writing.md](docs-writing.md) §4.
 - **Never write markup or a URL from a string.** No `innerHTML` or `dangerouslySetInnerHTML`, and no `href` or `src` built from text the product didn't write ([security-practices.md](security-practices.md) §3).
