@@ -30,6 +30,18 @@ const EXAMPLES: [rule: string, file: string, bad: string, good: string][] = [
     "const unread = 1;\nexport {};",
     "export const read = 1;",
   ],
+  [
+    "security/noDangerouslySetInnerHtml",
+    "apps/a-app/src/html.tsx",
+    "export const Note = ({ text }: { text: string }) => <p dangerouslySetInnerHTML={{ __html: text }} />;",
+    "export const Note = ({ text }: { text: string }) => <p>{text}</p>;",
+  ],
+  [
+    "correctness/useHookAtTopLevel",
+    "apps/a-app/src/hook.tsx",
+    'import { useId } from "react";\nexport const Field = ({ on }: { on: boolean }) => {\n  if (!on) return null;\n  return <p id={useId()} />;\n};',
+    'import { useId } from "react";\nexport const Field = () => <p id={useId()} />;',
+  ],
 ];
 
 /** The code the plugin's own `use…` functions look like, which are no React hooks. */
