@@ -12,6 +12,7 @@ Claude Code skills for building products on the better-api stack: better-api, ui
 - **`TODO.md` and `BACKLOG.md`**, the build plan and the open issues that need you.
 - **The builders' rules:** `AGENTS.md`, with a `CLAUDE.md` pointing to it, and one subject per file in `knowledge/`.
 - **Skills** in `.agents/skills/` (`plugin-writing`, `write-code`, `write-docs`, `unslop`, `local-registry`, `security-auditing`) and **subagents** in `.claude/agents/` (`log-reader`, `react-expert`).
+- **Checks ready to run:** shared rules for Biome and oxlint in `lint/`, and `deps:check` in `scripts/`, which reads what each package and folder may import from a settings file the project writes. Each has a test with an example it refuses.
 - **Workspace scripts** in `scripts/`.
 - **Business logic as state machines,** in XState 5: each lifecycle is one machine, with a diagram drawn from its code for you to review.
 
@@ -52,7 +53,7 @@ better-api-stack-plugin/
     │                       landing page, docs, test, round review and security rules), .agents/skills/ (plugin-writing, write-code, write-docs,
     │                       unslop, local-registry, security-auditing),
     │                       .agents/experts/ (the React expert's notes), .claude/agents/ (log-reader,
-    │                       react-expert), and scripts/ (the local registry, local deps, lanes for
+    │                       react-expert), lint/ (the shared lint rules), and scripts/ (deps:check, the local registry, local deps, lanes for
     │                       several agents on one computer)
     └── scripts/check_anchors.py   checks a Markdown file's in-page links
 ```

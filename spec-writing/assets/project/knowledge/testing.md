@@ -69,7 +69,11 @@ A test that reads the schema or the OpenAPI block a route builds from the API's 
 SPEC §9.5's suites, in `src/suites/`, are generated from the policies, so no endpoint needs a hand-written copy of what they check. Each operation's sample input, which they call it with, is in `suites/operations/<resource>.ts`, joined by `suites/operations/index.ts`:
 - the security matrix: every operation against another tenant, a missing permission, and each other case SPEC §9.5 lists, such as an impersonation granted only `<app>:read`, which reaches every operation that reads and is refused every one that writes, so an operation whose policy has the wrong `effect` fails it;
 - the lifecycle matrix, every operation in every state of each machine (SPEC §5.0), through the endpoints;
-- the agreement of `get-<app>-access` with what the endpoints decide, for every role.
+- the agreement of `get-<app>-access` with what the endpoints decide, for every role;
+- the recorded writes: every operation that changes something, on every surface, records its action once;
+- the owner's ids, when the spec has a portal: each id an operation's input takes, found from its validator, is tried with another customer's and an unknown one, which answer alike;
+- the rate limits: every operation with one is refused past it, and not before;
+- the allowances, when the spec has billing: every operation that takes some is tried on each plan, and refused only where the plan has too little.
 
 A new policy or record type adds its row to them, not a copy of their checks. An endpoint's own test holds only what's its own: its result, its domain rules and its error codes.
 
@@ -113,7 +117,7 @@ test("a split amount adds up to the whole", () => {
 
 ### Cases
 
-- A component's DOM tests are its `x.cases.tsx`. `x.test.tsx` imports `src/test/register-dom.ts`, which sets up happy-dom, then loads them with `await import()`. Its server render is `x.server.test.tsx`, without a DOM.
+- A component's DOM tests are its `x.cases.tsx`. `x.test.tsx` imports `src/test/register-dom.ts`, which sets up happy-dom, then loads them with `await import()`. Its server render is `x.server.test.tsx`, without a DOM. Every page the package exports has a row in `components/pages.server.test.tsx`, whose type asks for the missing ones.
 - Find a control by its role and accessible name, as a user does: `getByRole("button", { name: "New order" })`. Not by a class, a position or an id.
 - Where no role, name or text tells an element apart, such as a value every row repeats, give it `data-test="<part>"`, the part's name in kebab case (`data-test="price-list-item-status"`), and select it with `[data-test='price-list-item-status']`. Never an attribute of its own like `data-price-list-item-status`, which reads as the component's API.
 - Drive it with the pointer and with the keyboard: a component's keys are tested as its APG pattern lists them.
