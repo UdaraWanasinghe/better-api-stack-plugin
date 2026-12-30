@@ -109,7 +109,7 @@ Copy these into §9.1, adapted. Each points to the spec section that holds its r
 
 ## 3. Dependency rules (spec §9.3)
 
-**Between packages.** Biome's `noRestrictedImports` and a dependency-graph check in `validate` both fail on any import this table forbids:
+**Between packages.** `deps:check`, in `validate`, fails on any import this table forbids:
 
 | Package | May import | Must not import |
 | --- | --- | --- |

@@ -43,7 +43,34 @@ The directory structure and the tooling, with an app that starts and the first v
   - `biome.json` has `"extends": ["./lint/shared.biome.json"]`, `recommended`, the formatter and the import order of `knowledge/code-standard.md` §1, and leaves out `knowledge`, `.agents`, `.claude` and `oxlint-suppressions.json`;
   - `.oxlintrc.json` has `"extends": ["./lint/shared.oxlint.json"]`, and `"categories": { "correctness": "off" }`, which isn't inherited: Biome checks those, and no rule runs in both linters. It also names where the primitives come from, `"settings": { "design-system": { "primitives": "@aureusapps/ui-kit/components/core/" } }`;
   - `"lint": "biome check . --error-on-warnings && oxlint"` is the first step of `validate`, so a warning fails it. `oxlint` and `outtrue`, its design-system rules, each pinned to one version, join the catalog and the root's development dependencies.
-- **`deps:check`:** the dependency-graph check over SPEC §9.3's arrows and module layers.
+- **`deps:check`:** `scripts/deps-check.ts` is ready, with its test. Write its settings, `checks.config.ts` at the root, from SPEC §9.3, and add `"deps:check": "bun run ./scripts/deps-check.ts"` to `validate`. It fails with a message while the settings are missing or name no package. They're one object, typed as `ChecksConfig` in the script, which says what each field takes:
+
+  ```ts
+  import type { ChecksConfig } from "./scripts/deps-check";
+
+  export default {
+    packages: [
+      {
+        src: "packages/<app>-plugin/src",
+        packages: ["@betterapi/core", "zod" /* the package table's "May import" */],
+        testPackages: ["bun:test", "fast-check"],
+        testPlaces: ["suites", "test-utils"],
+        // A row per folder of the folder table.
+        places: {
+          constants: { imports: [] },
+          domain: { imports: ["constants"], packages: ["xstate"] },
+        },
+        typePlaces: ["types"],
+        // The module layers, lowest first.
+        layers: { folder: "adapter", shared: [], modules: [["settings"], ["customers"]] },
+        // Who may reach a building block, or one named import of it.
+        reaches: { "@betterapi/core/context#runWithTransaction": ["api/create-operation.ts"] },
+      },
+    ],
+  } satisfies ChecksConfig;
+  ```
+
+  Phase 0 lists the packages and the folders it makes. Each later round adds its own rows, layers and reaches as it adds the folders.
 - **The packages, empty but real:** `<app>-plugin` and `<app>-ui` with their entries, `exports` and build. Both say `"sideEffects": false`, so a page loads only what it uses, `xstate` among it, and import nothing for its effect alone. The root's build runs them in the order they depend on each other (`bun run --filter './packages/*' build`): side by side, the UI's types are made before the plugin's exist, and become `any` without an error. `<app>-ui` holds its locales, `use<App>Translation` and its provider. The plugin's own shell comes with Phase 2.
 - **The packages from source:** each package's `exports` lead with the `@<app>/source` condition, and the host app turns it on.
 - **The host app**, in `<framework>`, with the building blocks composed in one `compose<App>API` (SPEC §9.4), the product's plugin not yet among them, and the chosen skin loaded. It has these screens:
